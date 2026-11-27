@@ -1,0 +1,19 @@
+# 本项目生成的目标文件、共享库、可执行程序及 Python 缓存
+*.o
+*.a
+*.so
+__pycache__/
+/instruction_validation
+/probe_abi_validation
+/probe_lifecycle_validation
+/multiprobe_validation
+/probe_extensions_validation
+/callback_validation
+/api_contract_validation
+/thread_signal_validation
+/probe_demo
+/getpid_benchmark
+/event_stream_demo
+/aslr_pie_validation
+/.ludp_tuning.env
+/reports/

@@ -1,0 +1,26 @@
+started: 2026-11-29T16:59:31+08:00
+cwd: /home/runner/work/CaoZuoXiTong/CaoZuoXiTong/Proj40
+command: ./event_stream_demo --standalone
+
+READY pid=2459 cpu=0 calls=8
+ludp-getpid      2459/2459 [000] 237.909875974: ludp:getpid_entry: probe_id=1 call_id=1 arg0=0xff39cbd4d004 arg1=0x1
+ludp-getpid      2459/2459 [000] 237.909925390: ludp:getpid_return: probe_id=1 call_id=1 retval=0x99b
+ludp-getpid      2459/2459 [000] 237.910984158: ludp:getpid_entry: probe_id=1 call_id=2 arg0=0x0 arg1=0xff39cbd57b50
+ludp-getpid      2459/2459 [000] 237.910984534: ludp:getpid_return: probe_id=1 call_id=2 retval=0x99b
+ludp-getpid      2459/2459 [000] 237.912006142: ludp:getpid_entry: probe_id=1 call_id=3 arg0=0x0 arg1=0xff39cbd57b50
+ludp-getpid      2459/2459 [000] 237.912006494: ludp:getpid_return: probe_id=1 call_id=3 retval=0x99b
+ludp-getpid      2459/2459 [000] 237.913062166: ludp:getpid_entry: probe_id=1 call_id=4 arg0=0x0 arg1=0xff39cbd57b50
+ludp-getpid      2459/2459 [000] 237.913062630: ludp:getpid_return: probe_id=1 call_id=4 retval=0x99b
+ludp-getpid      2459/2459 [000] 237.914123694: ludp:getpid_entry: probe_id=1 call_id=5 arg0=0x0 arg1=0xff39cbd57b50
+ludp-getpid      2459/2459 [000] 237.914124054: ludp:getpid_return: probe_id=1 call_id=5 retval=0x99b
+ludp-getpid      2459/2459 [000] 237.915176102: ludp:getpid_entry: probe_id=1 call_id=6 arg0=0x0 arg1=0xff39cbd57b50
+ludp-getpid      2459/2459 [000] 237.915176550: ludp:getpid_return: probe_id=1 call_id=6 retval=0x99b
+ludp-getpid      2459/2459 [000] 237.916185582: ludp:getpid_entry: probe_id=1 call_id=7 arg0=0x0 arg1=0xff39cbd57b50
+ludp-getpid      2459/2459 [000] 237.916186086: ludp:getpid_return: probe_id=1 call_id=7 retval=0x99b
+ludp-getpid      2459/2459 [000] 237.917244878: ludp:getpid_entry: probe_id=1 call_id=8 arg0=0x0 arg1=0xff39cbd57b50
+ludp-getpid      2459/2459 [000] 237.917245406: ludp:getpid_return: probe_id=1 call_id=8 retval=0x99b
+SUMMARY {"pid":2459,"cpu":0,"calls":8,"events":16,"begin_ns":237909874904,"end_ns":237918316844,"overflow":0,"return_missed":0,"runtime_stops":0}
+
+exit_code: 0
+status: PASS
+elapsed_seconds: 0.012

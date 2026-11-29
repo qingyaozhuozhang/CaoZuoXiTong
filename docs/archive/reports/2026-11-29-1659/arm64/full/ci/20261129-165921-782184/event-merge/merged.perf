@@ -1,0 +1,301 @@
+# CLOCK_MONOTONIC; real LUDP + real ftrace syscall events
+ludp-getpid      2498/2498 [000] 246.827396588: ludp:getpid_entry: probe_id=1 call_id=1 arg0=0xff1d07762004 arg1=0x1
+event_stream_de  2498 [000] 246.827447000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.827447884: ludp:getpid_return: probe_id=1 call_id=1 retval=0x9c2
+ludp-getpid      2498/2498 [000] 246.828507188: ludp:getpid_entry: probe_id=1 call_id=2 arg0=0x0 arg1=0xff1d0776cb50
+event_stream_de  2498 [000] 246.828508000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.828508116: ludp:getpid_return: probe_id=1 call_id=2 retval=0x9c2
+ludp-getpid      2498/2498 [000] 246.830225692: ludp:getpid_entry: probe_id=1 call_id=3 arg0=0x0 arg1=0xff1d0776cb50
+event_stream_de  2498 [000] 246.830228000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.830229332: ludp:getpid_return: probe_id=1 call_id=3 retval=0x9c2
+ludp-getpid      2498/2498 [000] 246.831292332: ludp:getpid_entry: probe_id=1 call_id=4 arg0=0x0 arg1=0xff1d0776cb50
+event_stream_de  2498 [000] 246.831293000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.831293332: ludp:getpid_return: probe_id=1 call_id=4 retval=0x9c2
+event_stream_de  2498 [000] 246.832349000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.832349508: ludp:getpid_entry: probe_id=1 call_id=5 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.832350188: ludp:getpid_return: probe_id=1 call_id=5 retval=0x9c2
+ludp-getpid      2498/2498 [000] 246.833405804: ludp:getpid_entry: probe_id=1 call_id=6 arg0=0x0 arg1=0xff1d0776cb50
+event_stream_de  2498 [000] 246.833406000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.833406428: ludp:getpid_return: probe_id=1 call_id=6 retval=0x9c2
+ludp-getpid      2498/2498 [000] 246.834461996: ludp:getpid_entry: probe_id=1 call_id=7 arg0=0x0 arg1=0xff1d0776cb50
+event_stream_de  2498 [000] 246.834462000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.834462700: ludp:getpid_return: probe_id=1 call_id=7 retval=0x9c2
+event_stream_de  2498 [000] 246.835518000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.835518620: ludp:getpid_entry: probe_id=1 call_id=8 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.835519980: ludp:getpid_return: probe_id=1 call_id=8 retval=0x9c2
+event_stream_de  2498 [000] 246.836575000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.836575500: ludp:getpid_entry: probe_id=1 call_id=9 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.836576156: ludp:getpid_return: probe_id=1 call_id=9 retval=0x9c2
+event_stream_de  2498 [000] 246.837631000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.837631324: ludp:getpid_entry: probe_id=1 call_id=10 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.837631868: ludp:getpid_return: probe_id=1 call_id=10 retval=0x9c2
+event_stream_de  2498 [000] 246.838687000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.838687284: ludp:getpid_entry: probe_id=1 call_id=11 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.838687988: ludp:getpid_return: probe_id=1 call_id=11 retval=0x9c2
+event_stream_de  2498 [000] 246.839743000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.839743804: ludp:getpid_entry: probe_id=1 call_id=12 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.839744372: ludp:getpid_return: probe_id=1 call_id=12 retval=0x9c2
+event_stream_de  2498 [000] 246.840799000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.840799604: ludp:getpid_entry: probe_id=1 call_id=13 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.840800284: ludp:getpid_return: probe_id=1 call_id=13 retval=0x9c2
+event_stream_de  2498 [000] 246.841855000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.841855860: ludp:getpid_entry: probe_id=1 call_id=14 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.841856412: ludp:getpid_return: probe_id=1 call_id=14 retval=0x9c2
+event_stream_de  2498 [000] 246.842911000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.842911484: ludp:getpid_entry: probe_id=1 call_id=15 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.842912020: ludp:getpid_return: probe_id=1 call_id=15 retval=0x9c2
+event_stream_de  2498 [000] 246.843967000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.843967772: ludp:getpid_entry: probe_id=1 call_id=16 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.843968372: ludp:getpid_return: probe_id=1 call_id=16 retval=0x9c2
+event_stream_de  2498 [000] 246.845024000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.845024820: ludp:getpid_entry: probe_id=1 call_id=17 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.845025380: ludp:getpid_return: probe_id=1 call_id=17 retval=0x9c2
+event_stream_de  2498 [000] 246.846080000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.846080708: ludp:getpid_entry: probe_id=1 call_id=18 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.846081236: ludp:getpid_return: probe_id=1 call_id=18 retval=0x9c2
+event_stream_de  2498 [000] 246.847136000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.847136812: ludp:getpid_entry: probe_id=1 call_id=19 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.847137356: ludp:getpid_return: probe_id=1 call_id=19 retval=0x9c2
+event_stream_de  2498 [000] 246.848192000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.848192724: ludp:getpid_entry: probe_id=1 call_id=20 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.848193228: ludp:getpid_return: probe_id=1 call_id=20 retval=0x9c2
+event_stream_de  2498 [000] 246.849247000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.849248356: ludp:getpid_entry: probe_id=1 call_id=21 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.849248892: ludp:getpid_return: probe_id=1 call_id=21 retval=0x9c2
+event_stream_de  2498 [000] 246.850309000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.850309140: ludp:getpid_entry: probe_id=1 call_id=22 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.850310956: ludp:getpid_return: probe_id=1 call_id=22 retval=0x9c2
+event_stream_de  2498 [000] 246.851369000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.851369836: ludp:getpid_entry: probe_id=1 call_id=23 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.851370900: ludp:getpid_return: probe_id=1 call_id=23 retval=0x9c2
+event_stream_de  2498 [000] 246.852427000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.852428044: ludp:getpid_entry: probe_id=1 call_id=24 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.852428956: ludp:getpid_return: probe_id=1 call_id=24 retval=0x9c2
+event_stream_de  2498 [000] 246.853484000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.853484988: ludp:getpid_entry: probe_id=1 call_id=25 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.853485652: ludp:getpid_return: probe_id=1 call_id=25 retval=0x9c2
+event_stream_de  2498 [000] 246.854540000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.854541308: ludp:getpid_entry: probe_id=1 call_id=26 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.854541916: ludp:getpid_return: probe_id=1 call_id=26 retval=0x9c2
+event_stream_de  2498 [000] 246.855596000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.855597516: ludp:getpid_entry: probe_id=1 call_id=27 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.855598108: ludp:getpid_return: probe_id=1 call_id=27 retval=0x9c2
+event_stream_de  2498 [000] 246.856652000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.856653580: ludp:getpid_entry: probe_id=1 call_id=28 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.856654236: ludp:getpid_return: probe_id=1 call_id=28 retval=0x9c2
+event_stream_de  2498 [000] 246.857708000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.857709732: ludp:getpid_entry: probe_id=1 call_id=29 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.857710300: ludp:getpid_return: probe_id=1 call_id=29 retval=0x9c2
+event_stream_de  2498 [000] 246.858764000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.858765612: ludp:getpid_entry: probe_id=1 call_id=30 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.858766164: ludp:getpid_return: probe_id=1 call_id=30 retval=0x9c2
+event_stream_de  2498 [000] 246.859820000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.859821556: ludp:getpid_entry: probe_id=1 call_id=31 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.859822132: ludp:getpid_return: probe_id=1 call_id=31 retval=0x9c2
+event_stream_de  2498 [000] 246.860876000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.860877436: ludp:getpid_entry: probe_id=1 call_id=32 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.860877996: ludp:getpid_return: probe_id=1 call_id=32 retval=0x9c2
+event_stream_de  2498 [000] 246.861932000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.861933540: ludp:getpid_entry: probe_id=1 call_id=33 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.861934180: ludp:getpid_return: probe_id=1 call_id=33 retval=0x9c2
+event_stream_de  2498 [000] 246.862988000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.862989788: ludp:getpid_entry: probe_id=1 call_id=34 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.862990284: ludp:getpid_return: probe_id=1 call_id=34 retval=0x9c2
+event_stream_de  2498 [000] 246.864044000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.864046156: ludp:getpid_entry: probe_id=1 call_id=35 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.864046708: ludp:getpid_return: probe_id=1 call_id=35 retval=0x9c2
+event_stream_de  2498 [000] 246.865101000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.865102988: ludp:getpid_entry: probe_id=1 call_id=36 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.865103660: ludp:getpid_return: probe_id=1 call_id=36 retval=0x9c2
+event_stream_de  2498 [000] 246.866157000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.866159060: ludp:getpid_entry: probe_id=1 call_id=37 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.866159604: ludp:getpid_return: probe_id=1 call_id=37 retval=0x9c2
+event_stream_de  2498 [000] 246.867213000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.867215132: ludp:getpid_entry: probe_id=1 call_id=38 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.867215804: ludp:getpid_return: probe_id=1 call_id=38 retval=0x9c2
+event_stream_de  2498 [000] 246.868269000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.868271204: ludp:getpid_entry: probe_id=1 call_id=39 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.868271772: ludp:getpid_return: probe_id=1 call_id=39 retval=0x9c2
+event_stream_de  2498 [000] 246.869325000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.869327188: ludp:getpid_entry: probe_id=1 call_id=40 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.869327812: ludp:getpid_return: probe_id=1 call_id=40 retval=0x9c2
+event_stream_de  2498 [000] 246.870381000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.870383172: ludp:getpid_entry: probe_id=1 call_id=41 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.870383796: ludp:getpid_return: probe_id=1 call_id=41 retval=0x9c2
+event_stream_de  2498 [000] 246.871437000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.871439396: ludp:getpid_entry: probe_id=1 call_id=42 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.871440012: ludp:getpid_return: probe_id=1 call_id=42 retval=0x9c2
+event_stream_de  2498 [000] 246.872493000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.872495340: ludp:getpid_entry: probe_id=1 call_id=43 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.872495892: ludp:getpid_return: probe_id=1 call_id=43 retval=0x9c2
+event_stream_de  2498 [000] 246.873549000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.873551484: ludp:getpid_entry: probe_id=1 call_id=44 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.873552028: ludp:getpid_return: probe_id=1 call_id=44 retval=0x9c2
+event_stream_de  2498 [000] 246.874605000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.874607252: ludp:getpid_entry: probe_id=1 call_id=45 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.874607828: ludp:getpid_return: probe_id=1 call_id=45 retval=0x9c2
+event_stream_de  2498 [000] 246.875661000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.875663364: ludp:getpid_entry: probe_id=1 call_id=46 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.875664004: ludp:getpid_return: probe_id=1 call_id=46 retval=0x9c2
+event_stream_de  2498 [000] 246.876717000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.876719492: ludp:getpid_entry: probe_id=1 call_id=47 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.876720124: ludp:getpid_return: probe_id=1 call_id=47 retval=0x9c2
+event_stream_de  2498 [000] 246.877773000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.877775700: ludp:getpid_entry: probe_id=1 call_id=48 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.877776332: ludp:getpid_return: probe_id=1 call_id=48 retval=0x9c2
+event_stream_de  2498 [000] 246.878829000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.878831868: ludp:getpid_entry: probe_id=1 call_id=49 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.878832364: ludp:getpid_return: probe_id=1 call_id=49 retval=0x9c2
+event_stream_de  2498 [000] 246.879885000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.879888124: ludp:getpid_entry: probe_id=1 call_id=50 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.879888772: ludp:getpid_return: probe_id=1 call_id=50 retval=0x9c2
+event_stream_de  2498 [000] 246.880941000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.880943956: ludp:getpid_entry: probe_id=1 call_id=51 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.880944636: ludp:getpid_return: probe_id=1 call_id=51 retval=0x9c2
+event_stream_de  2498 [000] 246.881997000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.882000324: ludp:getpid_entry: probe_id=1 call_id=52 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.882000916: ludp:getpid_return: probe_id=1 call_id=52 retval=0x9c2
+event_stream_de  2498 [000] 246.883053000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.883056668: ludp:getpid_entry: probe_id=1 call_id=53 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.883057300: ludp:getpid_return: probe_id=1 call_id=53 retval=0x9c2
+event_stream_de  2498 [000] 246.884109000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.884112548: ludp:getpid_entry: probe_id=1 call_id=54 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.884113132: ludp:getpid_return: probe_id=1 call_id=54 retval=0x9c2
+event_stream_de  2498 [000] 246.885171000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.885173268: ludp:getpid_entry: probe_id=1 call_id=55 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.885174692: ludp:getpid_return: probe_id=1 call_id=55 retval=0x9c2
+event_stream_de  2498 [000] 246.886231000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.886233636: ludp:getpid_entry: probe_id=1 call_id=56 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.886234596: ludp:getpid_return: probe_id=1 call_id=56 retval=0x9c2
+event_stream_de  2498 [000] 246.887290000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.887292716: ludp:getpid_entry: probe_id=1 call_id=57 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.887293724: ludp:getpid_return: probe_id=1 call_id=57 retval=0x9c2
+event_stream_de  2498 [000] 246.888348000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.888350932: ludp:getpid_entry: probe_id=1 call_id=58 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.888351860: ludp:getpid_return: probe_id=1 call_id=58 retval=0x9c2
+event_stream_de  2498 [000] 246.889404000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.889407708: ludp:getpid_entry: probe_id=1 call_id=59 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.889408396: ludp:getpid_return: probe_id=1 call_id=59 retval=0x9c2
+event_stream_de  2498 [000] 246.890460000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.890464044: ludp:getpid_entry: probe_id=1 call_id=60 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.890464620: ludp:getpid_return: probe_id=1 call_id=60 retval=0x9c2
+event_stream_de  2498 [000] 246.891516000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.891520044: ludp:getpid_entry: probe_id=1 call_id=61 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.891520732: ludp:getpid_return: probe_id=1 call_id=61 retval=0x9c2
+event_stream_de  2498 [000] 246.892572000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.892576004: ludp:getpid_entry: probe_id=1 call_id=62 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.892576636: ludp:getpid_return: probe_id=1 call_id=62 retval=0x9c2
+event_stream_de  2498 [000] 246.893628000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.893632356: ludp:getpid_entry: probe_id=1 call_id=63 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.893632908: ludp:getpid_return: probe_id=1 call_id=63 retval=0x9c2
+event_stream_de  2498 [000] 246.894684000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.894688148: ludp:getpid_entry: probe_id=1 call_id=64 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.894689244: ludp:getpid_return: probe_id=1 call_id=64 retval=0x9c2
+event_stream_de  2498 [000] 246.895741000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.895744860: ludp:getpid_entry: probe_id=1 call_id=65 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.895745516: ludp:getpid_return: probe_id=1 call_id=65 retval=0x9c2
+event_stream_de  2498 [000] 246.896797000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.896800740: ludp:getpid_entry: probe_id=1 call_id=66 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.896801284: ludp:getpid_return: probe_id=1 call_id=66 retval=0x9c2
+event_stream_de  2498 [000] 246.897853000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.897856796: ludp:getpid_entry: probe_id=1 call_id=67 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.897857340: ludp:getpid_return: probe_id=1 call_id=67 retval=0x9c2
+event_stream_de  2498 [000] 246.898909000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.898912980: ludp:getpid_entry: probe_id=1 call_id=68 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.898913636: ludp:getpid_return: probe_id=1 call_id=68 retval=0x9c2
+event_stream_de  2498 [000] 246.899965000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.899969084: ludp:getpid_entry: probe_id=1 call_id=69 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.899969708: ludp:getpid_return: probe_id=1 call_id=69 retval=0x9c2
+event_stream_de  2498 [000] 246.901021000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.901025796: ludp:getpid_entry: probe_id=1 call_id=70 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.901026356: ludp:getpid_return: probe_id=1 call_id=70 retval=0x9c2
+event_stream_de  2498 [000] 246.902077000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.902081684: ludp:getpid_entry: probe_id=1 call_id=71 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.902082260: ludp:getpid_return: probe_id=1 call_id=71 retval=0x9c2
+event_stream_de  2498 [000] 246.903133000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.903137780: ludp:getpid_entry: probe_id=1 call_id=72 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.903138276: ludp:getpid_return: probe_id=1 call_id=72 retval=0x9c2
+event_stream_de  2498 [000] 246.904189000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.904193548: ludp:getpid_entry: probe_id=1 call_id=73 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.904194148: ludp:getpid_return: probe_id=1 call_id=73 retval=0x9c2
+event_stream_de  2498 [000] 246.905245000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.905249572: ludp:getpid_entry: probe_id=1 call_id=74 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.905250172: ludp:getpid_return: probe_id=1 call_id=74 retval=0x9c2
+event_stream_de  2498 [000] 246.906301000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.906305332: ludp:getpid_entry: probe_id=1 call_id=75 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.906305964: ludp:getpid_return: probe_id=1 call_id=75 retval=0x9c2
+event_stream_de  2498 [000] 246.907357000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.907361372: ludp:getpid_entry: probe_id=1 call_id=76 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.907361988: ludp:getpid_return: probe_id=1 call_id=76 retval=0x9c2
+event_stream_de  2498 [000] 246.908412000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.908417292: ludp:getpid_entry: probe_id=1 call_id=77 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.908417804: ludp:getpid_return: probe_id=1 call_id=77 retval=0x9c2
+event_stream_de  2498 [000] 246.909469000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.909473444: ludp:getpid_entry: probe_id=1 call_id=78 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.909474068: ludp:getpid_return: probe_id=1 call_id=78 retval=0x9c2
+event_stream_de  2498 [000] 246.910524000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.910529188: ludp:getpid_entry: probe_id=1 call_id=79 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.910529820: ludp:getpid_return: probe_id=1 call_id=79 retval=0x9c2
+event_stream_de  2498 [000] 246.911581000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.911585444: ludp:getpid_entry: probe_id=1 call_id=80 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.911586084: ludp:getpid_return: probe_id=1 call_id=80 retval=0x9c2
+event_stream_de  2498 [000] 246.912636000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.912641484: ludp:getpid_entry: probe_id=1 call_id=81 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.912642116: ludp:getpid_return: probe_id=1 call_id=81 retval=0x9c2
+event_stream_de  2498 [000] 246.913693000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.913697732: ludp:getpid_entry: probe_id=1 call_id=82 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.913698364: ludp:getpid_return: probe_id=1 call_id=82 retval=0x9c2
+event_stream_de  2498 [000] 246.914748000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.914753596: ludp:getpid_entry: probe_id=1 call_id=83 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.914754236: ludp:getpid_return: probe_id=1 call_id=83 retval=0x9c2
+event_stream_de  2498 [000] 246.915805000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.915809988: ludp:getpid_entry: probe_id=1 call_id=84 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.915810540: ludp:getpid_return: probe_id=1 call_id=84 retval=0x9c2
+event_stream_de  2498 [000] 246.916861000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.916866084: ludp:getpid_entry: probe_id=1 call_id=85 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.916866732: ludp:getpid_return: probe_id=1 call_id=85 retval=0x9c2
+event_stream_de  2498 [000] 246.917917000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.917922284: ludp:getpid_entry: probe_id=1 call_id=86 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.917922932: ludp:getpid_return: probe_id=1 call_id=86 retval=0x9c2
+event_stream_de  2498 [000] 246.918973000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.918978092: ludp:getpid_entry: probe_id=1 call_id=87 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.918978684: ludp:getpid_return: probe_id=1 call_id=87 retval=0x9c2
+event_stream_de  2498 [000] 246.920029000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.920034388: ludp:getpid_entry: probe_id=1 call_id=88 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.920035364: ludp:getpid_return: probe_id=1 call_id=88 retval=0x9c2
+event_stream_de  2498 [000] 246.921086000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.921091180: ludp:getpid_entry: probe_id=1 call_id=89 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.921091796: ludp:getpid_return: probe_id=1 call_id=89 retval=0x9c2
+event_stream_de  2498 [000] 246.922141000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.922147108: ludp:getpid_entry: probe_id=1 call_id=90 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.922147684: ludp:getpid_return: probe_id=1 call_id=90 retval=0x9c2
+event_stream_de  2498 [000] 246.923197000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.923203052: ludp:getpid_entry: probe_id=1 call_id=91 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.923203660: ludp:getpid_return: probe_id=1 call_id=91 retval=0x9c2
+event_stream_de  2498 [000] 246.924253000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.924259060: ludp:getpid_entry: probe_id=1 call_id=92 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.924259716: ludp:getpid_return: probe_id=1 call_id=92 retval=0x9c2
+event_stream_de  2498 [000] 246.925310000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.925315260: ludp:getpid_entry: probe_id=1 call_id=93 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.925315988: ludp:getpid_return: probe_id=1 call_id=93 retval=0x9c2
+event_stream_de  2498 [000] 246.926365000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.926371380: ludp:getpid_entry: probe_id=1 call_id=94 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.926371956: ludp:getpid_return: probe_id=1 call_id=94 retval=0x9c2
+event_stream_de  2498 [000] 246.927422000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.927427532: ludp:getpid_entry: probe_id=1 call_id=95 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.927428172: ludp:getpid_return: probe_id=1 call_id=95 retval=0x9c2
+event_stream_de  2498 [000] 246.928477000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.928483436: ludp:getpid_entry: probe_id=1 call_id=96 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.928484100: ludp:getpid_return: probe_id=1 call_id=96 retval=0x9c2
+event_stream_de  2498 [000] 246.929539000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.929544204: ludp:getpid_entry: probe_id=1 call_id=97 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.929545452: ludp:getpid_return: probe_id=1 call_id=97 retval=0x9c2
+event_stream_de  2498 [000] 246.930597000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.930602612: ludp:getpid_entry: probe_id=1 call_id=98 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.930603812: ludp:getpid_return: probe_id=1 call_id=98 retval=0x9c2
+event_stream_de  2498 [000] 246.931657000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.931662444: ludp:getpid_entry: probe_id=1 call_id=99 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.931663412: ludp:getpid_return: probe_id=1 call_id=99 retval=0x9c2
+event_stream_de  2498 [000] 246.932715000: ftrace:sys_enter_getpid: sys_getpid()
+ludp-getpid      2498/2498 [000] 246.932720972: ludp:getpid_entry: probe_id=1 call_id=100 arg0=0x0 arg1=0xff1d0776cb50
+ludp-getpid      2498/2498 [000] 246.932721940: ludp:getpid_return: probe_id=1 call_id=100 retval=0x9c2

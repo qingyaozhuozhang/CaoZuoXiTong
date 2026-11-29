@@ -2,7 +2,7 @@
 
 本指南说明演示步骤、预期输出和失败定位方法。演示程序自行创建受控目标进程，展示入口跳转、六参数与返回值采集、生命周期和并发检查。完整流程另含 ABI、ASLR/PIE、进阶功能、`getpid` 基准及真实用户态／内核事件合流。
 
-当前开发版本为 `1.1.0-dev`。各架构的最新验证状态见[测试与验收第 6 节](testing.md#6-当前实测结果与固定材料)，本页第 3 节引用 2026-11-29 的基础演示日志；该用例通过不等于全部功能通过。
+当前开发版本为 `1.1.0-dev`。11 月 29 日 16:59 的双架构 full / UBSan 均通过，逐项结论见[测试与验收第 6 节](testing.md#6-当前实测结果与固定材料)。本页第 3 节引用同轮基础演示日志，完整验收范围由 full 报告说明。
 
 ## 1. 常用运行方式
 
@@ -46,7 +46,7 @@ python3 -m test sync --branch test --wait --proxy http://127.0.0.1:7890
 
 ## 3. 入口、六参数与返回值
 
-[`probe_demo.c`](../Proj40/probe_demo.c) 在目标子进程 `libprobe_targets.so` 的 `six`、`floating` 函数上安装入口与返回探针。以下摘自 [2026-11-29 x86_64 原始日志](archive/reports/2026-11-29/x86_64/full/ci/20261129-133105-349359/02-entry-return.log)：
+[`probe_demo.c`](../Proj40/probe_demo.c) 在目标子进程 `libprobe_targets.so` 的 `six`、`floating` 函数上安装入口与返回探针。以下摘自 [2026-11-29 16:59 x86_64 原始日志](archive/reports/2026-11-29-1659/x86_64/full/ci/20261129-165920-468992/02-entry-return.log)：
 
 ```text
 F2：six 六个整数参数 = [1, 2, 3, 4, 5, 6]，call_id=1

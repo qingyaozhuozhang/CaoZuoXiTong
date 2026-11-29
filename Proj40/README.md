@@ -68,6 +68,6 @@ python3 scripts/run_demo.py --full
 
 ## 原生双架构验证
 
-[CI 工作流](../.github/workflows/ci.yml) 在 x86_64 与 ARM64 原生 Runner 上分别执行严格 full 和 UBSan。最近结果与未完成项统一见 [测试规范](../docs/testing.md#6-当前实测结果与固定材料)，原始材料见 [报告归档](../docs/archive/README.md)。不在源码目录重复维护性能数字或历史通过结论。
+[CI 工作流](../.github/workflows/ci.yml) 在 x86_64 与 ARM64 原生 Runner 上分别执行严格 full 和 UBSan。最近结果与验证范围统一见 [测试规范](../docs/testing.md#6-当前实测结果与固定材料)，原始材料见 [报告归档](../docs/archive/README.md)。不在源码目录重复维护性能数字或历史通过结论。
 
 GitHub 登录及常用下载命令见 [test 功能包说明](../test/README.md)；下载后直接读取 `test/results/report.md`，无需 `git pull`。跨架构实现与支持边界见 [系统设计](../docs/architecture.md) 和 [限制说明](../docs/limitations.md)。

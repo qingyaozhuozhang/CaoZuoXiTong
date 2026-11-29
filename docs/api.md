@@ -18,7 +18,7 @@ make -C Proj40 libludp.a
 2. `ludp_attach(pid)` 附加已有线程；成功后目标仍处于暂停状态。
 3. 添加探针，检查每次返回值与探针 ID。
 4. `ludp_resume(ctx)` 恢复目标；由单个控制线程持续调用 `ludp_poll()` 和 `ludp_events_read()`。
-5. 通过应用协议停止新增目标调用，等待在途调用退出；在安全点操作启停、更新或移除。
+5. 通过应用协议阻止新增目标调用并等待在途调用结束。进入安全点后调用 `ludp_quiesce(ctx)` 暂停目标线程，再启停、更新或移除探针。
 6. 读取所需的剩余事件，检查丢失计数，调用 `ludp_detach(ctx)`。
 7. 仅在 detach 返回 0 后将本地 `ctx` 清空；成功后不得再访问它。
 
@@ -246,8 +246,9 @@ my-app           1234/1237 [003] 9123.456789012: ludp:target_entry: probe_id=7 c
 | `EACCES` / `EPERM` | 回调地址不可执行，或系统拒绝目标内存/ptrace 访问 |
 | `ENOSPC` | 探针容量或格式化缓冲区不足 |
 | `ERANGE` | 分支或 PC 相对操作数重定位超出编码范围；更换可达代码区或目标入口 |
+| `ESTALE` | 目标执行 `exec` 更换了进程镜像，或被探测对象已卸载。前者分离旧会话后重新附加，后者在安全点移除旧探针 |
 | `EIO` | 底层内存操作、停止状态或回滚失败；保留会话并核对目标状态 |
 | `ESRCH` | 目标/线程已经退出 |
 | `ETIMEDOUT` | 等待停止等操作超过时限 |
 
-该表列出主要分支，不是所有系统调用错误的穷举。底层内存、ELF 和指令处理仍可能返回其他错误；调用方应记录 API 名称、目标 PID、探针 ID 和即时 `errno`，避免把错误路径当作演示通过。失败契约回归见 [`api_contract_validation.c`](../Proj40/api_contract_validation.c)。
+发生错误时，记录 API 名称、目标 PID、探针 ID 和当次 `errno`。底层内存访问、ELF 解析和指令处理也可能返回表外错误。接口错误契约的验证见 [`api_contract_validation.c`](../Proj40/api_contract_validation.c)。

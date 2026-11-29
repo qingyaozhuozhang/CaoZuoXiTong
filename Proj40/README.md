@@ -38,7 +38,7 @@ python3 scripts/run_demo.py --full
 | `auto_tune.py` | tracer 侧批量内存复制路径对照调优 |
 | `evaluation_support.py`、`evaluation_validation.py` | 评测重建与独立结果目录、失败证据和配置保护回归 |
 
-使用 `make -C Proj40 clean` 清理可再生成的二进制。本机报告写入仓库根目录 `artifacts/`；与 `Proj40/` 同级的 `test/` 功能包将 GitHub 结果下载至本地缓存 `test/results/`；随仓库交付的当前原始验证报告位于 [报告归档](../docs/archive/README.md)。
+使用 `make -C Proj40 clean` 清理构建产物。本机报告写入仓库根目录的 `artifacts/`。归档的原生验证结果见 [双架构验证报告](../docs/archive/README.md)。
 
 ## 程序命名与职责
 
@@ -68,6 +68,4 @@ python3 scripts/run_demo.py --full
 
 ## 原生双架构验证
 
-[CI 工作流](../.github/workflows/ci.yml) 在 x86_64 与 ARM64 原生 Runner 上分别执行严格 full 和 UBSan。最近结果与验证范围统一见 [测试规范](../docs/testing.md#6-当前实测结果与固定材料)，原始材料见 [报告归档](../docs/archive/README.md)。不在源码目录重复维护性能数字或历史通过结论。
-
-GitHub 登录及常用下载命令见 [test 功能包说明](../test/README.md)；下载后直接读取 `test/results/report.md`，无需 `git pull`。跨架构实现与支持边界见 [系统设计](../docs/architecture.md) 和 [限制说明](../docs/limitations.md)。
+CI 在 x86_64 与 ARM64 原生运行器上分别执行严格 full 和 UBSan。结果与覆盖范围见 [测试规范](../docs/testing.md#6-当前实测结果与固定材料)。跨架构实现与适用条件见 [系统设计](../docs/architecture.md)和[支持范围与限制](../docs/limitations.md)。

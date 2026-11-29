@@ -97,7 +97,7 @@ x86_64 普通路径保存被使用的通用寄存器和 RFLAGS，保留 128 字�
 | 阶段 | 处理方式 |
 | --- | --- |
 | 初次附加 | 枚举 `/proc/<pid>/task`，逐线程 `PTRACE_SEIZE`，记录跟踪和停止状态 |
-| 结构修改 | `quiesce()` 发送 `PTRACE_INTERRUPT`，收集停止事件后修改代码 |
+| 结构修改 | 在应用安全点调用 `ludp_quiesce()`，收集线程停止事件后修改代码 |
 | 动态创建线程 | `ludp_poll()` 处理 `PTRACE_EVENT_CLONE` 并维护新线程 |
 | 线程退出 | 根据 wait 状态与 `/proc` 刷新删除对应 TID 和元数据 |
 | 真实信号停止 | 暂存 signal-delivery stop，在恢复或分离时转发 |

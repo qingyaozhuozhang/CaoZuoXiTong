@@ -86,4 +86,4 @@ test/
 
 </details>
 
-原生 Runner、构建方式与多架构边界见 [测试规范](../docs/testing.md#7-github-原生双架构回归与最新结果)。
+原生 Runner、构建方式与多架构边界见 [测试规范](../docs/testing.md#7-原生双架构-ci-环境)。

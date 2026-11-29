@@ -33,7 +33,7 @@
 #include "ludp_internal.h"
 
 #define PTRACE_OPTS (PTRACE_O_TRACECLONE | PTRACE_O_EXITKILL | \
-                     PTRACE_O_TRACESYSGOOD)
+                     PTRACE_O_TRACESYSGOOD | PTRACE_O_TRACEEXEC)
 #define SEIZE_RETRY_COUNT 50
 
 /* trampoline template symbols (copied verbatim into the tracee) */
@@ -83,7 +83,7 @@ int mem_read(ludp_ctx *c, uintptr_t addr, void *buf, size_t len)
     if (len == 0)
         return 0;
     /* 大块缓冲区优先单次跨进程复制；不可用时仍支持 /proc/pid/mem。 */
-    if (len >= 16384 && bulk_io_enabled()) {
+    if (c->stopped && len >= 16384 && bulk_io_enabled()) {
         struct iovec local = { .iov_base = buf, .iov_len = len };
         struct iovec remote = { .iov_base = (void *)addr, .iov_len = len };
         if (process_vm_readv(c->pid, &local, 1, &remote, 1, 0) == (ssize_t)len)
@@ -92,6 +92,12 @@ int mem_read(ludp_ctx *c, uintptr_t addr, void *buf, size_t len)
     ssize_t r = pread(c->memfd, buf, len, (off_t)addr);
     if (r == (ssize_t)len)
         return 0;
+    /* The proc file pins the old mm across exec. The ptrace fallback instead
+     * uses the live task, so only use it after all ptrace stops are known. */
+    if (!c->stopped || r == 0) {
+        if (r >= 0) errno = r == 0 ? ESTALE : EIO;
+        return -1;
+    }
     fprintf(stderr, "[mem_read] pread len=%zu got=%zd errno=%d addr=0x%lx\n",
             len, r, errno, (unsigned long)addr);
 
@@ -121,7 +127,7 @@ int mem_write(ludp_ctx *c, uintptr_t addr, const void *buf, size_t len)
      * /proc/pid/mem and ptrace both use this hook; process_vm_writev does not.
      * A single pwrite still copies the entire return-slot arena efficiently. */
 #if defined(__x86_64__)
-    if (len >= 16384 && bulk_io_enabled()) {
+    if (c->stopped && len >= 16384 && bulk_io_enabled()) {
         struct iovec local = { .iov_base = (void *)buf, .iov_len = len };
         struct iovec remote = { .iov_base = (void *)addr, .iov_len = len };
         if (process_vm_writev(c->pid, &local, 1, &remote, 1, 0) == (ssize_t)len)
@@ -131,6 +137,12 @@ int mem_write(ludp_ctx *c, uintptr_t addr, const void *buf, size_t len)
     ssize_t r = pwrite(c->memfd, buf, len, (off_t)addr);
     if (r == (ssize_t)len)
         return 0;
+    /* The proc file pins the old mm across exec. The ptrace fallback instead
+     * uses the live task, so only use it after all ptrace stops are known. */
+    if (!c->stopped || r == 0) {
+        if (r >= 0) errno = r == 0 ? ESTALE : EIO;
+        return -1;
+    }
 
     /* fallback: PTRACE_POKEDATA, read-modify-write for unaligned tails */
     const uint8_t *b = buf;
@@ -477,7 +489,11 @@ static int stop_wait_pause(stop_wait *wait)
 {
     int64_t remaining = stop_wait_remaining(wait);
     if (remaining < 0) return -1;
-    if (wait->polls++ < 16) return 0;
+    /* A ptrace stop commonly lands just after the old 16-poll window.  Keep
+     * the control thread busy for a few more cheap nonblocking probes before
+     * paying a 50 us scheduler sleep.  This path runs only for structural
+     * operations, never for ordinary probe hits. */
+    if (wait->polls++ < 64) return 0;
     long delay = wait->polls < 256 ? 50000L : 1000000L;
     if (remaining < delay) delay = (long)remaining;
     struct timespec pause = { .tv_nsec = delay };
@@ -511,14 +527,41 @@ static bool all_threads_stopped(const ludp_ctx *c)
     return any;
 }
 
+/* The kernel has discarded the old mm before publishing the exec stop.
+ * Leave the new process stopped until the caller detaches this old session. */
+static void observe_exec(ludp_ctx *c, pid_t tid)
+{
+    c->exec_tid = tid;
+    int i = tid_index(c, tid);
+    if (i >= 0) {
+        c->thread_stopped[i] = true;
+        c->pending_sigs[i] = 0;
+    }
+    c->stopped = true;
+    if (c->memfd >= 0) {
+        close(c->memfd);
+        c->memfd = -1;
+    }
+}
+
 /* Resume only stops whose wait status has already been consumed.  Keeping
  * this state per tid makes a failed/partial resume recoverable by the next
  * quiesce instead of silently stranding one thread. */
 static int resume_known_stops(ludp_ctx *c)
 {
+    if (c->exec_tid) {
+        errno = ESTALE;
+        return -1;
+    }
     if (c->unsafe_state) {
         errno = EIO;
         return -1;
+    }
+    for (int i = 0; i < c->nprobes; ++i) {
+        if (c->probes[i].used && c->probes[i].needs_rebuild) {
+            errno = EIO;
+            return -1;
+        }
     }
     int rc = 0;
     for (int i = 0; i < c->nthreads;) {
@@ -545,10 +588,28 @@ static int resume_known_stops(ludp_ctx *c)
     return rc;
 }
 
+/* A tracer can be embedded in an application with unrelated children or
+ * multiple sessions. Only consume wait statuses owned by this context. */
+static pid_t wait_traced(const ludp_ctx *c, int *status)
+{
+    for (int i = 0; i < c->nthreads; ++i) {
+        if (!c->seized[i]) continue;
+        pid_t tid = waitpid(c->tids[i], status, __WALL | WNOHANG);
+        if (tid > 0) return tid;
+        if (tid < 0 && errno != ECHILD && errno != ESRCH && errno != EINTR)
+            return -1;
+    }
+    return 0;
+}
+
 int quiesce(ludp_ctx *c)
 {
     if (!c) {
         errno = EINVAL;
+        return -1;
+    }
+    if (c->exec_tid) {
+        errno = ESTALE;
         return -1;
     }
     if (c->unsafe_state) {
@@ -606,13 +667,19 @@ int quiesce(ludp_ctx *c)
             break;
         }
         int st;
-        pid_t w = waitpid(-1, &st, __WALL | WNOHANG);
+        pid_t w = wait_traced(c, &st);
         if (w > 0) {
             if (WIFSTOPPED(st)) {
                 int wi = tid_index(c, w);
                 if (wi >= 0)
                     c->thread_stopped[wi] = true;
                 int ev = (st >> 16) & 0xffff;
+                if (ev == PTRACE_EVENT_EXEC) {
+                    observe_exec(c, w);
+                    free(pending);
+                    errno = ESTALE;
+                    return -1;
+                }
                 if (ev == PTRACE_EVENT_CLONE) {
                     unsigned long nt = 0;
                     if (ptrace(PTRACE_GETEVENTMSG, w, 0, &nt) == 0 && nt > 0) {
@@ -636,7 +703,7 @@ int quiesce(ludp_ctx *c)
                             bool tracked = false;
                             for (int k = 0; k < remain; ++k)
                                 if (pending[k] == (pid_t)nt) tracked = true;
-                            if (!tracked)
+                            if (!tracked && !c->thread_stopped[ni])
                                 pending[remain++] = (pid_t)nt;
                         }
                     }
@@ -722,6 +789,10 @@ int ludp_poll(ludp_ctx *c)
         errno = EINVAL;
         return -1;
     }
+    if (c->exec_tid) {
+        errno = ESTALE;
+        return -1;
+    }
     if (c->unsafe_state) {
         errno = EIO;
         return -1;
@@ -730,8 +801,10 @@ int ludp_poll(ludp_ctx *c)
         return 0;
     for (;;) {
         int st;
-        pid_t w = waitpid(-1, &st, __WALL | WNOHANG);
-        if (w <= 0)
+        pid_t w = wait_traced(c, &st);
+        if (w < 0)
+            return -1;
+        if (w == 0)
             break;
         n++;
 
@@ -742,21 +815,24 @@ int ludp_poll(ludp_ctx *c)
         if (!WIFSTOPPED(st))
             continue;
 
+        int ev = (st >> 16) & 0xffff;
+        if (ev == PTRACE_EVENT_EXEC) {
+            observe_exec(c, w);
+            errno = ESTALE;
+            return -1;
+        }
         int wi = tid_index(c, w);
         if (wi >= 0)
             c->thread_stopped[wi] = true;
         update_thread_fsbase(c, w);
-
-        int ev = (st >> 16) & 0xffff;
         if (ev == PTRACE_EVENT_CLONE) {
             /* pthread_create(): new thread is already traced + stopped. */
             unsigned long nt = 0;
             if (ptrace(PTRACE_GETEVENTMSG, w, 0, &nt) == 0 && nt > 0) {
                 int ni = add_thread(c, (pid_t)nt);
-                if (ni >= 0) {
-                    c->seized[ni] = true;   /* attached via TRACECLONE */
-                    c->thread_stopped[ni] = false; /* own stop not reaped yet */
-                }
+                if (ni < 0)
+                    return -1;
+                c->seized[ni] = true;   /* attached via TRACECLONE */
             }
         }
 
@@ -775,7 +851,10 @@ int ludp_poll(ludp_ctx *c)
         if (wi >= 0)
             c->thread_stopped[wi] = false;
     }
-    return c->nthreads > 0 ? n : -1;
+    if (c->nthreads > 0)
+        return n;
+    errno = ESRCH;
+    return -1;
 }
 
 /* ============================ remote syscalls ============================ */
@@ -1202,14 +1281,14 @@ int release_idle_storage(ludp_ctx *c, bool closing)
 
 /* The caller also coordinates a safe point with the application: a signal
  * handler could otherwise conceal a trampoline PC in a saved signal frame. */
-int probe_storage_idle(ludp_ctx *c)
+int probe_code_idle(ludp_ctx *c, bool *has_user_thread)
 {
-    bool has_user_thread = false;
+    if (has_user_thread) *has_user_thread = false;
     for (int i = 0; i < c->nthreads; ++i) {
         trace_regs regs;
         if (!c->seized[i]) continue;
         if (trace_regs_get(c->tids[i], &regs)) return -1;
-        if (trace_regs_in_user(&regs)) has_user_thread = true;
+        if (has_user_thread && trace_regs_in_user(&regs)) *has_user_thread = true;
         uintptr_t pc = trace_regs_pc(&regs);
         for (owned_mapping *m = c->mappings; m; m = m->next) {
             if (m->executable && pc >= m->base && pc - m->base < m->size) {
@@ -1218,6 +1297,13 @@ int probe_storage_idle(ludp_ctx *c)
             }
         }
     }
+    return 0;
+}
+
+int probe_storage_idle(ludp_ctx *c)
+{
+    bool has_user_thread;
+    if (probe_code_idle(c, &has_user_thread)) return -1;
     for (int i = 0; i < c->nprobes; ++i) {
         if (c->probes[i].used && probe_callback_idle(c, &c->probes[i]))
             return -1;
@@ -1553,6 +1639,16 @@ int relocate_orig(const uint8_t *orig, int orig_len, uintptr_t orig_addr,
             int32_t disp;
             memcpy(&disp, orig + pos + insn.rip_off, 4);
             uintptr_t target = orig_addr + pos + l + (int64_t)disp;
+            /* Check the complete access, including operands which start
+             * before the entry but extend into the jump/NOP patch. Unknown
+             * widths are rejected by the decoder. LEA/NOP/hints access no
+             * architectural data and remain valid at their old address. */
+            if (insn.rip_mem_size > 0 &&
+                ((target >= orig_addr && target - orig_addr < (uintptr_t)orig_len) ||
+                 (target < orig_addr && orig_addr - target < (uintptr_t)insn.rip_mem_size))) {
+                errno = ENOTSUP;
+                return -1;
+            }
             int64_t nd = (int64_t)target - (int64_t)(new_addr + pos + l);
             if (nd < INT32_MIN || nd > INT32_MAX)
                 return -1;
@@ -1627,7 +1723,7 @@ static int calibrate_monotonic_clock(ludp_ctx *c)
         errno = EIO;
         return -1;
     }
-    c->clock_ns_per_tsc = 1000000000.0L / (long double)frequency;
+    c->counter_frequency = (uint32_t)frequency;
 #else
     u64 tsc0, ns0, tsc1, ns1;
     if (clock_sample(&tsc0, &ns0))
@@ -1651,6 +1747,22 @@ static u64 tsc_to_monotonic_ns(const ludp_ctx *c, u64 tsc)
 {
     if (!c->clock_ready)
         return 0;
+#if defined(__aarch64__)
+    /* CNTFRQ_EL0 is 32-bit. The subsecond product fits in 64 bits. Round
+     * absolute timestamps to nearest nanosecond, with ties toward +infinity. */
+    const u64 ns_per_second = UINT64_C(1000000000);
+    const u64 frequency = c->counter_frequency;
+    const bool before_anchor = tsc < c->clock_tsc_anchor;
+    const u64 ticks = before_anchor ? c->clock_tsc_anchor - tsc :
+                                     tsc - c->clock_tsc_anchor;
+    const u64 round = (frequency - before_anchor) / 2;
+    const u64 ns = (ticks % frequency * ns_per_second + round) / frequency;
+    const __uint128_t elapsed = (__uint128_t)(ticks / frequency) * ns_per_second + ns;
+    if (before_anchor)
+        return elapsed >= c->clock_mono_anchor ? 0 : c->clock_mono_anchor - (u64)elapsed;
+    return elapsed >= UINT64_MAX - c->clock_mono_anchor ?
+           UINT64_MAX : c->clock_mono_anchor + (u64)elapsed;
+#else
     long double delta = tsc >= c->clock_tsc_anchor
                             ? (long double)(tsc - c->clock_tsc_anchor)
                             : -(long double)(c->clock_tsc_anchor - tsc);
@@ -1661,6 +1773,7 @@ static u64 tsc_to_monotonic_ns(const ludp_ctx *c, u64 tsc)
     if (value >= (long double)UINT64_MAX)
         return UINT64_MAX;
     return (u64)(value + 0.5L);
+#endif
 }
 
 static u64 kernel_tid_for_fsbase(const ludp_ctx *c, u64 fsbase)
@@ -1735,7 +1848,12 @@ int events_read(ludp_ctx *c, ludp_event *out, int max, int *n)
         }
         consumed += ready;
         count += (int)ready;
+        if (ready < chunk) break;
     }
+
+    /* No slot was released. Leave the remote consumer watermark alone. */
+    if (count == 0)
+        return 0;
 
     /* Publish our watermark so producers can compute overflow accurately. */
     __atomic_thread_fence(__ATOMIC_RELEASE);
@@ -1851,6 +1969,37 @@ int return_slots_init(ludp_ctx *c)
     return rc;
 }
 
+static void free_local_context(ludp_ctx *c)
+{
+    if (c->memfd >= 0)
+        close(c->memfd);
+    free(c->tids);
+    free(c->seized);
+    free(c->thread_stopped);
+    free(c->pending_sigs);
+    free(c->fsbases);
+    while (c->mappings) {
+        owned_mapping *next = c->mappings->next;
+        free(c->mappings);
+        c->mappings = next;
+    }
+    while (c->retired) {
+        retired_slot *next = c->retired->next;
+        free(c->retired);
+        c->retired = next;
+    }
+    free(c);
+}
+
+/* A successful detach releases the exec stop without using the old registry. */
+static int detach_after_exec(ludp_ctx *c)
+{
+    if (ptrace(PTRACE_DETACH, c->exec_tid, 0, 0) && errno != ESRCH)
+        return -1;
+    free_local_context(c);
+    return 0;
+}
+
 ludp_ctx *ludp_attach(pid_t pid)
 {
     int attach_error;
@@ -1864,18 +2013,10 @@ ludp_ctx *ludp_attach(pid_t pid)
     c->pid = pid;
     c->memfd = -1;
 
-    char mp[64];
-    snprintf(mp, sizeof mp, "/proc/%d/mem", pid);
-    c->memfd = open(mp, O_RDWR);
-    if (c->memfd < 0) {
-        free(c);
-        return NULL;
-    }
     c->fsgsbase = cpu_has_fsgsbase();
     configure_xsave(c);
 
     if (seize_thread(pid, false) != 0) {
-        close(c->memfd);
         free(c);
         return NULL;
     }
@@ -1889,6 +2030,13 @@ ludp_ctx *ludp_attach(pid_t pid)
     if (threads_refresh(c) != 0)
         goto fail;
     if (quiesce(c) != 0)
+        goto fail;
+
+    /* Select the mm only after reaching a known-good ptrace stop. */
+    char mp[64];
+    snprintf(mp, sizeof mp, "/proc/%d/mem", pid);
+    c->memfd = open(mp, O_RDWR | O_CLOEXEC);
+    if (c->memfd < 0)
         goto fail;
 
     c->syscall_insn = find_syscall_insn(c);
@@ -1955,19 +2103,7 @@ fail:
             ptrace(PTRACE_DETACH, c->tids[i], 0,
                    (void *)(uintptr_t)c->pending_sigs[i]);
     }
-    if (c->memfd >= 0)
-        close(c->memfd);
-    free(c->tids);
-    free(c->seized);
-    free(c->thread_stopped);
-    free(c->pending_sigs);
-    free(c->fsbases);
-    while (c->mappings) {
-        owned_mapping *next = c->mappings->next;
-        free(c->mappings);
-        c->mappings = next;
-    }
-    free(c);
+    free_local_context(c);
     errno = attach_error;
     return NULL;
 }
@@ -1975,9 +2111,11 @@ fail:
 int ludp_detach(ludp_ctx *c)
 {
     if (!c) return 0;
+    if (c->exec_tid) return detach_after_exec(c);
     if (c->unsafe_state) { errno = EIO; return -1; }
     bool running = !c->stopped;
-    if (quiesce(c)) return -1;
+    if (quiesce(c))
+        return c->exec_tid ? detach_after_exec(c) : -1;
     if (!c->closing && probe_storage_idle(c)) {
         int err = errno;
         if (running) resume(c);
@@ -2000,14 +2138,7 @@ int ludp_detach(ludp_ctx *c)
         c->thread_stopped[i] = false;
         c->pending_sigs[i] = 0;
     }
-    if (c->memfd >= 0)
-        close(c->memfd);
-    free(c->tids);
-    free(c->seized);
-    free(c->thread_stopped);
-    free(c->pending_sigs);
-    free(c->fsbases);
-    free(c);
+    free_local_context(c);
     return 0;
 }
 
@@ -2015,6 +2146,10 @@ int ludp_detach(ludp_ctx *c)
 
 static int require_ctx(const ludp_ctx *c)
 {
+    if (c && c->exec_tid) {
+        errno = ESTALE;
+        return -1;
+    }
     if (!c || !c->attached || c->memfd < 0) {
         errno = EINVAL;
         return -1;
@@ -2024,9 +2159,9 @@ static int require_ctx(const ludp_ctx *c)
 
 int ludp_resolve(ludp_ctx *c, const char *lib, const char *sym, uintptr_t *addr)
 {
-    if (require_ctx(c) || !sym || !*sym || !addr) {
-        if (c && c->attached && c->memfd >= 0)
-            errno = EINVAL;
+    if (require_ctx(c)) return -1;
+    if (!sym || !*sym || !addr) {
+        errno = EINVAL;
         return -1;
     }
     return elf_resolve(c->pid, lib, sym, addr, NULL, 0);
@@ -2034,23 +2169,20 @@ int ludp_resolve(ludp_ctx *c, const char *lib, const char *sym, uintptr_t *addr)
 
 int ludp_probe_add(ludp_ctx *c, const char *lib, const char *sym, u64 *id_out)
 {
-    uintptr_t addr;
-    if (require_ctx(c) || !sym || !*sym) {
-        if (c && c->attached && c->memfd >= 0)
-            errno = EINVAL;
+    if (require_ctx(c)) return -1;
+    if (!sym || !*sym) {
+        errno = EINVAL;
         return -1;
     }
-    if (elf_resolve(c->pid, lib, sym, &addr, NULL, 0) != 0)
-        return -1;
-    return probe_add_internal(c, sym, (lib && lib[0]) ? lib : "", addr,
+    return probe_add_internal(c, sym, (lib && lib[0]) ? lib : "", 0,
                               LUDP_PROBE_ENTRY, NULL, NULL, id_out);
 }
 
 int ludp_probe_add_addr(ludp_ctx *c, const char *sym, uintptr_t addr, u64 *id_out)
 {
-    if (require_ctx(c) || !sym || !*sym || !addr) {
-        if (c && c->attached && c->memfd >= 0)
-            errno = EINVAL;
+    if (require_ctx(c)) return -1;
+    if (!sym || !*sym || !addr) {
+        errno = EINVAL;
         return -1;
     }
     return probe_add_internal(c, sym, "", addr, LUDP_PROBE_ENTRY, NULL, NULL,
@@ -2059,22 +2191,20 @@ int ludp_probe_add_addr(ludp_ctx *c, const char *sym, uintptr_t addr, u64 *id_ou
 
 int ludp_probe_add_ex(ludp_ctx *c, const char *lib, const char *sym, unsigned flags, u64 *id_out)
 {
-    uintptr_t addr;
-    if (require_ctx(c) || !sym || !*sym) {
-        if (c && c->attached && c->memfd >= 0)
-            errno = EINVAL;
+    if (require_ctx(c)) return -1;
+    if (!sym || !*sym) {
+        errno = EINVAL;
         return -1;
     }
-    if (elf_resolve(c->pid, lib, sym, &addr, NULL, 0)) return -1;
-    return probe_add_internal(c, sym, lib ? lib : "", addr, flags, NULL, NULL,
+    return probe_add_internal(c, sym, lib ? lib : "", 0, flags, NULL, NULL,
                               id_out);
 }
 
 int ludp_probe_add_addr_ex(ludp_ctx *c, const char *sym, uintptr_t addr, unsigned flags, u64 *id_out)
 {
-    if (require_ctx(c) || !sym || !*sym || !addr) {
-        if (c && c->attached && c->memfd >= 0)
-            errno = EINVAL;
+    if (require_ctx(c)) return -1;
+    if (!sym || !*sym || !addr) {
+        errno = EINVAL;
         return -1;
     }
     return probe_add_internal(c, sym, "", addr, flags, NULL, NULL, id_out);
@@ -2084,15 +2214,12 @@ int ludp_probe_add_filtered_ex(ludp_ctx *c, const char *lib, const char *sym,
                                unsigned flags, const ludp_filter *filter,
                                u64 *id_out)
 {
-    uintptr_t addr;
-    if (require_ctx(c) || !sym || !*sym || !filter) {
-        if (c && c->attached && c->memfd >= 0)
-            errno = EINVAL;
+    if (require_ctx(c)) return -1;
+    if (!sym || !*sym || !filter) {
+        errno = EINVAL;
         return -1;
     }
-    if (elf_resolve(c->pid, lib, sym, &addr, NULL, 0))
-        return -1;
-    return probe_add_internal(c, sym, lib ? lib : "", addr, flags,
+    return probe_add_internal(c, sym, lib ? lib : "", 0, flags,
                               filter, NULL, id_out);
 }
 
@@ -2100,7 +2227,8 @@ int ludp_probe_add_addr_filtered_ex(ludp_ctx *c, const char *sym,
                                     uintptr_t addr, unsigned flags,
                                     const ludp_filter *filter, u64 *id_out)
 {
-    if (require_ctx(c) || !sym || !*sym || !addr || !filter) {
+    if (require_ctx(c)) return -1;
+    if (!sym || !*sym || !addr || !filter) {
         errno = EINVAL;
         return -1;
     }
@@ -2111,15 +2239,12 @@ int ludp_probe_add_call_ex(ludp_ctx *c, const char *lib, const char *sym,
                            unsigned flags, const ludp_filter *filter,
                            const ludp_call_action *call, u64 *id_out)
 {
-    uintptr_t addr;
-    if (require_ctx(c) || !sym || !*sym || !call || !call->function) {
+    if (require_ctx(c)) return -1;
+    if (!sym || !*sym || !call || !call->function) {
         errno = EINVAL;
         return -1;
     }
-    if (elf_resolve(c->pid, lib, sym, &addr, NULL, 0)) {
-        return -1;
-    }
-    return probe_add_internal(c, sym, lib ? lib : "", addr, flags,
+    return probe_add_internal(c, sym, lib ? lib : "", 0, flags,
                               filter, call, id_out);
 }
 
@@ -2128,7 +2253,8 @@ int ludp_probe_add_addr_call_ex(ludp_ctx *c, const char *sym,
                                 const ludp_filter *filter,
                                 const ludp_call_action *call, u64 *id_out)
 {
-    if (require_ctx(c) || !sym || !*sym || !addr || !call ||
+    if (require_ctx(c)) return -1;
+    if (!sym || !*sym || !addr || !call ||
         !call->function) {
         errno = EINVAL;
         return -1;
@@ -2145,7 +2271,8 @@ u64 ludp_return_missed(ludp_ctx *c)
 
 int ludp_probe_remove(ludp_ctx *c, u64 id)
 {
-    if (require_ctx(c) || !id) {
+    if (require_ctx(c)) return -1;
+    if (!id) {
         errno = EINVAL;
         return -1;
     }
@@ -2154,7 +2281,8 @@ int ludp_probe_remove(ludp_ctx *c, u64 id)
 
 int ludp_probe_enable(ludp_ctx *c, u64 id)
 {
-    if (require_ctx(c) || !id) {
+    if (require_ctx(c)) return -1;
+    if (!id) {
         errno = EINVAL;
         return -1;
     }
@@ -2163,7 +2291,8 @@ int ludp_probe_enable(ludp_ctx *c, u64 id)
 
 int ludp_probe_disable(ludp_ctx *c, u64 id)
 {
-    if (require_ctx(c) || !id) {
+    if (require_ctx(c)) return -1;
+    if (!id) {
         errno = EINVAL;
         return -1;
     }
@@ -2183,7 +2312,8 @@ int ludp_probe_count(ludp_ctx *c)
 
 int ludp_probe_list(ludp_ctx *c, ludp_probe_info *out, int max)
 {
-    if (require_ctx(c) || max < 0 || (max > 0 && !out)) {
+    if (require_ctx(c)) return -1;
+    if (max < 0 || (max > 0 && !out)) {
         errno = EINVAL;
         return -1;
     }
@@ -2211,7 +2341,8 @@ int ludp_probe_list(ludp_ctx *c, ludp_probe_info *out, int max)
 
 int ludp_probe_get_config(ludp_ctx *c, u64 id, ludp_probe_config *out)
 {
-    if (require_ctx(c) || !id || !out) {
+    if (require_ctx(c)) return -1;
+    if (!id || !out) {
         errno = EINVAL;
         return -1;
     }
@@ -2232,7 +2363,8 @@ int ludp_probe_get_config(ludp_ctx *c, u64 id, ludp_probe_config *out)
 
 int ludp_probe_update(ludp_ctx *c, u64 id, const ludp_probe_config *config)
 {
-    if (require_ctx(c) || !id || !config) {
+    if (require_ctx(c)) return -1;
+    if (!id || !config) {
         errno = EINVAL;
         return -1;
     }
@@ -2259,8 +2391,9 @@ int ludp_probe_set_call(ludp_ctx *c, u64 id, const ludp_call_action *call)
 
 int ludp_events_read(ludp_ctx *c, ludp_event *out, int max, int *n)
 {
-    if (require_ctx(c) || max < 0 || (max > 0 && !out)) {
-        if (n) *n = 0;
+    if (n) *n = 0;
+    if (require_ctx(c)) return -1;
+    if (max < 0 || (max > 0 && !out)) {
         errno = EINVAL;
         return -1;
     }

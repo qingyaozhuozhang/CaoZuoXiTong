@@ -1,85 +1,52 @@
 # 功能演示与结果复现
 
-本指南介绍可执行演示、报告阅读顺序和复现方法。演示程序自行创建受控目标进程，展示动态库入口跳转、参数与返回值采集，再验证指令恢复、动态开关、多探针和多线程场景。完整流程还包含 ABI、ASLR/PIE、进阶功能、`getpid` 性能基准和真实用户态／内核事件合流。
+本指南说明演示步骤、预期输出和失败定位方法。演示程序自行创建受控目标进程，展示入口跳转、六参数与返回值采集、生命周期和并发检查。完整流程另含 ABI、ASLR/PIE、进阶功能、`getpid` 基准及真实用户态／内核事件合流。
 
-本指南面向从 GitLab 赛事仓库取得项目的使用者。可以直接运行本地演示，也可以离线阅读仓库内的 [固定验证报告](archive/README.md)；这两种方式均不需要 GitHub 账号或下载工具。
-
-归档证据来自提交 **`b3988f8`**、GitHub Actions 运行 **`45958959682 / attempt 1`**：x86_64 与 ARM64 的 full、UBSan 四个作业均通过。下文实测值对应该提交及其运行环境，不能将 `main` 的提交材料整理视为新一轮双架构实测。提交材料与证据的对应关系见 [赛事提交说明](submission.md)。
+当前开发版本为 `1.1.0-dev`。11 月 29 日 16:59 的双架构 full / UBSan 均通过，逐项结论见[测试与验收第 6 节](testing.md#6-当前实测结果与固定材料)。本页第 3 节引用同轮基础演示日志，完整验收范围由 full 报告说明。
 
 ## 1. 常用运行方式
 
-取得仓库后，在包含 `Proj40/` 和 `scripts/` 的根目录执行。需要 Linux x86_64 或 ARM64、Python 3.9+、GNU Make、GCC 或兼容编译器、binutils，以及允许父进程跟踪子进程的 `ptrace` 权限。依赖安装完成后，演示无需访问网络。
+在仓库根目录执行。需要 Linux x86_64 或 ARM64、Python 3.9+、GNU Make、GCC 或兼容编译器、binutils，以及允许父进程跟踪子进程的 `ptrace` 权限。
 
 ```bash
-# 先查看真实参数、返回值及 F4–F7 功能输出
+# 查看参数、返回值及 F4–F7 功能输出
 python3 scripts/run_demo.py
 
-# 完整复现：正确性回归、进阶功能、五轮百万次基准与 A3 合流
-python3 scripts/run_demo.py --full
-```
-
-执行结束后，终端给出 `artifacts/demo/<运行时间>/report.md` 路径。先查看主报告，再进入失败步骤的日志或专项报告。每次运行新建目录，保留以前的结果；运行时间采用 `Asia/Shanghai` 时区。
-
-尚未具备运行环境时，可直接从 [验证报告归档](archive/README.md) 阅读双架构主报告、原始日志和逐轮数据。归档文件随仓库提供，不依赖远端 Actions 页面或临时产物下载地址。
-
-## 2. 运行模式与结果含义
-
-| 模式 | 命令或配置 | 实际执行范围 |
-|---|---|---|
-| quick | 不带模式参数 | 构建、F1/F2/F3 事件演示、F4/F5、F6、F7；不测性能或真实合流 |
-| full | `--full` | quick 加全部正确性回归、A2/A4/A5、事件导出、合流工具检查、性能基准与真实 A3 采集；内核能力或权限不足时可出现 `SKIP` |
-| strict full | `--full --require-kernel --require-merge` | 与 full 相同，但必须取得每轮内核 uprobe 对照和 A3 真实合流，缺失即失败；归档的 GitHub full 作业采用此配置 |
-| correctness-only | `--correctness-only` | 全部正确性回归及用户态事件导出、离线合流检查；不测性能、不采集真实内核合流 |
-| UBSan | 配置 UBSan 编译／链接参数后运行 `--correctness-only` | 检查执行到的 C 代码是否出现未定义行为；归档的两个 UBSan 作业均采用此配置 |
-
-`--correctness-only` 本身不会开启 UBSan。UBSan 也不代替汇编、并发或性能验证；其报告中的性能和真实 A3 合流为 `SKIP`，属于该模式的预期范围。
-
-单架构报告中的 **A1 为 `SKIP`**，表示它只能证明本架构的运行结果。A1 要结合**同一提交**的 x86_64 和 ARM64 原生报告、环境日志与源码标识判断，不能由一份报告或模拟环境结果代替。归档的 `b3988f8` 已具备这两份原生 full 结果及对应 UBSan 结果。
-
-`PASS` 表示本次实际执行的检查通过；`FAIL` 表示构建、功能或阈值检查失败；`SKIP` 表示该项未取得结果。报告整体 `PASS` 不会把跳过项变为已验证项。
-
-<details>
-<summary>严格复现、UBSan 和其他执行选项</summary>
-
-严格模式需要 `ptrace`、perf uprobe 和 tracefs instance 权限，在已具备这些权限的环境执行：
-
-```bash
+# 完整验收：功能回归、五轮百万次基准和真实 A3 合流
 python3 scripts/run_demo.py --full --require-kernel --require-merge
 ```
 
-本地复现归档运行的 UBSan 配置：
+完整验收还需要 perf uprobe 和 tracefs instance 权限；上述严格命令在缺少内核对照或真实合流时返回失败，不将这些项目按已验证处理。
+
+执行结束后，打开终端给出的 `artifacts/demo/<运行时间>/report.md`。每次运行独立保存报告与原始日志；先核对软件版本、源码内容摘要和运行环境，再查看结果。执行器强制重新构建，并记录实际编译参数，避免复用此前的普通或 UBSan 二进制文件。
+
+**下载 GitHub 双架构结果**：首次使用先完成 [GitHub 本地配置与登录](../test/README.md#首次配置-github只需一次)，之后使用常用命令：
 
 ```bash
-CFLAGS='-O1 -g -Wall -Wextra -Werror -fno-strict-aliasing -fno-omit-frame-pointer -fsanitize=undefined -fno-sanitize-recover=all -pthread' \
-LDFLAGS='-pthread -fsanitize=undefined -fno-sanitize-recover=all' \
-UBSAN_OPTIONS='print_stacktrace=1:halt_on_error=1' \
-python3 scripts/run_demo.py --correctness-only
+python3 -m test sync --branch test --wait --proxy http://127.0.0.1:7890
 ```
 
-`--rounds` 调整完整模式的采样轮数，`--output` 指定结果父目录，`--help` 查看选项。`make -C Proj40 demo` 和 `make -C Proj40 demo-full` 是对应构建入口。
+同步后直接打开 `test/results/report.md`，无需 `git pull`。下载完成会整体替换上一轮 `test/results/`，CI 运行失败的报告也会保存；网络或下载失败则保留原结果。核对运行时间、运行编号和源码内容摘要，不能只凭下载时间判断结果是否对应当前代码。分支与代理端口按实际配置调整。
 
-执行器使用 `make -B` 强制重建，记录实际编译参数、`LUDP_*` 配置及构建前后的源码 SHA-256。默认使用 `-O2`；归档的 GitHub full 构建还启用了 `-Werror`。执行器不继承 Make 的预演等控制变量，避免未实际构建却继续验证。
+## 2. 运行范围与结果含义
 
-</details>
+| 模式 | 命令参数 | 范围 |
+| --- | --- | --- |
+| quick | 不带模式参数 | 构建、F1–F3 事件演示、F4/F5 生命周期、F6 多探针、F7 线程与信号检查 |
+| strict full | `--full --require-kernel --require-merge` | 全部正确性回归、进阶功能、性能基准、内核 uprobe 对照和真实 A3 合流；缺项即失败 |
+| full | `--full` | 与完整流程相同，但内核能力或权限不足时允许记录 `SKIP`，不作为完整验收依据 |
+| correctness-only | `--correctness-only` | 正确性回归、用户态事件导出和离线合流检查，不包含性能或真实内核采集 |
+| UBSan | 配置检测器后使用 `--correctness-only` | 检查执行到的 C 代码是否出现未定义行为，配置见[测试规范](testing.md#53-ubsan-回归) |
 
-## 3. 已归档结果的阅读顺序
+`--correctness-only` 不会自行开启 UBSan。UBSan 模式未执行的性能与真实 A3 项目应由同版 full 报告补足；它不能代替汇编、并发或性能检查。
 
-从 [验证报告归档](archive/README.md) 进入 [b3988f8 双架构 CI 汇总](archive/reports/2026-11-27-b3988f8/report.md)，依次核对提交、四个作业状态和各架构主报告。这些报告记录的是原始 GitHub 原生运行，并非 GitLab 管线的执行结果。
+`PASS` 表示本次实际检查通过；`FAIL` 表示构建、功能或阈值检查失败；`SKIP` 表示该项未取得结果。单架构报告的 A1 为 `SKIP`，因为它只能证明本架构的结果；A1 需要联合核对相同源码的 x86_64、ARM64 原生报告和运行环境。
 
-| 阅读目的 | x86_64 | ARM64 |
-|---|---|---|
-| F1–F7、A2–A5 与正确性检查 | [full 主报告](archive/reports/2026-11-27-b3988f8/x86_64/full/ci/20261127-153059-814545/report.md) | [full 主报告](archive/reports/2026-11-27-b3988f8/arm64/full/ci/20261127-153056-279603/report.md) |
-| 开销、插入与完整清理 | [性能基准](archive/reports/2026-11-27-b3988f8/x86_64/full/ci/20261127-153059-814545/benchmark/benchmark.md) | [性能基准](archive/reports/2026-11-27-b3988f8/arm64/full/ci/20261127-153056-279603/benchmark/benchmark.md) |
-| A3 真实事件合流 | [合流报告](archive/reports/2026-11-27-b3988f8/x86_64/full/ci/20261127-153059-814545/event-merge/report.md) | [合流报告](archive/reports/2026-11-27-b3988f8/arm64/full/ci/20261127-153056-279603/event-merge/report.md) |
-| UBSan 正确性检查 | [UBSan 报告](archive/reports/2026-11-27-b3988f8/x86_64/ubsan/ci/20261127-153058-549791/report.md) | [UBSan 报告](archive/reports/2026-11-27-b3988f8/arm64/ubsan/ci/20261127-153056-394408/report.md) |
+`--rounds` 调整完整模式的采样轮数，`--output` 指定结果父目录，`--help` 查看全部选项。正式基准保留每模式每轮 1,000,000 次调用、默认 5 轮的配置。
 
-主报告按步骤链接原始日志，`summary.json` 记录构建参数与源码 SHA-256，架构目录下的 `runner/environment.log` 记录 CPU、内核和工具环境。专项报告回答具体测量问题，不能仅凭性能报告判断所有功能完成。
+## 3. 入口、六参数与返回值
 
-## 4. 可执行程序与实际输出
-
-### 4.1 入口、六参数与返回值
-
-[`probe_demo.c`](../Proj40/probe_demo.c) 创建目标子进程并在 `libprobe_targets.so` 的 `six`、`floating` 函数上安装入口与返回探针。以下摘自归档的 [x86_64 原始日志](archive/reports/2026-11-27-b3988f8/x86_64/full/ci/20261127-153059-814545/02-entry-return.log)：
+[`probe_demo.c`](../Proj40/probe_demo.c) 在目标子进程 `libprobe_targets.so` 的 `six`、`floating` 函数上安装入口与返回探针。以下摘自 [2026-11-29 16:59 x86_64 原始日志](archive/reports/2026-11-29-1659/x86_64/full/ci/20261129-165920-468992/02-entry-return.log)：
 
 ```text
 F2：six 六个整数参数 = [1, 2, 3, 4, 5, 6]，call_id=1
@@ -93,99 +60,75 @@ F3：floating 返回值（XMM0）= 4.00，call_id=2
 F1–F3 演示：PASS
 ```
 
-[ARM64 原始日志](archive/reports/2026-11-27-b3988f8/arm64/full/ci/20261127-153056-279603/02-entry-return.log) 得到相同参数与返回值，整数／浮点返回寄存器分别为 `X0`／`V0`。程序还打印 PID、符号地址、探针 ID 和入口字节：x86_64 校验 `JMP rel32`，ARM64 校验直接 `B`，存在入口 BTI 时保留该指令。地址等运行标识以每次实际输出为准。
+程序还打印 PID、符号地址、探针 ID 和入口字节：x86_64 检查 `JMP rel32`，ARM64 检查直接 `B`，存在入口 BTI 时保留该指令。ARM64 的整数／浮点返回寄存器为 `X0`／`V0`。地址等运行标识以当次输出为准。
 
-六参数检查覆盖 ABI 的整数类寄存器，x86_64 为 `RDI/RSI/RDX/RCX/R8/R9`，ARM64 为 `X0–X5`。`floating(2.5)` 用于验证浮点**返回值**为 `4.0`，不能据此声称已采集浮点输入参数或任意混合参数。
+六参数检查覆盖 ABI 的整数类寄存器：x86_64 为 `RDI/RSI/RDX/RCX/R8/R9`，ARM64 为 `X0–X5`。`floating(2.5)` 验证浮点返回值 `4.0`，不表示已经采集任意浮点或混合输入参数。
 
-共享库夹具预留函数入口补丁空间，便于稳定演示 ABI。完整模式另外直接探测目标进程 `libc.so.6` 的真实 `getpid`。探针触发使用用户态跳转；安装与管理使用 `ptrace`，`getpid` 本身仍执行系统调用。
+共享库夹具预留入口补丁空间，便于稳定展示 ABI；完整模式另行探测目标进程真实 `libc.so.6` 的 `getpid`。探针触发采用用户态跳转，安装与管理使用 `ptrace`，`getpid` 本身仍执行系统调用。
 
-### 4.2 生命周期、并发与进阶检查
+## 4. 生命周期、并发与进阶功能
 
-| 程序 | 检查内容 | 主报告中的日志 |
-|---|---|---|
-| [`probe_lifecycle_validation`](../Proj40/probe_lifecycle_validation.c) | F4/F5：四个会话的入口恢复、映射回收、开关、在途返回与 seccomp 目标 | `03-lifecycle.log` |
-| [`multiprobe_validation`](../Proj40/multiprobe_validation.c) | F6：16 个不同地址探针及同地址探针链 | `04-multiprobe.log` |
-| [`thread_signal_validation`](../Proj40/thread_signal_validation.c) | F7：已有／新线程、主线程活跃／阻塞及信号交付 | `05-threads.log` |
-| [`probe_abi_validation`](../Proj40/probe_abi_validation.c) | 寄存器／标志、返回值、递归、信号与缓冲区边界 | `07-abi.log` |
-| [`aslr_pie_validation`](../Proj40/aslr_pie_validation.c) | 8 次独立 exec，PIE 与共享库地址变化、参数／返回及恢复 | `08-aslr.log` |
-| [`probe_extensions_validation`](../Proj40/probe_extensions_validation.c) | A2 单参数过滤、A3 事件格式、A5 配置更新 | `09-advanced.log` |
-| [`callback_validation`](../Proj40/callback_validation.c) | A4 目标进程内回调、状态恢复及 A5 回调配置更新 | `10-callback.log` |
-| [`event_stream_demo`](../Proj40/event_stream_demo.c) | 用户态事件导出、TID 与入口／返回配对 | `10-event-stream.log` |
+| 程序 | 检查内容 | 主报告日志 |
+| --- | --- | --- |
+| [`probe_lifecycle_validation`](../Proj40/probe_lifecycle_validation.c) | F4/F5：入口恢复、映射回收、开关、在途返回与 seccomp 目标 | `03-lifecycle.log` |
+| [`multiprobe_validation`](../Proj40/multiprobe_validation.c) | F6：16 个不同地址探针及同地址入口链 | `04-multiprobe.log` |
+| [`thread_signal_validation`](../Proj40/thread_signal_validation.c) | F7：已有／新线程、活跃／阻塞线程和信号交付 | `05-threads.log` |
+| [`probe_abi_validation`](../Proj40/probe_abi_validation.c) | 寄存器／标志、返回值、递归、信号和缓冲区边界 | `07-abi.log` |
+| [`aslr_pie_validation`](../Proj40/aslr_pie_validation.c) | 8 次独立 exec 中的地址变化、参数／返回及恢复 | `08-aslr.log` |
+| [`probe_extensions_validation`](../Proj40/probe_extensions_validation.c) | A2 参数过滤、A3 事件格式、A5 配置更新 | `09-advanced.log` |
+| [`callback_validation`](../Proj40/callback_validation.c) | A4 目标进程内回调、现场恢复和 A5 回调配置更新 | `10-callback.log` |
+| [`event_stream_demo`](../Proj40/event_stream_demo.c) | 用户态事件导出、TID 和入口／返回配对 | `10-event-stream.log` |
 
-完整模式还运行指令解码、公共 API／ELF 契约与合流工具的离线检查。入口字节恢复与会话映射回收分别核验，前者不能单独证明 F4 的资源回收要求。
+完整流程还检查指令重定位、公共 API／ELF 契约和合流工具。入口字节恢复与会话映射回收分别核验，前者不能单独证明 F4 的资源回收要求。
 
-安装、开关、更新和清理要求应用建立安全点：阻止新增被探测调用，并等待在途调用结束。暂停所有线程不自动满足这个条件。A4 回调需短小、可重入、正常返回；A5 验证的是安全点配置更新。相关适用范围见 [能力边界与限制](limitations.md)。
+安装、开关、更新和清理要求应用建立安全点：阻止新增被探测调用，并等待在途调用结束；暂停所有线程不自动满足该条件。A4 回调须短小、可重入并正常返回，A5 验证安全点上的配置更新。具体边界见[适用范围与限制](limitations.md)。
 
-## 5. A3 真实用户态与内核事件合流
+## 5. 性能和真实事件合流
 
-完整流程通过 [`event_merge_demo.py`](../scripts/event_merge_demo.py) 同时采集真实 libc `getpid` 的 LUDP 入口／返回事件与 ftrace `syscalls:sys_enter_getpid` 事件。工具使用独立 tracefs instance 和 `mono` 时钟，将目标固定到允许的一个 CPU；LUDP 时间戳换算到同机、同次启动的 `CLOCK_MONOTONIC` 时间域。结束时释放实例。
+完整流程使用 [`benchmark.py`](../Proj40/benchmark.py) 轮换测量 `baseline`、`inert`、`entry`、`return`、`uprobe` 五种模式，记录执行开销、插入／完整清理时间和事件计数。统计方法及阈值见[量化验收规范](testing.md#3-量化指标与统计口径)，逐架构结果见[当前实测结果](testing.md#6-当前实测结果与固定材料)。
 
-归档运行的两架构均完成真实采集，数据见第 3 节的合流报告：
+A3 由 [`event_merge_demo.py`](../scripts/event_merge_demo.py) 同时采集真实 libc `getpid` 的 LUDP 入口／返回事件和 ftrace `syscalls:sys_enter_getpid` 事件，使用独立 tracefs instance、固定 CPU 和同机 `CLOCK_MONOTONIC` 时间域。合流报告检查数量、线程、CPU、单调性、入口／返回配对和丢失计数。
 
-| 指标 | x86_64 | ARM64 |
-|---|---:|---:|
-| 核验调用数 | 100 | 100 |
-| 用户态／内核事件数 | 200／100 | 200／100 |
-| 内核事件超出对应入口／返回时间区间的最大距离 | 1,623 ns | 6,091 ns |
-| 预设最大允许距离 | 100,000 ns | 100,000 ns |
-| 结果 | PASS | PASS |
+查看 `event-merge/` 下的 `ludp.perf`、`kernel.ftrace`、`merged.perf` 和缓冲统计，可对照一次调用的两路事件。对齐误差不是探针执行开销；输出为 perf-script 风格文本，不是 `perf.data`。离线解析检查不能代替真实采集，详细方法见[测试规范](testing.md#4-标准三组对照与事件合流)。
 
-每份报告链接 `ludp.perf`、`kernel.ftrace`、`merged.perf` 和 `kernel-buffer-stats.txt`。检查覆盖事件计数、目标 TID、固定 CPU、各来源时间单调性、入口／返回配对及两路事件丢失；合流按纳秒整数排序。
-
-这里的距离用于核验跨来源时间对齐，**不是探针执行开销**。内核文本时间精度为 1,000 ns，容差还包含用户态计数器校准误差，不能把接近或相同时间戳解释为严格因果顺序。归档运行验证 ftrace syscall 合流，未验证所有 perf／kprobe 采集器、长期时钟漂移或任意线程迁移；输出为 perf-script 风格文本，不是 `perf.data` 二进制文件。离线解析检查不能代替这项真实采集。
-
-## 6. 性能与完整清理如何复核
-
-完整模式调用 [`benchmark.py`](../Proj40/benchmark.py)，默认轮换运行五种模式，每种模式每轮调用 `getpid` **1,000,000 次，共 5 轮**：
-
-| 模式 | 含义 |
-|---|---|
-| `baseline` | 无探针、无 tracer 附加 |
-| `inert` | 已附加但未插入探针，校验入口字节未改动 |
-| `entry` | 用户态入口探针，每次调用一条事件 |
-| `return` | 用户态入口与返回探针，每次调用两条事件 |
-| `uprobe` | 内核 perf uprobe，核验命中计数与执行耗时 |
-
-归档运行结果如下，原始逐轮样本见对应 `benchmark/benchmark.json`：
-
-| 指标 | x86_64 | ARM64 | 本次判定 |
-|---|---:|---:|---|
-| 入口额外开销中位数 | 60.264 ns | 46.091 ns | 均 < 1,000 ns |
-| 入口＋返回额外开销中位数 | 124.975 ns | 145.095 ns | 均 < 1,000 ns |
-| 内核 uprobe 额外开销中位数 | 4,266.449 ns | 359.253 ns | 各有 5 轮实测 |
-| 最大插入耗时 | 1.590 ms | 2.315 ms | 均 < 10 ms |
-| 最大移除耗时 | 0.862 ms | 0.728 ms | 均 < 10 ms |
-| 最大完整清理耗时 | 2.464 ms | 1.653 ms | 均 < 10 ms |
-
-额外开销先计算同轮探针模式与 `baseline` 的 `ns_per_call` 差值，再取五轮中位数；每个 `ns_per_call` 是该轮百万次调用的均值。因此这不是单次最坏值或 P99，也不自动适用于任意回调、长探针链或多线程吞吐负载。
-
-插入计时从已附加且到达安全点后开始。完整清理从 `ludp_probe_remove` 调用前开始，覆盖入口恢复、恢复字节校验、`ludp_detach` 及最终会话映射回收；各样本均进入 `< 10 ms` 门禁。等待应用安全点和 attach 不在此区间，报告另列 attach／detach 分段耗时；单独的 detach 时间不等于完整清理时间。
-
-归档运行中，每架构入口模式共读取 500 万条用户事件，入口＋返回共 1,000 万条，用户事件丢失、返回记录丢失和运行期 `ptrace` 停止均为零。内核侧每轮通过 perf 计数器核验 100 万次命中，**未完整消费采样环**，因此不能把内核样本的 `drops=0` 当作完整日志无丢失证明，也不能把本对照表述为等价采集字段下的日志吞吐比较。
-
-`inert` 的增量为 x86_64 `0.268 ns`、ARM64 `-0.073 ns`，差异属于测量噪声；入口字节不变支持“未插入探针不增加探针执行路径”，不证明严格零纳秒或条件过滤失败零开销。不同 CI 主机的 CPU、内核、负载会变化，应使用报告记录的环境评估结果，避免将跨主机差异全部归因于代码优化。
-
-## 7. 文件位置与失败复核
+## 6. 文件位置与失败定位
 
 | 位置 | 用途 |
-|---|---|
-| `scripts/run_demo.py`、`Proj40/` | 执行器、演示程序、验证程序和实现源码 |
-| `artifacts/demo/<运行时间>/` | 每次本地演示的独立结果目录，由 Git 忽略 |
-| `docs/archive/reports/2026-11-27-b3988f8/` | 随仓库保存的固定原始证据，可离线阅读 |
-| `.github/workflows/ci.yml` | 可选 GitHub 镜像的原生回归配置；本地演示无需在 GitHub 执行该工作流 |
+| --- | --- |
+| `scripts/run_demo.py`、`Proj40/` | 执行器、演示程序、验证程序及实现源码 |
+| `artifacts/demo/<运行时间>/` | 每次本地运行的独立结果目录，Git 忽略 |
+| `test/results/` | 最近成功同步的一轮 GitHub 结果，Git 忽略 |
+| [`docs/archive/`](archive/README.md) | 随仓库保存的固定验证证据 |
 
-单次 full 结果的主要文件：
+每次 full 运行的主要输出：
 
 ```text
-report.md                   功能、正确性与性能验证报告，含赛题覆盖表
-summary.json                环境、构建参数、命令、退出码、提交与源码 SHA-256
-01-build.log … 10-*.log      构建、演示和正确性回归的原始输出
+report.md                   功能、正确性与性能验证结论，链接原始日志
+summary.json                版本、环境、构建参数、命令、退出码和源码摘要
+01-build.log … 10-*.log      构建、演示及正确性检查输出
 11-benchmark.log            性能基准执行日志
 12-event-merge.log          A3 真实合流执行日志
-benchmark/                  getpid 基准报告、JSON 样本与原始输出
-event-merge/                A3 报告、摘要、两路原始事件、合流结果与缓冲统计
+benchmark/                  getpid 报告、逐轮样本及原始输出
+event-merge/                A3 报告、两路事件、合流结果及缓冲统计
 ```
 
-权限不足时查看 `benchmark.log` 或 `event-merge/summary.json` 的具体原因；普通 full 可能标为 `SKIP`，严格模式会失败。功能或阈值失败时保留本次结果，从主报告定位对应日志并复现其中记录的命令，不通过删除失败样本或修改阈值取得通过结果。
+从 `report.md` 的失败步骤定位日志，再按 `summary.json` 中记录的命令复现。权限或内核能力错误查看相关基准日志和 `event-merge/summary.json`；严格模式必须补齐实际结果才能通过。若前置正确性检查失败，后续性能或合流被阻止，应先修复前置错误，不将其解释为已通过或权限跳过。
 
-执行器保留失败前已完成的日志；单步骤超时、SIGINT 或 SIGTERM 会终止该步骤进程组并写出失败报告。详细测试范围、返回模式与扩展寄存器等边界分别见 [测试与验收](testing.md) 和 [能力边界与限制](limitations.md)。
+执行器保留失败前已完成的日志；单步骤超时、SIGINT 或 SIGTERM 会终止该步骤进程组并写出失败报告。不得通过删除失败样本或放宽阈值替代问题修复。完整检查范围和原始报告入口分别见[测试规范](testing.md)和[验证报告归档](archive/README.md)。
+
+## 7. 可选成果演示视频
+
+赛事提交页面建议提供 10–30 分钟视频。当前仓库提供可执行 demo 和报告，尚未附视频；录制完成后可上传百度网盘，在 README 和本节添加真实链接、必要的提取码、时长、软件版本和录制环境。
+
+建议按约 20 分钟组织：
+
+| 时间 | 展示内容 |
+| --- | --- |
+| 0–2 分钟 | 赛题、作品目标、队伍和运行环境 |
+| 2–6 分钟 | 基础 demo：入口跳转、六参数、整数／浮点返回和清理 |
+| 6–10 分钟 | 生命周期、多探针、并发、过滤、回调和安全点更新 |
+| 10–14 分钟 | `getpid` 基准、完整清理计时及真实 A3 两路事件 |
+| 14–17 分钟 | 双架构 full／UBSan 报告，解释实际通过与未通过项目 |
+| 17–20 分钟 | 复现步骤、日志定位和支持限制 |
+
+区分现场执行与归档展示。仅有 x86_64 环境时，ARM64 部分展示原生报告及其环境记录，不表述为本机运行；完整测试可提前执行并展示日志，无需为缩短视频而减少正式基准轮数。视频帮助理解成果，量化结论仍以原始数据为准。

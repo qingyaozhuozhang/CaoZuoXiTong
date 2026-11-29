@@ -1,0 +1,21 @@
+started: 2026-11-29T16:59:23+08:00
+cwd: /home/runner/work/CaoZuoXiTong/CaoZuoXiTong/Proj40
+command: /usr/bin/python3 /home/runner/work/CaoZuoXiTong/CaoZuoXiTong/Proj40/evaluation_validation.py
+
+Offline fixtures only; no C probe compilation or execution.
+test_command_start_failure_is_persisted (__main__.EvaluationValidation.test_command_start_failure_is_persisted) ... ok
+test_evaluation_correctness_failure_prevents_benchmark (__main__.EvaluationValidation.test_evaluation_correctness_failure_prevents_benchmark) ... ok
+test_malformed_tuning_report_fails_without_traceback_or_apply (__main__.EvaluationValidation.test_malformed_tuning_report_fails_without_traceback_or_apply) ... ok
+test_rebuild_replaces_newer_cached_product_despite_inherited_dry_run (__main__.EvaluationValidation.test_rebuild_replaces_newer_cached_product_despite_inherited_dry_run) ... ok
+test_repeated_evaluations_keep_previous_results (__main__.EvaluationValidation.test_repeated_evaluations_keep_previous_results) ... ok
+test_tuning_checks_each_candidate_and_preserves_raw_evidence (__main__.EvaluationValidation.test_tuning_checks_each_candidate_and_preserves_raw_evidence) ... ok
+test_tuning_failure_never_replaces_applied_configuration (__main__.EvaluationValidation.test_tuning_failure_never_replaces_applied_configuration) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.020s
+
+OK
+
+exit_code: 0
+status: PASS
+elapsed_seconds: 0.107

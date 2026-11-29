@@ -35,6 +35,38 @@ int filter_normalize(ludp_filter *filter)
     return 0;
 }
 
+/* Find the backing identity at an address while the tracee is stopped.
+ * Use the file offset at the address so a permission split is harmless. */
+static int mapping_at(ludp_ctx *c, uintptr_t addr, size_t size,
+                      probe_mapping *identity, bool *executable)
+{
+    char path[64], line[1024];
+    snprintf(path, sizeof path, "/proc/%d/maps", c->pid);
+    FILE *maps = fopen(path, "r");
+    if (!maps) return -1;
+
+    int found = 0;
+    while (fgets(line, sizeof line, maps)) {
+        unsigned long start, end;
+        char perms[5];
+        probe_mapping entry;
+        if (sscanf(line, "%lx-%lx %4s %llx %x:%x %llu", &start, &end, perms,
+                   &entry.offset, &entry.dev_major, &entry.dev_minor,
+                   &entry.inode) != 7 || addr < start || addr >= end ||
+            size > end - addr)
+            continue;
+        entry.offset += addr - start;
+        if (identity) *identity = entry;
+        if (executable) *executable = perms[2] == 'x';
+        found = 1;
+        break;
+    }
+    int error = ferror(maps) ? (errno ? errno : EIO) : 0;
+    fclose(maps);
+    if (error) { errno = error; return -1; }
+    return found;
+}
+
 int call_action_normalize(ludp_ctx *c, ludp_call_action *call)
 {
     if (!c || !call) {
@@ -45,27 +77,19 @@ int call_action_normalize(ludp_ctx *c, ludp_call_action *call)
         *call = (ludp_call_action){0};
         return 0;
     }
-
-    char path[64];
-    snprintf(path, sizeof path, "/proc/%d/maps", c->pid);
-    FILE *maps = fopen(path, "r");
-    if (!maps)
+#ifdef __aarch64__
+    /* AAPCS64 code addresses must name an aligned instruction. Executable
+     * mapping permissions alone do not make an arbitrary byte callable. */
+    if (call->function & 3) {
+        errno = EINVAL;
         return -1;
-    char line[512], perms[5];
-    unsigned long start, end;
-    while (fgets(line, sizeof line, maps)) {
-        if (sscanf(line, "%lx-%lx %4s", &start, &end, perms) != 3)
-            continue;
-        if (call->function >= (uintptr_t)start &&
-            call->function < (uintptr_t)end) {
-            fclose(maps);
-            if (perms[2] == 'x')
-                return 0;
-            errno = EACCES;
-            return -1;
-        }
     }
-    fclose(maps);
+#endif
+
+    bool executable = false;
+    int found = mapping_at(c, call->function, 1, NULL, &executable);
+    if (found < 0) return -1;
+    if (found && executable) return 0;
     errno = EACCES;
     return -1;
 }
@@ -117,14 +141,13 @@ static void fill_nops(uint8_t *code, size_t size)
 #endif
 }
 
-/* Write a native direct branch, or restore original bytes when target==0. */
-static int write_patch(ludp_ctx *c, uintptr_t addr, uintptr_t target,
-                       const uint8_t *orig, int orig_len)
+/* Encode the exact entry bytes owned by this probe chain. */
+static int encode_patch(uintptr_t addr, uintptr_t target,
+                        const uint8_t *orig, int orig_len, uint8_t code[32])
 {
-    uint8_t code[32];
     if (target == 0) {
         memcpy(code, orig, (size_t)orig_len);
-        return mem_write(c, addr, code, (size_t)orig_len);
+        return 0;
     }
     fill_nops(code, (size_t)orig_len);
 #ifdef __aarch64__
@@ -142,7 +165,35 @@ static int write_patch(ludp_ctx *c, uintptr_t addr, uintptr_t target,
     int32_t r32 = (int32_t)rel;
     memcpy(code + 1, &r32, 4);
 #endif
+    return 0;
+}
+
+static int write_patch(ludp_ctx *c, uintptr_t addr, uintptr_t target,
+                       const uint8_t *orig, int orig_len)
+{
+    uint8_t code[32];
+    if (encode_patch(addr, target, orig, orig_len, code)) return -1;
     return mem_write(c, addr, code, (size_t)orig_len);
+}
+
+/* Distinct probe sites must own disjoint restoration ranges, including while
+ * disabled. Otherwise one probe can capture another probe's jump as its
+ * "original" bytes, and disable/remove can corrupt the remaining probe.
+ * Same-address entry probes are intentionally handled by the chain registry. */
+static int patch_range_available(const ludp_ctx *c, uintptr_t addr, size_t size)
+{
+    for (int i = 0; i < c->nprobes; ++i) {
+        const probe_t *p = &c->probes[i];
+        if (!p->used || p->addr == addr)
+            continue;
+        bool overlap = addr < p->addr ? p->addr - addr < size :
+                                       addr - p->addr < (size_t)p->orig_len;
+        if (overlap) {
+            errno = EADDRINUSE;
+            return -1;
+        }
+    }
+    return 0;
 }
 
 /* Collect enabled probes at addr in newest->oldest order. */
@@ -211,6 +262,45 @@ static uintptr_t tramp_alloc(ludp_ctx *c, uintptr_t addr, size_t need)
     return branch_reachable(addr, t) ? t : 0;
 }
 
+/* Validate ownership before changing an existing entry. A freshly reloaded
+ * mapping can have the same inode, offset and address, but lacks our branch. */
+static int probe_site_owned(ludp_ctx *c, probe_t *p)
+{
+    if (p->site_lost) return 0;
+    probe_mapping now;
+    int found = mapping_at(c, p->addr, 1, &now, NULL);
+    if (found < 0) return -1;
+    if (found && now.dev_major == p->mapping.dev_major &&
+        now.dev_minor == p->mapping.dev_minor && now.inode == p->mapping.inode &&
+        now.offset == p->mapping.offset) {
+        int chain[LUDP_MAX_CHAIN];
+        int n = collect_chain(c, p->addr, chain, LUDP_MAX_CHAIN);
+        if (n < 0) return -1;
+        uintptr_t target = n ? c->probes[chain[0]].tramp : 0;
+        uint8_t expected[32], actual[32];
+        if (encode_patch(p->addr, target, p->orig, p->orig_len, expected) ||
+            mem_read(c, p->addr, actual, (size_t)p->orig_len))
+            return -1;
+        if (!memcmp(actual, expected, (size_t)p->orig_len)) return 1;
+
+        /* If rollback was incomplete, an altered entry may still be ours.
+         * Keep the tracee stopped when the actual bytes are ambiguous. */
+        if (memcmp(actual, p->orig, (size_t)p->orig_len)) {
+            for (int i = 0; i < c->nprobes; ++i) {
+                if (c->probes[i].used && c->probes[i].addr == p->addr &&
+                    c->probes[i].needs_rebuild) {
+                    errno = EIO;
+                    return -1;
+                }
+            }
+        }
+    }
+    for (int i = 0; i < c->nprobes; ++i)
+        if (c->probes[i].used && c->probes[i].addr == p->addr)
+            c->probes[i].site_lost = true;
+    return 0;
+}
+
 /* Re-link the chain at addr: each enabled probe gets the right reloc bytes and
  * return target, and the probe site is patched to the newest enabled probe. */
 int rebuild_addr(ludp_ctx *c, uintptr_t addr)
@@ -271,7 +361,7 @@ int probe_add_internal(ludp_ctx *c, const char *sym, const char *lib,
                        const ludp_filter *filter,
                        const ludp_call_action *call, u64 *id_out)
 {
-    if (!c || !c->attached || !sym || !*sym || !addr ||
+    if (!c || !c->attached || !sym || !*sym ||
         (flags != LUDP_PROBE_ENTRY &&
          flags != (LUDP_PROBE_ENTRY | LUDP_PROBE_RETURN))) {
         errno = EINVAL; return -1;
@@ -294,6 +384,13 @@ int probe_add_internal(ludp_ctx *c, const char *sym, const char *lib,
     }
     bool was_stopped = c->stopped;
     if (quiesce(c) != 0) { fprintf(stderr, "[probe] quiesce fail\n"); return -1; }
+    /* Symbol lookup and entry installation must observe the same mappings. */
+    if (!addr && elf_resolve(c->pid, lib, sym, &addr, NULL, 0)) {
+        int error = errno;
+        if (!was_stopped) resume(c);
+        errno = error;
+        return -1;
+    }
     /* /proc/<pid>/maps may change between the public API call and the safe
      * point.  Revalidate while every target thread is stopped before copying
      * the callback pointer into executable trampoline data. */
@@ -315,7 +412,29 @@ int probe_add_internal(ludp_ctx *c, const char *sym, const char *lib,
     if ((first_instruction & UINT32_C(0xffffff3f)) == UINT32_C(0xd503241f))
         addr += 4;
 #endif
+    /* Reject overlaps before decoding bytes which may already contain a
+     * published entry branch. Check again below for a longer x86 prefix. */
+#ifdef __aarch64__
+    const size_t patch_size = 4;
+#else
+    const size_t patch_size = 5;
+#endif
+    if (patch_range_available(c, addr, patch_size)) {
+        int error = errno;
+        if (!was_stopped) resume(c);
+        errno = error;
+        return -1;
+    }
     int existing = head_of(c, addr);
+    if (existing >= 0) {
+        int owned = probe_site_owned(c, &c->probes[existing]);
+        if (owned <= 0 || probe_code_idle(c, NULL)) {
+            int error = owned == 0 ? ESTALE : errno;
+            if (!was_stopped) resume(c);
+            errno = error;
+            return -1;
+        }
+    }
     if (existing >= 0 && ((flags | c->probes[existing].flags) & LUDP_PROBE_RETURN)) {
         errno = ENOTSUP; if (!was_stopped) resume(c);
         return -1;
@@ -344,6 +463,7 @@ int probe_add_internal(ludp_ctx *c, const char *sym, const char *lib,
         /* chained probe: share the original instruction bytes */
         memcpy(p->orig, c->probes[h].orig, sizeof p->orig);
         p->orig_len = c->probes[h].orig_len;
+        p->mapping = c->probes[h].mapping;
         p->chain_next = h;
         /* Link only after all preparation succeeds. */
     } else {
@@ -384,8 +504,22 @@ int probe_add_internal(ludp_ctx *c, const char *sym, const char *lib,
             total += l;
         }
 #endif
+        if (patch_range_available(c, addr, (size_t)total)) {
+            int error = errno;
+            if (!was_stopped) resume(c);
+            errno = error;
+            return -1;
+        }
         p->orig_len = total;
         memcpy(p->orig, bytes, (size_t)total);
+        bool executable = false;
+        int found = mapping_at(c, addr, (size_t)total, &p->mapping, &executable);
+        if (found <= 0 || !executable) {
+            int error = found < 0 ? errno : EACCES;
+            if (!was_stopped) resume(c);
+            errno = error;
+            return -1;
+        }
     }
 
     const tramp_layout_t *tl = tramp_layout();
@@ -401,6 +535,19 @@ int probe_add_internal(ludp_ctx *c, const char *sym, const char *lib,
 
     uint8_t reloc[32];
     fill_nops(reloc, sizeof reloc);
+    if (relocate_orig(p->orig, p->orig_len, addr,
+                      p->tramp + tl->reloc_off,
+                      reloc, sizeof reloc) < 0) {
+        p->used = 0;
+        if (!was_stopped) resume(c);
+        return -1;
+    }
+    /* A new head in an existing chain must fall through NOPs to the next
+     * trampoline.  For the first probe, however, install the already
+     * relocated instructions in the initial full-template write so the
+     * publication step does not write the same fields a second time. */
+    if (h >= 0)
+        fill_nops(reloc, sizeof reloc);
     if (tramp_build(c, p->tramp, p->id, c->ring_addr, addr + p->orig_len,
                     reloc, (int)sizeof reloc, flags, &p->filter,
                     &p->call) != 0) {
@@ -408,22 +555,31 @@ int probe_add_internal(ludp_ctx *c, const char *sym, const char *lib,
         if (!was_stopped) resume(c);
         return -1;
     }
-    if (relocate_orig(p->orig, p->orig_len, addr, p->tramp + tl->reloc_off,
-                      reloc, sizeof reloc) < 0) {
-        p->used = 0; if (!was_stopped) resume(c);
-        return -1;
-    }
     if (h >= 0) c->probes[h].chain_prev = idx;
     p->used = 1;
     if (idx == c->nprobes) ++c->nprobes;
 
-    if (rebuild_addr(c, addr) != 0) {
+    int publish_rc = h >= 0
+                         ? rebuild_addr(c, addr)
+                         : write_patch(c, addr, p->tramp,
+                                       p->orig, p->orig_len);
+    if (publish_rc != 0) {
         fprintf(stderr, "[probe] rebuild fail sym=%s\n", sym);
+        int error = errno ? errno : EIO;
         c->nprobes = previous_count;
         p->used = 0;
-        if (h >= 0) { c->probes[h].chain_prev = -1; rebuild_addr(c, addr); }
-        else write_patch(c, addr, 0, p->orig, p->orig_len);
+        if (h >= 0) c->probes[h].chain_prev = -1;
+        int restore = h >= 0 ? rebuild_addr(c, addr) :
+                              write_patch(c, addr, 0, p->orig, p->orig_len);
+        if (restore) {
+            /* No committed ID represents this failed installation. Keep the
+             * tracee stopped rather than expose a possibly partial patch. */
+            c->unsafe_state = true;
+            errno = EIO;
+            return -1;
+        }
         if (!was_stopped) resume(c);
+        errno = error;
         return -1;
     }
 
@@ -444,12 +600,30 @@ int probe_add_internal(ludp_ctx *c, const char *sym, const char *lib,
     return 0;
 }
 
+static int rebuild_probe_template(ludp_ctx *c, const probe_t *p)
+{
+    const tramp_layout_t *layout = tramp_layout();
+    uint8_t relocated[32];
+    fill_nops(relocated, sizeof relocated);
+    if (relocate_orig(p->orig, p->orig_len, p->addr,
+                      p->tramp + layout->reloc_off,
+                      relocated, sizeof relocated) < 0)
+        return -1;
+    return tramp_build(c, p->tramp, p->id, c->ring_addr,
+                       p->addr + p->orig_len, relocated, sizeof relocated,
+                       p->flags, &p->filter, &p->call);
+}
+
 /* Commit the registry change only after the existing patch operation succeeds.
  * A failed rollback leaves the target stopped for a retry. */
 static int switch_stopped(ludp_ctx *c, probe_t *p, bool enable)
 {
     bool previous = p->enabled;
     if (previous == enable && !p->needs_rebuild) return 0;
+    if (p->needs_rebuild && rebuild_probe_template(c, p)) {
+        errno = EIO;
+        return -1;
+    }
     p->enabled = enable;
     if (!rebuild_addr(c, p->addr)) {
         p->needs_rebuild = false;
@@ -477,7 +651,13 @@ int probe_remove_internal(ludp_ctx *c, u64 id)
         slot = malloc(sizeof *slot);
         if (!slot) rc = -1;
     }
-    if (!rc) rc = switch_stopped(c, p, false);
+    if (!rc) {
+        int owned = probe_site_owned(c, p);
+        if (owned < 0)
+            rc = -1;
+        else if (owned)
+            rc = switch_stopped(c, p, false);
+    }
     if (!rc && last) {
         p->retiring = true;
         rc = release_idle_storage(c, false);
@@ -496,7 +676,9 @@ int probe_remove_internal(ludp_ctx *c, u64 id)
     } else {
         free(slot);
     }
-    if (running && !p->needs_rebuild && resume(c)) return -1;
+    int error = errno;
+    if (running && (!p->used || !p->needs_rebuild) && resume(c)) return -1;
+    if (rc) errno = error;
     return rc;
 }
 
@@ -506,15 +688,22 @@ int probe_set_enabled(ludp_ctx *c, u64 id, bool en)
     if (i < 0) { errno = ENOENT; return -1; }
     probe_t *p = &c->probes[i];
     if (c->closing || p->retiring) { errno = EBUSY; return -1; }
-    if (p->enabled == en && !p->needs_rebuild) return 0;
     bool running = !c->stopped;
     if (quiesce(c)) return -1;
-    int rc = switch_stopped(c, p, en);
-    if (!rc) {
-        p->generation++;
-        if (!p->generation) p->generation = 1;
+    int owned = probe_site_owned(c, p);
+    int rc = -1;
+    if (owned == 0) errno = ESTALE;
+    if (owned > 0) {
+        bool changed = p->enabled != en || p->needs_rebuild;
+        rc = changed ? probe_code_idle(c, NULL) : 0;
+        if (!rc && changed) {
+            rc = switch_stopped(c, p, en);
+            if (!rc && ++p->generation == 0) p->generation = 1;
+        }
     }
+    int error = errno;
     if (running && !p->needs_rebuild && resume(c)) return -1;
+    if (rc) errno = error;
     return rc;
 }
 
@@ -545,11 +734,9 @@ int probe_update_internal(ludp_ctx *c, u64 id,
         errno = EBUSY;
         return -1;
     }
-    if (p->flags == next.flags && p->enabled == next.enabled &&
-        memcmp(&p->filter, &next.filter, sizeof p->filter) == 0 &&
-        memcmp(&p->call, &next.call, sizeof p->call) == 0)
-        return 0;
-
+    bool unchanged = p->flags == next.flags && p->enabled == next.enabled &&
+                     memcmp(&p->filter, &next.filter, sizeof p->filter) == 0 &&
+                     memcmp(&p->call, &next.call, sizeof p->call) == 0;
     bool running = !c->stopped;
     if (quiesce(c))
         return -1;
@@ -558,11 +745,20 @@ int probe_update_internal(ludp_ctx *c, u64 id,
     int saved_errno = 0;
     const tramp_layout_t *tl = tramp_layout();
     uint8_t *backup = NULL;
+    int owned = probe_site_owned(c, p);
+    if (owned <= 0) {
+        saved_errno = owned == 0 ? ESTALE : errno;
+        goto finish;
+    }
+    if (unchanged && !p->needs_rebuild) {
+        rc = 0;
+        goto finish;
+    }
     if (next.call.function && call_action_normalize(c, &next.call)) {
         saved_errno = errno;
         goto finish;
     }
-    if (probe_callback_idle(c, p)) {
+    if (probe_code_idle(c, NULL) || probe_callback_idle(c, p)) {
         saved_errno = errno;
         goto finish;
     }
@@ -602,23 +798,16 @@ int probe_update_internal(ludp_ctx *c, u64 id,
     p->enabled = next.enabled;
     p->filter = next.filter;
     p->call = next.call;
-    p->generation++;
-    if (!p->generation) p->generation = 1;
+    if (!unchanged && ++p->generation == 0) p->generation = 1;
 
-    uint8_t reloc[32];
-    fill_nops(reloc, sizeof reloc);
-    if (relocate_orig(p->orig, p->orig_len, p->addr,
-                      p->tramp + tl->reloc_off, reloc, sizeof reloc) < 0 ||
-        tramp_build(c, p->tramp, p->id, c->ring_addr,
-                    p->addr + p->orig_len, reloc, sizeof reloc,
-                    p->flags, &p->filter, &p->call) ||
-        rebuild_addr(c, p->addr)) {
+    if (rebuild_probe_template(c, p) || rebuild_addr(c, p->addr)) {
         saved_errno = errno ? errno : EIO;
         *p = previous;
         int restore_code = mem_write(c, p->tramp, backup,
                                      (size_t)tl->total_size);
         int restore_chain = rebuild_addr(c, p->addr);
-        p->needs_rebuild = restore_code != 0 || restore_chain != 0;
+        p->needs_rebuild = previous.needs_rebuild || restore_code != 0 ||
+                           restore_chain != 0;
         if (p->needs_rebuild)
             saved_errno = EIO;
         goto finish;

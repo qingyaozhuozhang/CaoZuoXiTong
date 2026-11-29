@@ -4,20 +4,17 @@ import argparse
 import json
 from pathlib import Path
 import statistics
-import subprocess
 import sys
+
+from evaluation_support import create_output, evaluation_environment, rebuild, run_logged
 
 ROOT = Path(__file__).resolve().parent
 
 
-def run_cmd(cmd, log_path=None):
-    result = subprocess.run(cmd, cwd=ROOT, text=True, stdout=subprocess.PIPE,
-                            stderr=subprocess.STDOUT)
-    print(result.stdout, end="")
-    if log_path is not None:
-        log_path.write_text(result.stdout, encoding="utf-8")
-    if result.returncode:
-        raise RuntimeError(f"命令失败（退出码 {result.returncode}）：{' '.join(map(str, cmd))}")
+def run_cmd(cmd, log_path, env=None):
+    returncode = run_logged(cmd, log_path, env)
+    if returncode:
+        raise RuntimeError(f"命令失败（退出码 {returncode}）：{' '.join(map(str, cmd))}")
 
 
 def summarize(data):
@@ -66,20 +63,25 @@ def main():
     parser = argparse.ArgumentParser(description="运行功能正确性测试和 getpid 探针性能基准")
     parser.add_argument("--rounds", type=int, default=5, help="每种模式重复轮数")
     parser.add_argument("--iterations", type=int, default=1_000_000, help="单轮调用数")
-    parser.add_argument("--output", type=Path, default=ROOT.parent / "artifacts" / "validation")
+    parser.add_argument("--output", type=Path, default=ROOT.parent / "artifacts" / "validation",
+                        help="结果父目录；每次执行创建独立时间目录")
     parser.add_argument("--baseline-json", type=Path, help="优化前 benchmark.json，用于生成版本对照")
     parser.add_argument("--require-kernel", action="store_true", help="内核 uprobe 不允许跳过")
     args = parser.parse_args()
-    output = args.output.resolve()
-    output.mkdir(parents=True, exist_ok=True)
+    if not 2 <= args.rounds <= 100 or not 1 <= args.iterations <= 2_000_000:
+        parser.error("rounds 在 2..100 且 iterations 在 1..2000000 范围内")
+    output = create_output(args.output)
+    print(f"本次评测目录：{output}", flush=True)
+    env = evaluation_environment()
     try:
-        run_cmd(["make", "-j4"])
-        run_cmd(["make", "check"], output / "tests.log")
+        if rebuild(output, env):
+            raise RuntimeError("重新构建失败，见 build.log")
+        run_cmd(["make", "check"], output / "tests.log", env)
         cmd = [sys.executable, "benchmark.py", "--rounds", str(args.rounds),
                "--iterations", str(args.iterations), "--output", str(output)]
         if args.require_kernel:
             cmd.append("--require-kernel")
-        run_cmd(cmd)
+        run_cmd(cmd, output / "benchmark-run.log", env)
         optimized = json.loads((output / "benchmark.json").read_text(encoding="utf-8"))
         if not optimized["correctness"] or not optimized["performance"]:
             raise RuntimeError("正确性或性能指标未达标")
@@ -87,6 +89,7 @@ def main():
             previous = json.loads(args.baseline_json.read_text(encoding="utf-8"))
             write_compare(previous, optimized, output / "version_comparison.md")
         print("评测完成：当前架构功能验证通过，getpid 探针执行、插入及完整清理性能阈值达标。")
+        print(f"报告：{output / 'benchmark.md'}")
         return 0
     except (RuntimeError, OSError, ValueError, KeyError) as exc:
         print(f"评测失败：{exc}", file=sys.stderr)

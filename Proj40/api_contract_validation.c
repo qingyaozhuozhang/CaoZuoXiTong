@@ -6,6 +6,7 @@
 #include <stdatomic.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <string.h>
 #include <sys/mman.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -103,11 +104,67 @@ int main(void)
     u64 id = 0;
     EXPECT(ludp_probe_add_addr(ctx, "api_target", (uintptr_t)api_target,
                                &id) == 0 && id != 0);
+#ifdef __aarch64__
+    /* An executable mapping does not make an unaligned callback callable. */
+    ludp_call_action invalid_call = {.function = (uintptr_t)api_target + 1};
+    u64 rejected = UINT64_MAX;
+    errno = 0;
+    EXPECT(ludp_probe_add_addr_call_ex(ctx, "unaligned_callback",
+               (uintptr_t)api_target, LUDP_PROBE_ENTRY, NULL,
+               &invalid_call, &rejected) == -1 && errno == EINVAL &&
+           rejected == UINT64_MAX && ludp_probe_count(ctx) == 1);
+    errno = 0;
+    EXPECT(ludp_probe_set_call(ctx, id, &invalid_call) == -1 && errno == EINVAL);
+    ludp_probe_info unchanged;
+    EXPECT(ludp_probe_list(ctx, &unchanged, 1) == 1 &&
+           unchanged.generation == 1 && unchanged.call.function == 0);
+#else
+    /* Distinct addresses must not overwrite any byte owned by another
+     * probe, even while that probe is disabled. Verify both insertion orders
+     * and that a failed admission changes neither the patch nor registry. */
+    unsigned char before[16], after[16];
+    u64 rejected = UINT64_MAX;
+    EXPECT(ludp_probe_disable(ctx, id) == 0);
+    EXPECT(ludp_mem_read(ctx, (uintptr_t)api_target, before, sizeof before) == 0);
+    errno = 0;
+    EXPECT(ludp_probe_add_addr(ctx, "overlap_disabled", (uintptr_t)api_target + 1,
+                              &rejected) == -1 && errno == EADDRINUSE &&
+           rejected == UINT64_MAX && ludp_probe_count(ctx) == 1);
+    EXPECT(ludp_mem_read(ctx, (uintptr_t)api_target, after, sizeof after) == 0 &&
+           memcmp(before, after, sizeof before) == 0);
+    EXPECT(ludp_probe_enable(ctx, id) == 0);
+    EXPECT(ludp_mem_read(ctx, (uintptr_t)api_target, before, sizeof before) == 0);
+    errno = 0;
+    EXPECT(ludp_probe_add_addr(ctx, "overlap_inside", (uintptr_t)api_target + 1,
+                              &rejected) == -1 && errno == EADDRINUSE &&
+           ludp_probe_count(ctx) == 1);
+    EXPECT(ludp_mem_read(ctx, (uintptr_t)api_target, after, sizeof after) == 0 &&
+           memcmp(before, after, sizeof before) == 0);
+#endif
+    /* Exact same-address entry chains remain supported. */
+    u64 alias = 0;
+    EXPECT(ludp_probe_add_addr(ctx, "api_target_alias", (uintptr_t)api_target,
+                              &alias) == 0 && alias != id);
+    EXPECT(ludp_probe_count(ctx) == 2 && ludp_probe_remove(ctx, alias) == 0);
     errno = 0;
     EXPECT(ludp_probe_get_config(ctx, 0, NULL) == -1 && errno == EINVAL);
     errno = 0;
     EXPECT(ludp_probe_remove(ctx, 0) == -1 && errno == EINVAL);
     EXPECT(ludp_probe_remove(ctx, id) == 0);
+#ifdef __x86_64__
+    EXPECT(ludp_probe_add_addr(ctx, "later_entry", (uintptr_t)api_target + 1,
+                              &id) == 0);
+    EXPECT(ludp_mem_read(ctx, (uintptr_t)api_target, before, sizeof before) == 0);
+    errno = 0;
+    EXPECT(ludp_probe_add_addr(ctx, "overlap_before", (uintptr_t)api_target,
+                              &rejected) == -1 && errno == EADDRINUSE &&
+           ludp_probe_count(ctx) == 1);
+    EXPECT(ludp_mem_read(ctx, (uintptr_t)api_target, after, sizeof after) == 0 &&
+           memcmp(before, after, sizeof before) == 0);
+    EXPECT(ludp_probe_remove(ctx, id) == 0);
+    EXPECT(ludp_mem_read(ctx, (uintptr_t)api_target, after, sizeof after) == 0 &&
+           memcmp((const void *)(uintptr_t)api_target, after, sizeof after) == 0);
+#endif
     EXPECT(ludp_detach(ctx) == 0);
     ctx = NULL;
 

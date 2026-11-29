@@ -1,0 +1,636 @@
+{
+  "repository": "qingyaozhuozhang/CaoZuoXiTong",
+  "downloaded_at": "2026-11-29T04:57:48.105385+00:00",
+  "run": {
+    "id": 46115505504,
+    "run_attempt": 1,
+    "head_sha": "0db12f6a35cd1f2654bd54379c3c778c0fb80636",
+    "head_branch": "test",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/qingyaozhuozhang/CaoZuoXiTong/actions/runs/46115505504",
+    "path": ".github/workflows/ci.yml",
+    "updated_at": "2026-11-28T06:13:24Z"
+  },
+  "artifacts": [
+    {
+      "name": "ludp-x86_64-full-46115505504-1",
+      "id": 15250859305,
+      "path": "x86_64/full",
+      "digest": "sha256:1c0ad98237787d9f69f6a56b21214e8e0c5d0117bc399d5c3929c882becd7027"
+    },
+    {
+      "name": "ludp-x86_64-ubsan-46115505504-1",
+      "id": 15250794222,
+      "path": "x86_64/ubsan",
+      "digest": "sha256:2242a835ef4cb558975dc2de6d4b0db6dc59a2282982dfa640ae2d2619d33046"
+    },
+    {
+      "name": "ludp-arm64-full-46115505504-1",
+      "id": 15251890015,
+      "path": "arm64/full",
+      "digest": "sha256:6a101ee63272b607318296d1e81035bb32c1ff87ee2b1f5605cbc2ac0f32fb39"
+    },
+    {
+      "name": "ludp-arm64-ubsan-46115505504-1",
+      "id": 15250844102,
+      "path": "arm64/ubsan",
+      "digest": "sha256:d4f8435cc0ab679892c69c73650229ae05e715f548b96b3a1426c8797c65bd20"
+    }
+  ],
+  "missing_artifacts": [],
+  "warnings": [],
+  "report_checks": {
+    "x86_64/full": {
+      "status": "PASS",
+      "reports": [
+        "x86_64/full/ci/20261128-141238-586065/report.md"
+      ],
+      "issue": null
+    },
+    "x86_64/ubsan": {
+      "status": "PASS",
+      "reports": [
+        "x86_64/ubsan/ci/20261128-141231-016194/report.md"
+      ],
+      "issue": null
+    },
+    "arm64/full": {
+      "status": "PASS",
+      "reports": [
+        "arm64/full/ci/20261128-141234-491191/report.md"
+      ],
+      "issue": null
+    },
+    "arm64/ubsan": {
+      "status": "PASS",
+      "reports": [
+        "arm64/ubsan/ci/20261128-141235-271218/report.md"
+      ],
+      "issue": null
+    }
+  },
+  "jobs": [
+    {
+      "id": 140888381249,
+      "run_id": 46115505504,
+      "workflow_name": "Native x86-64 and ARM64 validation",
+      "head_branch": "test",
+      "run_url": "https://api.github.com/repos/qingyaozhuozhang/CaoZuoXiTong/actions/runs/46115505504",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOV0XNVs8AAAAgzZoXQQ",
+      "head_sha": "0db12f6a35cd1f2654bd54379c3c778c0fb80636",
+      "url": "https://api.github.com/repos/qingyaozhuozhang/CaoZuoXiTong/actions/jobs/140888381249",
+      "html_url": "https://github.com/qingyaozhuozhang/CaoZuoXiTong/actions/runs/46115505504/job/140888381249",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-28T06:12:26Z",
+      "started_at": "2026-11-28T06:12:29Z",
+      "completed_at": "2026-11-28T06:13:23Z",
+      "name": "x86_64 / full",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-28T06:12:30Z",
+          "completed_at": "2026-11-28T06:12:31Z"
+        },
+        {
+          "name": "Run actions/checkout@v7",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-28T06:12:31Z",
+          "completed_at": "2026-11-28T06:12:37Z"
+        },
+        {
+          "name": "Record native runner and tracing policy",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-28T06:12:37Z",
+          "completed_at": "2026-11-28T06:12:37Z"
+        },
+        {
+          "name": "Check Python tools",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-28T06:12:37Z",
+          "completed_at": "2026-11-28T06:12:37Z"
+        },
+        {
+          "name": "Validate CI result package and failure handling",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-28T06:12:37Z",
+          "completed_at": "2026-11-28T06:12:38Z"
+        },
+        {
+          "name": "Validate performance evidence and strict gates",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-28T06:12:38Z",
+          "completed_at": "2026-11-28T06:12:38Z"
+        },
+        {
+          "name": "Prepare native kernel tracing",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-28T06:12:38Z",
+          "completed_at": "2026-11-28T06:12:38Z"
+        },
+        {
+          "name": "Full correctness and performance validation",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-28T06:12:38Z",
+          "completed_at": "2026-11-28T06:13:18Z"
+        },
+        {
+          "name": "UBSan correctness validation",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-28T06:13:18Z",
+          "completed_at": "2026-11-28T06:13:18Z"
+        },
+        {
+          "name": "Record independent kernel uprobe capability check",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-28T06:13:18Z",
+          "completed_at": "2026-11-28T06:13:18Z"
+        },
+        {
+          "name": "Add results to job summary",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-28T06:13:18Z",
+          "completed_at": "2026-11-28T06:13:18Z"
+        },
+        {
+          "name": "Upload reports including failures",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-11-28T06:13:18Z",
+          "completed_at": "2026-11-28T06:13:20Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v7",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 24,
+          "started_at": "2026-11-28T06:13:20Z",
+          "completed_at": "2026-11-28T06:13:20Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 25,
+          "started_at": "2026-11-28T06:13:20Z",
+          "completed_at": "2026-11-28T06:13:20Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/qingyaozhuozhang/CaoZuoXiTong/check-runs/140888381249",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_id": 1000000347,
+      "runner_name": "GitHub Actions 1000000347",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 140888381455,
+      "run_id": 46115505504,
+      "workflow_name": "Native x86-64 and ARM64 validation",
+      "head_branch": "test",
+      "run_url": "https://api.github.com/repos/qingyaozhuozhang/CaoZuoXiTong/actions/runs/46115505504",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOV0XNVs8AAAAgzZoYDw",
+      "head_sha": "0db12f6a35cd1f2654bd54379c3c778c0fb80636",
+      "url": "https://api.github.com/repos/qingyaozhuozhang/CaoZuoXiTong/actions/jobs/140888381455",
+      "html_url": "https://github.com/qingyaozhuozhang/CaoZuoXiTong/actions/runs/46115505504/job/140888381455",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-28T06:12:26Z",
+      "started_at": "2026-11-28T06:12:28Z",
+      "completed_at": "2026-11-28T06:12:37Z",
+      "name": "x86_64 / ubsan",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-28T06:12:29Z",
+          "completed_at": "2026-11-28T06:12:29Z"
+        },
+        {
+          "name": "Run actions/checkout@v7",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-28T06:12:29Z",
+          "completed_at": "2026-11-28T06:12:30Z"
+        },
+        {
+          "name": "Record native runner and tracing policy",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-28T06:12:30Z",
+          "completed_at": "2026-11-28T06:12:30Z"
+        },
+        {
+          "name": "Check Python tools",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-28T06:12:30Z",
+          "completed_at": "2026-11-28T06:12:30Z"
+        },
+        {
+          "name": "Validate CI result package and failure handling",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-28T06:12:30Z",
+          "completed_at": "2026-11-28T06:12:30Z"
+        },
+        {
+          "name": "Validate performance evidence and strict gates",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-28T06:12:30Z",
+          "completed_at": "2026-11-28T06:12:30Z"
+        },
+        {
+          "name": "Prepare native kernel tracing",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 7,
+          "started_at": "2026-11-28T06:12:30Z",
+          "completed_at": "2026-11-28T06:12:30Z"
+        },
+        {
+          "name": "Full correctness and performance validation",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 8,
+          "started_at": "2026-11-28T06:12:30Z",
+          "completed_at": "2026-11-28T06:12:30Z"
+        },
+        {
+          "name": "UBSan correctness validation",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-11-28T06:12:30Z",
+          "completed_at": "2026-11-28T06:12:33Z"
+        },
+        {
+          "name": "Record independent kernel uprobe capability check",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 10,
+          "started_at": "2026-11-28T06:12:33Z",
+          "completed_at": "2026-11-28T06:12:33Z"
+        },
+        {
+          "name": "Add results to job summary",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-28T06:12:33Z",
+          "completed_at": "2026-11-28T06:12:33Z"
+        },
+        {
+          "name": "Upload reports including failures",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-11-28T06:12:33Z",
+          "completed_at": "2026-11-28T06:12:34Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v7",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 24,
+          "started_at": "2026-11-28T06:12:34Z",
+          "completed_at": "2026-11-28T06:12:34Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 25,
+          "started_at": "2026-11-28T06:12:34Z",
+          "completed_at": "2026-11-28T06:12:35Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/qingyaozhuozhang/CaoZuoXiTong/check-runs/140888381455",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_id": 1000000348,
+      "runner_name": "GitHub Actions 1000000348",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 140888381459,
+      "run_id": 46115505504,
+      "workflow_name": "Native x86-64 and ARM64 validation",
+      "head_branch": "test",
+      "run_url": "https://api.github.com/repos/qingyaozhuozhang/CaoZuoXiTong/actions/runs/46115505504",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOV0XNVs8AAAAgzZoYEw",
+      "head_sha": "0db12f6a35cd1f2654bd54379c3c778c0fb80636",
+      "url": "https://api.github.com/repos/qingyaozhuozhang/CaoZuoXiTong/actions/jobs/140888381459",
+      "html_url": "https://github.com/qingyaozhuozhang/CaoZuoXiTong/actions/runs/46115505504/job/140888381459",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-28T06:12:26Z",
+      "started_at": "2026-11-28T06:12:31Z",
+      "completed_at": "2026-11-28T06:12:49Z",
+      "name": "arm64 / full",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-28T06:12:31Z",
+          "completed_at": "2026-11-28T06:12:32Z"
+        },
+        {
+          "name": "Run actions/checkout@v7",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-28T06:12:32Z",
+          "completed_at": "2026-11-28T06:12:33Z"
+        },
+        {
+          "name": "Record native runner and tracing policy",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-28T06:12:33Z",
+          "completed_at": "2026-11-28T06:12:33Z"
+        },
+        {
+          "name": "Check Python tools",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-28T06:12:33Z",
+          "completed_at": "2026-11-28T06:12:33Z"
+        },
+        {
+          "name": "Validate CI result package and failure handling",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-28T06:12:33Z",
+          "completed_at": "2026-11-28T06:12:34Z"
+        },
+        {
+          "name": "Validate performance evidence and strict gates",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-28T06:12:34Z",
+          "completed_at": "2026-11-28T06:12:34Z"
+        },
+        {
+          "name": "Prepare native kernel tracing",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-28T06:12:34Z",
+          "completed_at": "2026-11-28T06:12:34Z"
+        },
+        {
+          "name": "Full correctness and performance validation",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-28T06:12:34Z",
+          "completed_at": "2026-11-28T06:12:46Z"
+        },
+        {
+          "name": "UBSan correctness validation",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-28T06:12:46Z",
+          "completed_at": "2026-11-28T06:12:46Z"
+        },
+        {
+          "name": "Record independent kernel uprobe capability check",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-28T06:12:46Z",
+          "completed_at": "2026-11-28T06:12:46Z"
+        },
+        {
+          "name": "Add results to job summary",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-28T06:12:46Z",
+          "completed_at": "2026-11-28T06:12:46Z"
+        },
+        {
+          "name": "Upload reports including failures",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-11-28T06:12:46Z",
+          "completed_at": "2026-11-28T06:12:47Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v7",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 24,
+          "started_at": "2026-11-28T06:12:47Z",
+          "completed_at": "2026-11-28T06:12:47Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 25,
+          "started_at": "2026-11-28T06:12:47Z",
+          "completed_at": "2026-11-28T06:12:47Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/qingyaozhuozhang/CaoZuoXiTong/check-runs/140888381459",
+      "labels": [
+        "ubuntu-24.04-arm"
+      ],
+      "runner_id": 1000000349,
+      "runner_name": "GitHub Actions 1000000349",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 140888381609,
+      "run_id": 46115505504,
+      "workflow_name": "Native x86-64 and ARM64 validation",
+      "head_branch": "test",
+      "run_url": "https://api.github.com/repos/qingyaozhuozhang/CaoZuoXiTong/actions/runs/46115505504",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOV0XNVs8AAAAgzZoYqQ",
+      "head_sha": "0db12f6a35cd1f2654bd54379c3c778c0fb80636",
+      "url": "https://api.github.com/repos/qingyaozhuozhang/CaoZuoXiTong/actions/jobs/140888381609",
+      "html_url": "https://github.com/qingyaozhuozhang/CaoZuoXiTong/actions/runs/46115505504/job/140888381609",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-28T06:12:26Z",
+      "started_at": "2026-11-28T06:12:31Z",
+      "completed_at": "2026-11-28T06:12:42Z",
+      "name": "arm64 / ubsan",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-28T06:12:32Z",
+          "completed_at": "2026-11-28T06:12:33Z"
+        },
+        {
+          "name": "Run actions/checkout@v7",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-28T06:12:33Z",
+          "completed_at": "2026-11-28T06:12:34Z"
+        },
+        {
+          "name": "Record native runner and tracing policy",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-28T06:12:34Z",
+          "completed_at": "2026-11-28T06:12:34Z"
+        },
+        {
+          "name": "Check Python tools",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-28T06:12:34Z",
+          "completed_at": "2026-11-28T06:12:34Z"
+        },
+        {
+          "name": "Validate CI result package and failure handling",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-28T06:12:34Z",
+          "completed_at": "2026-11-28T06:12:35Z"
+        },
+        {
+          "name": "Validate performance evidence and strict gates",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-28T06:12:35Z",
+          "completed_at": "2026-11-28T06:12:35Z"
+        },
+        {
+          "name": "Prepare native kernel tracing",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 7,
+          "started_at": "2026-11-28T06:12:35Z",
+          "completed_at": "2026-11-28T06:12:35Z"
+        },
+        {
+          "name": "Full correctness and performance validation",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 8,
+          "started_at": "2026-11-28T06:12:35Z",
+          "completed_at": "2026-11-28T06:12:35Z"
+        },
+        {
+          "name": "UBSan correctness validation",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-11-28T06:12:35Z",
+          "completed_at": "2026-11-28T06:12:38Z"
+        },
+        {
+          "name": "Record independent kernel uprobe capability check",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 10,
+          "started_at": "2026-11-28T06:12:38Z",
+          "completed_at": "2026-11-28T06:12:38Z"
+        },
+        {
+          "name": "Add results to job summary",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-28T06:12:38Z",
+          "completed_at": "2026-11-28T06:12:38Z"
+        },
+        {
+          "name": "Upload reports including failures",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-11-28T06:12:38Z",
+          "completed_at": "2026-11-28T06:12:39Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v7",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 24,
+          "started_at": "2026-11-28T06:12:39Z",
+          "completed_at": "2026-11-28T06:12:40Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 25,
+          "started_at": "2026-11-28T06:12:40Z",
+          "completed_at": "2026-11-28T06:12:40Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/qingyaozhuozhang/CaoZuoXiTong/check-runs/140888381609",
+      "labels": [
+        "ubuntu-24.04-arm"
+      ],
+      "runner_id": 1000000350,
+      "runner_name": "GitHub Actions 1000000350",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ]
+}

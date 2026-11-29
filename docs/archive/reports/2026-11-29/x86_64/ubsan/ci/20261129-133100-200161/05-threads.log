@@ -1,0 +1,12 @@
+started: 2026-11-29T13:31:03+08:00
+cwd: /home/runner/work/CaoZuoXiTong/CaoZuoXiTong/Proj40
+command: ./thread_signal_validation
+
+multithread active leader: PASS
+multithread futex-blocked leader: PASS
+poll/quiesce preserve unrelated child exit: PASS
+signal delivery across quiesce: PASS
+
+exit_code: 0
+status: PASS
+elapsed_seconds: 0.055

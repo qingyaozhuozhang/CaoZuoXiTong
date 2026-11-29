@@ -50,12 +50,20 @@ typedef struct {
 } ludp_raw_event;
 
 typedef struct {
+    unsigned dev_major, dev_minor;
+    unsigned long long inode;
+    unsigned long long offset;
+} probe_mapping;
+
+typedef struct {
     int used;
     u64 id;
     char sym[128];
     char lib[128];
     uintptr_t addr;
     uintptr_t tramp;        /* trampoline entry address in the tracee */
+    probe_mapping mapping;  /* backing object and file offset at addr */
+    bool site_lost;          /* entry unmapped or no longer our patch */
     int orig_len;
     uint8_t orig[32];
     int chain_next;         /* index of the next (older) probe at same addr, -1 */
@@ -103,6 +111,7 @@ struct ludp_ctx {
     bool closing;
     bool unsafe_state;     /* failed ptrace rollback: never resume scratch state */
     pid_t pid;
+    pid_t exec_tid;         /* stopped replacement image, if observed */
     int memfd;              /* /proc/<pid>/mem, O_RDWR */
     bool fsgsbase;
     bool xsave;
@@ -124,7 +133,11 @@ struct ludp_ctx {
     u64 overflow;           /* cumulative dropped-event counter (tracer-side) */
     u64 clock_tsc_anchor;
     u64 clock_mono_anchor;
+#if defined(__aarch64__)
+    uint32_t counter_frequency;
+#else
     long double clock_ns_per_tsc;
+#endif
     bool clock_ready;
 
     uintptr_t exec_base;    /* injected RWX trampoline pool (near shared libs) */
@@ -180,6 +193,7 @@ typedef struct {
     int rel_off;    /* offset of rel8/rel32 immediate, or -1 */
     int rel_size;   /* 1 or 4 */
     bool terminates; /* unconditional transfer: do not decode beyond it */
+    int rip_mem_size; /* exact memory width; zero for LEA/NOP/hints, -1 if absent */
 } x86_insn;
 int  x86_dec_one(const uint8_t *p, int maxlen, x86_insn *out);
 
@@ -203,6 +217,7 @@ int  probe_add_internal(ludp_ctx *c, const char *sym, const char *lib,
                         const ludp_filter *filter,
                         const ludp_call_action *call, u64 *id_out);
 int return_slots_init(ludp_ctx *c);
+int probe_code_idle(ludp_ctx *c, bool *has_user_thread);
 int probe_storage_idle(ludp_ctx *c);
 int release_idle_storage(ludp_ctx *c, bool closing);
 int  probe_remove_internal(ludp_ctx *c, u64 id);

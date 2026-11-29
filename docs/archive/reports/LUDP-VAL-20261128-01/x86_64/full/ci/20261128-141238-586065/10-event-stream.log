@@ -1,0 +1,26 @@
+started: 2026-11-28T14:12:52+08:00
+cwd: /home/runner/work/CaoZuoXiTong/CaoZuoXiTong/Proj40
+command: ./event_stream_demo --standalone
+
+READY pid=2451 cpu=0 calls=8
+ludp-getpid      2451/2451 [000] 380.557215730: ludp:getpid_entry: probe_id=1 call_id=1 arg0=0x0 arg1=0x80
+ludp-getpid      2451/2451 [000] 380.557366955: ludp:getpid_return: probe_id=1 call_id=1 retval=0x993
+ludp-getpid      2451/2451 [000] 380.558432109: ludp:getpid_entry: probe_id=1 call_id=2 arg0=0x0 arg1=0x0
+ludp-getpid      2451/2451 [000] 380.558432614: ludp:getpid_return: probe_id=1 call_id=2 retval=0x993
+ludp-getpid      2451/2451 [000] 380.559496094: ludp:getpid_entry: probe_id=1 call_id=3 arg0=0x0 arg1=0x0
+ludp-getpid      2451/2451 [000] 380.559496477: ludp:getpid_return: probe_id=1 call_id=3 retval=0x993
+ludp-getpid      2451/2451 [000] 380.560559718: ludp:getpid_entry: probe_id=1 call_id=4 arg0=0x0 arg1=0x0
+ludp-getpid      2451/2451 [000] 380.560560223: ludp:getpid_return: probe_id=1 call_id=4 retval=0x993
+ludp-getpid      2451/2451 [000] 380.561623628: ludp:getpid_entry: probe_id=1 call_id=5 arg0=0x0 arg1=0x0
+ludp-getpid      2451/2451 [000] 380.561624111: ludp:getpid_return: probe_id=1 call_id=5 retval=0x993
+ludp-getpid      2451/2451 [000] 380.562687015: ludp:getpid_entry: probe_id=1 call_id=6 arg0=0x0 arg1=0x0
+ludp-getpid      2451/2451 [000] 380.562687555: ludp:getpid_return: probe_id=1 call_id=6 retval=0x993
+ludp-getpid      2451/2451 [000] 380.563750671: ludp:getpid_entry: probe_id=1 call_id=7 arg0=0x0 arg1=0x0
+ludp-getpid      2451/2451 [000] 380.563751058: ludp:getpid_return: probe_id=1 call_id=7 retval=0x993
+ludp-getpid      2451/2451 [000] 380.564814611: ludp:getpid_entry: probe_id=1 call_id=8 arg0=0x0 arg1=0x0
+ludp-getpid      2451/2451 [000] 380.564815008: ludp:getpid_return: probe_id=1 call_id=8 retval=0x993
+SUMMARY {"pid":2451,"cpu":0,"calls":8,"events":16,"begin_ns":380557203804,"end_ns":380565925134,"overflow":0,"return_missed":0,"runtime_stops":0}
+
+exit_code: 0
+status: PASS
+elapsed_seconds: 0.017

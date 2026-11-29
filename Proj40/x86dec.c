@@ -10,6 +10,95 @@
 #include <stddef.h>
 #include "ludp_internal.h"
 
+/* Bytes accessed by a RIP-relative memory operand. Zero means address-only
+ * (LEA/NOP/prefetch); -1 means that its memory semantics are not modelled.
+ * In particular, bit-string indexing and extended-state save/restore cannot
+ * be treated as ordinary scalar accesses. Keep these RIP forms fail-closed. */
+static int rip_memory_size(uint8_t op, uint8_t op2, uint8_t modrm,
+                           int rex_w, int saw66, int repeat)
+{
+    int word = rex_w ? 8 : saw66 ? 2 : 4;
+    int group = (modrm >> 3) & 7;
+    if (op != 0x0f) {
+        if (op <= 0x3b && (op & 7) <= 3) return (op & 1) ? word : 1;
+        switch (op) {
+        case 0x63: return saw66 && !rex_w ? 2 : 4; /* MOVSXD reads r/m32 with REX.W. */
+        case 0x69: case 0x6b: case 0x81: case 0x83:
+        case 0x85: case 0x87: case 0x89: case 0x8b:
+        case 0xc1: case 0xc7: case 0xd1: case 0xd3: case 0xf7:
+            return word;
+        case 0x80: case 0x84: case 0x86: case 0x88: case 0x8a:
+        case 0xc0: case 0xc6: case 0xd0: case 0xd2: case 0xf6:
+            return 1;
+        case 0x8c: case 0x8e: return 2;
+        case 0x8d: return 0;
+        case 0x8f: return group == 0 ? (saw66 ? 2 : 8) : -1;
+        case 0xfe: return group <= 1 ? 1 : -1;
+        case 0xff:
+            if (group <= 1) return word;
+            if (group == 2 || group == 4) return 8; /* Near CALL/JMP pointer. */
+            if (group == 6) return saw66 ? 2 : 8;
+            return -1; /* Far control transfers. */
+        default: return -1; /* Includes x87 environment accesses. */
+        }
+    }
+    if (op2 >= 0x40 && op2 <= 0x4f) return word; /* CMOVcc */
+    if (op2 >= 0x90 && op2 <= 0x9f) return 1;    /* SETcc */
+    switch (op2) {
+    case 0x18: return group <= 3 ? 0 : -1; /* PREFETCH hints */
+    case 0x1f: return group == 0 ? 0 : -1; /* Multi-byte NOP */
+    case 0xa4: case 0xa5: case 0xac: case 0xad: case 0xaf:
+    case 0xb1: case 0xbc: case 0xbd: case 0xc1:
+        return word;
+    case 0xb8: return repeat == 0xf3 ? word : -1; /* POPCNT */
+    case 0xb0: case 0xb6: case 0xbe: case 0xc0: return 1;
+    case 0xb7: case 0xbf: return 2;
+    case 0xc7: return group == 1 ? (rex_w ? 16 : 8) : -1;
+    default: break;
+    }
+    /* SSE mandatory-prefix combinations are deliberately unambiguous.
+     * Unsupported/ambiguous encodings may still decode in register form. */
+    if (saw66 && repeat) return -1;
+    int packed = saw66 ? 16 : 8;
+    int scalar = repeat == 0xf3 ? 4 : repeat == 0xf2 ? 8 : 16;
+    switch (op2) {
+    case 0x10: case 0x11: case 0x51: case 0x58: case 0x59:
+    case 0x5c: case 0x5d: case 0x5e: case 0x5f: case 0xc2:
+        return scalar;
+    case 0x12: return repeat == 0xf3 ? 16 : 8;
+    case 0x13: case 0x17: return repeat ? -1 : 8;
+    case 0x14: case 0x15: case 0x28: case 0x29:
+    case 0x54: case 0x55: case 0x56: case 0x57: case 0xc6:
+        return repeat ? -1 : 16;
+    case 0x16: return repeat == 0xf2 ? -1 : repeat == 0xf3 ? 16 : 8;
+    case 0x2a: return repeat ? (rex_w ? 8 : 4) : 8;
+    case 0x2c: case 0x2d: return repeat ? scalar : saw66 ? 16 : 8;
+    case 0x2e: case 0x2f: return repeat ? -1 : saw66 ? 8 : 4;
+    case 0x52: case 0x53:
+        return saw66 || repeat == 0xf2 ? -1 : repeat == 0xf3 ? 4 : 16;
+    case 0x5a: return repeat ? scalar : saw66 ? 16 : 8;
+    case 0x5b: return repeat == 0xf2 ? -1 : 16;
+    case 0x6c: case 0x6d: return saw66 ? 16 : -1;
+    case 0x6e: return repeat ? -1 : rex_w ? 8 : 4;
+    case 0x6f: case 0x7f:
+        return repeat == 0xf2 ? -1 : repeat == 0xf3 ? 16 : packed;
+    case 0x70: return repeat || saw66 ? 16 : 8;
+    case 0x7e: return repeat == 0xf2 ? -1 : repeat == 0xf3 ? 8 : rex_w ? 8 : 4;
+    case 0xc4: return repeat ? -1 : 2;
+    case 0xd0: return saw66 || repeat == 0xf2 ? 16 : -1;
+    case 0xd6: return saw66 ? 8 : -1;
+    case 0xe6: return saw66 || repeat == 0xf2 ? 16 : repeat == 0xf3 ? 8 : -1;
+    case 0xe7: return repeat ? -1 : packed;
+    case 0xf0: return repeat == 0xf2 ? 16 : -1;
+    default:
+        if ((op2 >= 0x60 && op2 <= 0x6b) || (op2 >= 0x74 && op2 <= 0x76) ||
+            (op2 >= 0xd1 && op2 <= 0xd5) || (op2 >= 0xd8 && op2 <= 0xe5) ||
+            (op2 >= 0xe8 && op2 <= 0xef) || (op2 >= 0xf1 && op2 <= 0xf6) ||
+            (op2 >= 0xf8 && op2 <= 0xfe)) return repeat ? -1 : packed;
+        return -1;
+    }
+}
+
 /* Scan the ModRM (+SIB + displacement) part.
  * p points at the ModRM byte. Returns bytes consumed (modrm+sib+disp).
  * Sets *rip = 1 and *disp32_off = offset (from p) of the disp32 when the
@@ -47,17 +136,24 @@ int x86_dec_one(const uint8_t *p, int maxlen, x86_insn *out)
 {
     out->len = 0; out->rip_off = -1; out->rel_off = -1; out->rel_size = 0;
     out->terminates = false;
+    out->rip_mem_size = -1;
     if (maxlen <= 0)
         return 0;
 
-    int i = 0, rex = 0, rex_w = 0, saw66 = 0;
+    int i = 0, rex = 0, rex_w = 0, saw66 = 0, repeat = 0, segment = 0;
+    int ambiguous_repeat = 0;
 
     /* legacy / mandatory prefixes */
     while (i < maxlen) {
         uint8_t b = p[i];
         if (b == 0x66) { saw66 = 1; i++; continue; }
         if (b == 0x67) return 0; /* address-size override: fail closed */
-        if (b == 0xF0 || b == 0xF2 || b == 0xF3) { i++; continue; }
+        if (b == 0xF0) { i++; continue; }
+        if (b == 0xF2 || b == 0xF3) {
+            if (repeat && repeat != b) ambiguous_repeat = 1;
+            repeat = b; i++; continue;
+        }
+        if (b == 0x64 || b == 0x65) segment = 1;
         if (b == 0x2E || b == 0x36 || b == 0x3E || b == 0x26 ||
             b == 0x64 || b == 0x65) { i++; continue; }
         break;
@@ -84,10 +180,13 @@ int x86_dec_one(const uint8_t *p, int maxlen, x86_insn *out)
         uint8_t op2 = p[i + 1];
         /* Unsupported opcode maps must never fall through as generic ModRM. */
         if (op2 == 0x0f || op2 == 0x38 || op2 == 0x3a) return 0;
+        /* SYSCALL exposes the next instruction address in RCX. Copying it
+         * would expose the trampoline PC rather than the original PC. */
+        if (op2 == 0x05) return 0;
 
         /* no-ModRM 0F opcodes */
         switch (op2) {
-        case 0x05: case 0x06: case 0x07:
+        case 0x06: case 0x07:
         case 0x0B: case 0x0E:
         case 0x30: case 0x31: case 0x32:
         case 0x34: case 0x35:
@@ -135,8 +234,12 @@ int x86_dec_one(const uint8_t *p, int maxlen, x86_insn *out)
                 op2 == 0xA4 || op2 == 0xAC)
                 imm = 1; /* imm8 */
             len = 2 + mr + imm;
-            if (rip)
+            if (rip) {
+                int size = rip_memory_size(op, op2, p[i + 2], rex_w, saw66, repeat);
+                if (size < 0 || (size && (segment || ambiguous_repeat))) return 0;
                 out->rip_off = i + 2 + d32;
+                out->rip_mem_size = size;
+            }
         }
         goto done;
     }
@@ -205,8 +308,12 @@ int x86_dec_one(const uint8_t *p, int maxlen, x86_insn *out)
         default: imm = 0; break;
         }
         len = 1 + mr + imm;
-        if (rip)
+        if (rip) {
+            int size = rip_memory_size(op, 0, p[i + 1], rex_w, saw66, repeat);
+            if (size < 0 || (size && (segment || ambiguous_repeat))) return 0;
             out->rip_off = i + 1 + d32;
+            out->rip_mem_size = size;
+        }
     }
 
 done:

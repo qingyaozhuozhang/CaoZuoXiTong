@@ -53,7 +53,7 @@ typedef struct {
 typedef void (*ludp_call_fn)(const ludp_call_context *context);
 
 typedef struct {
-    uintptr_t function; /* 目标进程内、具有执行权限的 ludp_call_fn 地址；0=关闭 */
+    uintptr_t function; /* 目标进程内可执行的 ludp_call_fn 地址；ARM64 须 4 字节对齐；0=关闭 */
     u64 user_data;
 } ludp_call_action;
 
@@ -107,12 +107,16 @@ typedef struct {
 ludp_ctx *ludp_attach(pid_t pid);
 /* 在应用安全点恢复入口、释放本会话的映射并分离。成功返回 0 并销毁 ctx。
  * 有在途探针时返回 -1/EBUSY；待调用返回后重试。其他清理错误也保留 ctx。 */
+/* After an exec stop, releases the replacement image and discards old probes.
+ * Attach again to create a new session for that image. */
 int ludp_detach(ludp_ctx *ctx);
 
 /* ELF 符号解析；lib 为 NULL/空串时表示主程序。 */
 int ludp_resolve(ludp_ctx *ctx, const char *lib, const char *sym, uintptr_t *addr);
 
 /* 仅入口探针：保留原有接口，便于兼容其他阶段代码。 */
+/* 不同地址的补丁恢复区间不能重叠（含已禁用探针），冲突返回 EADDRINUSE。
+ * 完全相同的地址可建立多个入口探针，按链执行。 */
 int ludp_probe_add(ludp_ctx *ctx, const char *lib, const char *sym, u64 *id_out);
 int ludp_probe_add_addr(ludp_ctx *ctx, const char *sym, uintptr_t addr, u64 *id_out);
 
@@ -142,6 +146,7 @@ int ludp_probe_add_addr_call_ex(ludp_ctx *ctx, const char *sym,
 u64 ludp_return_missed(ludp_ctx *ctx);
 
 /* F4/F5：在应用安全点移除或切换探针。重复 enable/disable 幂等。 */
+/* An unloaded or replaced entry is retired without restoring its old bytes. */
 int ludp_probe_remove(ludp_ctx *ctx, u64 id);
 int ludp_probe_enable(ludp_ctx *ctx, u64 id);
 int ludp_probe_disable(ludp_ctx *ctx, u64 id);
@@ -172,10 +177,12 @@ int ludp_mem_write(ludp_ctx *ctx, uintptr_t addr, const void *buf, size_t len);
 
 /* 线程协调：与后续 F7 有关的兼容接口。修改指令前需在安全点使用。 */
 int ludp_quiesce(ludp_ctx *ctx);
+/* EIO indicates a probe rollback needs repair before the target can resume. */
 int ludp_resume(ludp_ctx *ctx);
 int ludp_thread_count(ludp_ctx *ctx);
 /* 在运行期处理 clone、退出及信号的 ptrace 停止；应周期调用。
  * 返回正数：处理的事件数；0：暂无；-1：追踪目标已退出。 */
+/* ESTALE means exec replaced the image. Call ludp_detach to release it. */
 int ludp_poll(ludp_ctx *ctx);
 
 #ifdef __cplusplus

@@ -2,6 +2,6 @@
 /artifacts/
 __pycache__/
 *.py[cod]
-# Development-only GitHub result tooling stays on the test branch.
-# Preserve local tooling and downloads without including them in the submission.
-/test/
+# CI tooling is tracked; only downloaded results and staging directories are local.
+/test/results/
+/test/.ci-results-*/

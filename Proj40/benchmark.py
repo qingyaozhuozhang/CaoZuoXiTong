@@ -10,7 +10,9 @@ import platform
 import statistics
 import subprocess
 import sys
-from zoneinfo import ZoneInfo
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
+from source_identity import describe_sources
 
 
 MODES = ('baseline', 'inert', 'entry', 'return', 'uprobe')
@@ -108,6 +110,7 @@ def main():
         parser.error('iterations must be 1..2000000; rounds 1..100')
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
+    identity = describe_sources(root.parent)
     cmd = ['./getpid_benchmark', str(args.iterations), str(args.rounds)]
     result = subprocess.run(cmd, cwd=root, text=True, stdout=subprocess.PIPE,
                             stderr=subprocess.STDOUT, timeout=180 * args.rounds)
@@ -121,15 +124,17 @@ def main():
     medians, overhead = payload['median_ns'], payload['paired_overhead_ns']
     cpu = next((line.split(':', 1)[1].strip() for line in Path('/proc/cpuinfo').read_text().splitlines()
                 if line.split(':', 1)[0].strip() in ('model name', 'Hardware', 'CPU part')), 'unknown')
-    metadata = dict(date=datetime.datetime.now(ZoneInfo('Asia/Shanghai')).isoformat(),
+    metadata = dict(date=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).isoformat(),
                     platform=platform.platform(), machine=platform.machine(), cpu=cpu,
                     affinity=sorted(os.sched_getaffinity(0)), iterations=args.iterations, rounds=args.rounds,
                     ludp_options={name: os.environ.get(name, 'default')
                                   for name in ('LUDP_BULK_IO', 'LUDP_RING_CAP', 'LUDP_HUGEPAGES')},
                     transparent_hugepage_policy=read_optional('/sys/kernel/mm/transparent_hugepage/enabled'))
-    payload.update(environment=metadata, skipped=skips)
+    payload.update(environment=metadata, skipped=skips, **identity)
     (output / 'benchmark.json').write_text(json.dumps(payload, indent=2, ensure_ascii=False) + '\n')
     lines = ['# getpid 探针性能基准报告', '', f"生成时间：{metadata['date']}", '',
+             f"项目版本：`{identity['project_version']}`。", '',
+             f"源码内容摘要（SHA-256）：`{identity['source_digest']}`。", '',
              f"架构：{metadata['machine']}；CPU：{cpu}；系统：{metadata['platform']}", '',
              f"透明大页内核策略：`{metadata['transparent_hugepage_policy']}`；"
              f"LUDP_HUGEPAGES：`{metadata['ludp_options']['LUDP_HUGEPAGES']}`。大页建议不保证实际分配成功，性能以实测为准。", '',
@@ -172,6 +177,7 @@ def main():
               '- 表中为每轮全部调用的均值及跨轮统计，不代表单次调用的最大值或 P99；虚拟机调度可能造成波动。',
               '- 内核 uprobe 未测时不生成加速倍数；严格模式 --require-kernel 将缺失对比判为失败。',
               '- 本报告不代替完整功能验证；请同时执行 make check，或运行 scripts/run_demo.py --full。', '']
+    lines += ['版本号由根目录 VERSION 定义；逐文件源码 SHA-256 见 benchmark.json。版本号不代表已通过验收，结果仅适用于本次记录的源码和环境。', '']
     lines.extend(skips + parse_errors)
     (output / 'benchmark.md').write_text('\n'.join(lines) + '\n')
     print(f'Report: {output / "benchmark.md"}')

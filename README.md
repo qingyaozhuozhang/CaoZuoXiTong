@@ -10,6 +10,7 @@ Lightweight Dynamic Probe for User Space
 | 赛题编号 | `proj40` |
 | 软件名称 | LUDP：轻量级用户态动态探针 |
 | 软件版本 | `1.1.0-dev`，见 [VERSION](VERSION) |
+| 软件许可 | [MIT License](LICENSE) |
 | 学校 | 新疆大学 |
 | 队伍编号 | `T2026107559913262` |
 | 队伍名称 | 在线求偶等她入队 |

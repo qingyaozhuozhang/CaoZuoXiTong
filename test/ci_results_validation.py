@@ -10,9 +10,12 @@ import importlib.util
 import http.client
 import io
 import json
+import os
 from pathlib import Path
+import shutil
 import ssl
 import stat
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -154,6 +157,28 @@ class CIResultsValidation(unittest.TestCase):
         except (NotImplementedError, OSError) as exc:
             self.skipTest(f"symbolic links are unavailable on this host: {exc}")
 
+    def test_package_is_self_contained_without_project_scripts(self):
+        if os.environ.get("LUDP_CI_PACKAGE_VALIDATION_CHILD") == "1":
+            self.skipTest("already running inside the isolated package validation child")
+        isolated = self.root / "standalone"
+        package = isolated / "test"
+        package.mkdir(parents=True)
+        for source in Path(__file__).resolve().parent.glob("*.py"):
+            shutil.copy2(source, package / source.name)
+        self.assertFalse((isolated / "scripts").exists())
+        self.assertFalse((isolated / "Proj40").exists())
+        env = os.environ.copy()
+        env.pop("PYTHONPATH", None)
+        env["LUDP_CI_PACKAGE_VALIDATION_CHILD"] = "1"
+        # The child executes all offline checks but skips only this spawning
+        # check, so validate cannot recurse into another copy of itself.
+        for arguments in (("--help",), ("sync", "--help"), ("validate",)):
+            with self.subTest(arguments=arguments):
+                result = subprocess.run([sys.executable, "-m", "test", *arguments],
+                                        cwd=isolated, env=env, text=True, capture_output=True,
+                                        timeout=30)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
     def test_complete_run_preserves_four_artifacts_and_source_identity(self):
         run = run_fixture()
         self.assertEqual(self.synchronize(run), 0)
@@ -200,6 +225,58 @@ class CIResultsValidation(unittest.TestCase):
                 self.assertTrue(result["issue"])
                 self.assertTrue((self.destination / "x86_64/full/ci/fixture-run/report.md").is_file())
                 self.assert_no_temporary_results()
+
+    def versioned_api(self, run):
+        api = FixtureAPI(run)
+        for artifact in api.artifacts:
+            route = api.artifact_route(artifact["id"])
+            with zipfile.ZipFile(io.BytesIO(api.payloads[route])) as archive:
+                entries = {name: archive.read(name) for name in archive.namelist()}
+            name = "ci/fixture-run/summary.json"
+            summary = json.loads(entries[name])
+            manifest = {"VERSION": "a" * 64, "Proj40/ludp.c": "b" * 64}
+            digest = SYNC.source_digest(manifest)
+            summary.update(schema_version=3, project_version="1.1.0-dev",
+                           source_sha256=manifest, source_sha256_after_build=manifest,
+                           source_digest=digest, source_digest_after_build=digest)
+            entries[name] = json.dumps(summary)
+            api.payloads[route] = zip_payload(entries.items())
+        return api
+
+    def test_portable_identity_is_taken_from_reports(self):
+        run = run_fixture()
+        self.assertEqual(self.synchronize(run, self.versioned_api(run)), 0)
+        metadata = self.metadata()
+        self.assertEqual(metadata["project_version"], "1.1.0-dev")
+        self.assertEqual(metadata["source_identity_check"], "PASS")
+        self.assertEqual(metadata["source_digest"], SYNC.source_digest(
+            {"VERSION": "a" * 64, "Proj40/ludp.c": "b" * 64}))
+
+    def test_digest_tampering_and_cross_architecture_drift_fail(self):
+        run = run_fixture()
+        for mismatch in ("digest", "version", "source", "missing_after"):
+            with self.subTest(mismatch=mismatch):
+                api = self.versioned_api(run)
+                route = api.artifact_route(api.artifacts[-1]["id"])
+                with zipfile.ZipFile(io.BytesIO(api.payloads[route])) as archive:
+                    entries = {name: archive.read(name) for name in archive.namelist()}
+                name = "ci/fixture-run/summary.json"
+                summary = json.loads(entries[name])
+                if mismatch == "digest":
+                    summary["source_digest"] = "0" * 64
+                elif mismatch == "version":
+                    summary["project_version"] = "1.2.0-dev"
+                elif mismatch == "missing_after":
+                    del summary["source_sha256_after_build"]
+                else:
+                    manifest = {"VERSION": "a" * 64, "Proj40/ludp.c": "c" * 64}
+                    digest = SYNC.source_digest(manifest)
+                    summary.update(source_sha256=manifest, source_sha256_after_build=manifest,
+                                   source_digest=digest, source_digest_after_build=digest)
+                entries[name] = json.dumps(summary)
+                api.payloads[route] = zip_payload(entries.items())
+                self.assertEqual(self.synchronize(run, api), 1)
+                self.assertEqual(self.metadata()["report_checks"]["arm64/ubsan"]["status"], "FAIL")
 
     def test_zip_digest_mismatch_keeps_previous_result(self):
         self.assertEqual(self.synchronize(), 0)

@@ -77,6 +77,14 @@ int call_action_normalize(ludp_ctx *c, ludp_call_action *call)
         *call = (ludp_call_action){0};
         return 0;
     }
+#ifdef __aarch64__
+    /* AAPCS64 code addresses must name an aligned instruction. Executable
+     * mapping permissions alone do not make an arbitrary byte callable. */
+    if (call->function & 3) {
+        errno = EINVAL;
+        return -1;
+    }
+#endif
 
     bool executable = false;
     int found = mapping_at(c, call->function, 1, NULL, &executable);
@@ -166,6 +174,26 @@ static int write_patch(ludp_ctx *c, uintptr_t addr, uintptr_t target,
     uint8_t code[32];
     if (encode_patch(addr, target, orig, orig_len, code)) return -1;
     return mem_write(c, addr, code, (size_t)orig_len);
+}
+
+/* Distinct probe sites must own disjoint restoration ranges, including while
+ * disabled. Otherwise one probe can capture another probe's jump as its
+ * "original" bytes, and disable/remove can corrupt the remaining probe.
+ * Same-address entry probes are intentionally handled by the chain registry. */
+static int patch_range_available(const ludp_ctx *c, uintptr_t addr, size_t size)
+{
+    for (int i = 0; i < c->nprobes; ++i) {
+        const probe_t *p = &c->probes[i];
+        if (!p->used || p->addr == addr)
+            continue;
+        bool overlap = addr < p->addr ? p->addr - addr < size :
+                                       addr - p->addr < (size_t)p->orig_len;
+        if (overlap) {
+            errno = EADDRINUSE;
+            return -1;
+        }
+    }
+    return 0;
 }
 
 /* Collect enabled probes at addr in newest->oldest order. */
@@ -384,6 +412,19 @@ int probe_add_internal(ludp_ctx *c, const char *sym, const char *lib,
     if ((first_instruction & UINT32_C(0xffffff3f)) == UINT32_C(0xd503241f))
         addr += 4;
 #endif
+    /* Reject overlaps before decoding bytes which may already contain a
+     * published entry branch. Check again below for a longer x86 prefix. */
+#ifdef __aarch64__
+    const size_t patch_size = 4;
+#else
+    const size_t patch_size = 5;
+#endif
+    if (patch_range_available(c, addr, patch_size)) {
+        int error = errno;
+        if (!was_stopped) resume(c);
+        errno = error;
+        return -1;
+    }
     int existing = head_of(c, addr);
     if (existing >= 0) {
         int owned = probe_site_owned(c, &c->probes[existing]);
@@ -463,6 +504,12 @@ int probe_add_internal(ludp_ctx *c, const char *sym, const char *lib,
             total += l;
         }
 #endif
+        if (patch_range_available(c, addr, (size_t)total)) {
+            int error = errno;
+            if (!was_stopped) resume(c);
+            errno = error;
+            return -1;
+        }
         p->orig_len = total;
         memcpy(p->orig, bytes, (size_t)total);
         bool executable = false;

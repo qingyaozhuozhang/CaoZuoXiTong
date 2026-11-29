@@ -1,8 +1,10 @@
 # A1 多架构实现与验证
 
+版本状态：当前开发版本见 [VERSION](../VERSION)，本页已有双架构实测数值属于固定验收快照；本轮修改及尚待补充的验收见 [优化记录](optimization.md)。
+
 本项目提供 Linux x86-64 与 ARM64 两套本机架构后端。编译器目标决定选用的指令处理、trampoline 和状态验证程序，公共 C API 与事件布局保持一致。控制程序与被跟踪进程必须具有相同架构。
 
-提交 `b3988f82b2108ce99bdd192855b367483477bde8` 已在 GitHub Actions 原生 x86_64 和 ARM64 Runner 上分别通过 full 与 UBSan 验证，运行编号为 `45958959682`，attempt 为 `1`。两个 full 作业均完成真实内核 uprobe 对照、A3 ftrace 合流和完整清理耗时门禁，固定原始证据见 [验证报告归档](archive/README.md)。ARM64 结论来自 GitHub 的 ARM64 机器，与本地 x86_64 测试分别记录；交叉编译或 QEMU 执行不能替代该原生证据。
+验收快照 `LUDP-VAL-20261128-01` 已在 GitHub Actions 原生 x86_64 和 ARM64 Runner 上分别通过 full 与 UBSan 验证，运行编号为 `46115505504`，attempt 为 `1`。两个 full 作业均完成真实内核 uprobe 对照、A3 ftrace 合流和完整清理耗时门禁，固定原始证据见 [验证报告归档](archive/README.md)。ARM64 结论来自 GitHub 的 ARM64 机器，与本地 x86_64 测试分别记录；交叉编译或 QEMU 执行不能替代该原生证据。
 
 ## 1. 架构差异与实现位置
 
@@ -62,9 +64,9 @@ python3 scripts/run_demo.py --full --rounds 5
 
 工作流核验 `uname -m`，记录 CPU、页大小、编译器、透明大页及 ptrace/perf 策略。一个作业失败不会取消其他架构；已有日志在失败时仍上传。性能门禁同时检查 `<1000 ns`、插入/移除 `<10 ms` 和 remove 至 detach 完成的完整清理 `<10 ms`。full 使用 `--require-kernel --require-merge`，必须取得真实内核 uprobe 对照与 ftrace 合流；sudo 权限限于临时 Runner 的验证命令，缺少内核设施仍会失败并保留日志。
 
-UBSan 作业专门检查执行路径中的未定义行为，不进行性能测量、内核能力预检或真实 ftrace 合流；这些步骤在其报告中标记 `SKIP`，由同一提交的 full 作业提供对应证据。不能将 UBSan 插桩运行的耗时用于性能验收，也不能将此分工中的跳过解释为 full 缺少结果。
+UBSan 作业专门检查执行路径中的未定义行为，不进行性能测量、内核能力预检或真实 ftrace 合流；这些步骤在其报告中标记 `SKIP`，由相同源码内容的 full 作业提供对应证据。不能将 UBSan 插桩运行的耗时用于性能验收，也不能将此分工中的跳过解释为 full 缺少结果。
 
-本轮 x86_64 使用 Intel Xeon 6975P-C，ARM64 使用 Neoverse-N2，均为原生 Runner。A3 在每个架构核验 100 次 getpid 调用、200 条用户态事件和 100 条内核事件，两路均未丢失。内核事件超出对应入口/返回区间的最大距离分别为 1,623 ns 和 6,091 ns，低于预设的 100,000 ns 容差。该验证限于固定 CPU 的约 106 ms 短会话，不代表跨 CPU 或长时钟漂移已完成验证。
+验收快照 `LUDP-VAL-20261128-01` 的 x86_64 使用 Intel Xeon 6975P-C，ARM64 使用 Neoverse-N2，均为原生 Runner。A3 在每个架构核验 100 次 getpid 调用、200 条用户态事件和 100 条内核事件，两路均未丢失。内核事件超出对应入口/返回区间的最大距离分别为 1,405 ns 和 6,410 ns，低于预设的 100,000 ns 容差。该验证限于固定 CPU 的约 106 ms 短会话，不代表跨 CPU 或长时钟漂移已完成验证。
 
 原生 Runner 标签依据 [GitHub 官方参考](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)。共享 Runner 上的性能波动必须结合原始样本和环境解释；一次通过不代表所有 ARM64 设备均达标。
 
@@ -92,6 +94,6 @@ python3 -m test sync --branch test --wait --proxy http://127.0.0.1:7890
 
 仅支持常规小端 AAPCS64；SVE/SME 扩展状态、GCS 和 PAC 返回协议未纳入兼容范围。附加或暂停时检查到活动扩展状态会拒绝操作；目标运行期间也不得切换到这些未支持状态。部分入口编码如 BL、SVC、PACIASP 被拒绝，不能将有限解码器表述为完整 ARM 指令集支持。
 
-探针管理仍要求应用安全点，返回探针仍要求正常 ABI 返回；异常展开、`longjmp`、换栈、代码动态卸载等限制见 [支持范围与限制](limitations.md)。A1 验收应同时核对两个原生架构、同一源码提交、功能与 UBSan 结论及性能原始样本。
+探针管理仍要求应用安全点，返回探针仍要求正常 ABI 返回；异常展开、`longjmp`、换栈、代码动态卸载等限制见 [支持范围与限制](limitations.md)。A1 验收应同时核对两个原生架构、相同源码内容摘要（历史报告核对逐文件 SHA-256）、功能与 UBSan 结论及性能原始样本。
 
 实现依据：[Arm AAPCS64](https://github.com/ARM-software/abi-aa/blob/main/aapcs64/aapcs64.rst)、[Linux ARM64 ptrace](https://github.com/torvalds/linux/blob/v6.6/arch/arm64/kernel/ptrace.c)、[Linux ARM64 可执行页缓存同步](https://github.com/torvalds/linux/blob/v6.8/arch/arm64/mm/flush.c)。

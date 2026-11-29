@@ -1639,6 +1639,16 @@ int relocate_orig(const uint8_t *orig, int orig_len, uintptr_t orig_addr,
             int32_t disp;
             memcpy(&disp, orig + pos + insn.rip_off, 4);
             uintptr_t target = orig_addr + pos + l + (int64_t)disp;
+            /* Check the complete access, including operands which start
+             * before the entry but extend into the jump/NOP patch. Unknown
+             * widths are rejected by the decoder. LEA/NOP/hints access no
+             * architectural data and remain valid at their old address. */
+            if (insn.rip_mem_size > 0 &&
+                ((target >= orig_addr && target - orig_addr < (uintptr_t)orig_len) ||
+                 (target < orig_addr && orig_addr - target < (uintptr_t)insn.rip_mem_size))) {
+                errno = ENOTSUP;
+                return -1;
+            }
             int64_t nd = (int64_t)target - (int64_t)(new_addr + pos + l);
             if (nd < INT32_MIN || nd > INT32_MAX)
                 return -1;

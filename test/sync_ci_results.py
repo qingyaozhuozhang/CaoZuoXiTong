@@ -37,6 +37,30 @@ WORKFLOW = ".github/workflows/ci.yml"
 MATRIX = [(arch, profile) for arch in ("x86_64", "arm64")
           for profile in ("full", "ubsan")]
 
+# Read-only verification of the report format. Keep this package independently
+# copyable: verification must not import the source tree that produced reports.
+VERSION_PATTERN = re.compile(
+    r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)"
+    r"(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?"
+    r"(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?")
+
+
+def source_digest(manifest):
+    """Report-format digest: sorted '<SHA-256>  <relative POSIX path>\\n'."""
+    if not isinstance(manifest, dict) or not manifest:
+        raise ValueError("source manifest must be a non-empty object")
+    lines = []
+    for name, digest in manifest.items():
+        if (not isinstance(name, str) or not name or "\\" in name
+                or any(char in name for char in "\r\n\0")
+                or PurePosixPath(name).is_absolute()
+                or any(part in ("", ".", "..") for part in name.split("/"))
+                or not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest)):
+            raise ValueError("source manifest contains an invalid path or SHA-256")
+        lines.append((name, f"{digest}  {name}\n"))
+    canonical = "".join(line for _, line in sorted(lines))
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
 
 def progress(message):
     print(message, file=sys.stderr, flush=True)
@@ -282,7 +306,37 @@ def check_report(directory, arch, profile, head_sha):
     after = summary.get("source_sha256_after_build")
     if before is not None and after is not None and before != after:
         return reports, "报告记录的构建前后源码校验和不一致"
+    if summary.get("schema_version") == 3:
+        version = summary.get("project_version")
+        if not isinstance(version, str) or not VERSION_PATTERN.fullmatch(version):
+            return reports, "报告缺少有效的独立项目版本"
+        try:
+            digest = source_digest(before)
+            after_digest = source_digest(after)
+        except ValueError:
+            return reports, "报告缺少有效的逐文件源码 SHA-256"
+        if "VERSION" not in before:
+            return reports, "报告的源码清单缺少 VERSION"
+        if summary.get("source_digest") != digest or summary.get("source_digest_after_build") != after_digest:
+            return reports, "报告的源码内容摘要与逐文件清单不一致"
     return reports, None
+
+
+def report_identity(reports):
+    """Read portable identity, including a digest derived from legacy manifests."""
+    if len(reports) != 1:
+        return {}
+    try:
+        summary = json.loads(reports[0].with_name("summary.json").read_text(encoding="utf-8"))
+        if not isinstance(summary, dict):
+            return {}
+        digest = source_digest(summary.get("source_sha256"))
+        version = summary.get("project_version")
+        if not isinstance(version, str) or not VERSION_PATTERN.fullmatch(version):
+            version = None
+        return {"project_version": version, "source_digest": digest}
+    except (OSError, UnicodeError, ValueError, TypeError):
+        return {}
 
 
 def synchronize(api, repo, run):
@@ -317,6 +371,7 @@ def synchronize(api, repo, run):
                 "status": "FAIL" if issue else "PASS",
                 "reports": [report.relative_to(staged).as_posix() for report in reports],
                 "issue": issue,
+                **report_identity(reports),
             }
             downloaded.append({"name": name, "id": artifact["id"], "path": f"{arch}/{profile}",
                                "digest": digest})
@@ -331,14 +386,28 @@ def synchronize(api, repo, run):
                     (logs / f"{job['id']}.log").write_bytes(log)
                 except (RuntimeError, urllib.error.URLError) as exc:
                     warnings.append(f"job {job['id']}: {exc}")
+        identities = {(item.get("project_version"), item.get("source_digest"))
+                      for item in report_checks.values()}
+        portable = any(digest is not None for _, digest in identities)
+        source_consistent = not portable or len(identities) == 1
+        if not source_consistent:
+            for item in report_checks.values():
+                item["status"] = "FAIL"
+                item["issue"] = item["issue"] or "不同作业的项目版本或源码内容摘要不一致"
+        identity = next(iter(identities)) if len(identities) == 1 else (None, None)
         metadata = {"repository": repo, "downloaded_at": datetime.now(timezone.utc).isoformat(),
+                    "project_version": identity[0], "source_digest": identity[1],
+                    "source_identity_check": "FAIL" if not source_consistent else "PASS" if portable else "SKIP",
                     "run": {key: run.get(key) for key in
                             ("id", "run_attempt", "head_sha", "head_branch", "event", "status", "conclusion", "html_url", "path", "updated_at")},
                     "artifacts": downloaded, "missing_artifacts": missing, "warnings": warnings,
                     "report_checks": report_checks, "jobs": jobs}
         (staged / "latest.json").write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        lines = ["# LUDP 双架构 CI 验证汇总报告", "", f"运行：[{run_id} / attempt {attempt}]({run['html_url']})",
-                 f"提交：`{run['head_sha']}`；分支：`{run['head_branch']}`；GitHub 结论：**{run['conclusion']}**。", "",
+        version_text = f"`{identity[0]}`" if identity[0] else "历史报告未声明或作业间不一致（不以 Git 提交号替代）"
+        digest_text = f"`{identity[1]}`" if identity[1] else "缺失或作业间不一致"
+        lines = ["# LUDP 双架构 CI 验证汇总报告", "", f"项目版本：{version_text}。", "",
+                 f"源码内容摘要（SHA-256）：{digest_text}。", "",
+                 f"运行：[{run_id} / attempt {attempt}]({run['html_url']})；GitHub 结论：**{run['conclusion']}**。", "",
                  "本目录整体替换上一次结果；缺失报告不会沿用旧文件。", "", "| 作业 | 结果 |", "| --- | --- |"]
         for job in jobs:
             lines.append(f"| {job['name'].replace('|', '/')} | {job.get('conclusion') or job['status']} |")
@@ -357,6 +426,9 @@ def synchronize(api, repo, run):
         lines.extend(["", "专项报告：`benchmark/benchmark.md` 为 getpid 探针性能基准；"
                       "`event-merge/report.md` 为 A3 用户态与内核事件合流验证。"
                       "F1–F7、A1–A5 的检查范围与跳过项见各作业主报告，不能仅凭基准报告判断全部功能完成。"])
+        lines.extend(["", "## 附录：采集来源", "",
+                      f"Git 提交：`{run['head_sha']}`；分支：`{run['head_branch']}`。这些字段仅用于核对下载来源，不作为项目版本。",
+                      "版本与源码摘要取自下载的报告，不使用本机当前 VERSION 为历史结果补写版本。"])
         if missing:
             lines.extend(["", "缺失或过期的报告（不能视为通过）：", "", *[f"- `{name}`" for name in missing]])
         if warnings:

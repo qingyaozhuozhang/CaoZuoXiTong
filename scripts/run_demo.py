@@ -3,7 +3,6 @@
 
 import argparse
 import datetime as dt
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -14,12 +13,15 @@ import signal
 import subprocess
 import sys
 import time
-from zoneinfo import ZoneInfo
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from source_identity import identify_sources as source_manifest, read_version, source_digest
 
 
 ROOT = Path(__file__).resolve().parents[1]
 PROJECT = ROOT / "Proj40"
-TIMEZONE = ZoneInfo("Asia/Shanghai")
+# China Standard Time for current validation runs; no external tzdata required.
+TIMEZONE = dt.timezone(dt.timedelta(hours=8), name="UTC+08:00")
 DEFAULT_CFLAGS = "-O2 -g -Wall -Wextra -fno-strict-aliasing -pthread"
 MAKE_CONTROL_ENV = ("MAKEFLAGS", "MFLAGS", "MAKEOVERRIDES", "GNUMAKEFLAGS")
 
@@ -48,12 +50,7 @@ def read_optional(path):
 
 
 def identify_sources():
-    files = [PROJECT / "Makefile", ROOT / ".github/workflows/ci.yml"]
-    files.extend((ROOT / "scripts").glob("*.py"))
-    for pattern in ("*.c", "*.h", "*.S", "*.py"):
-        files.extend(PROJECT.glob(pattern))
-    return {str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()
-            for path in sorted(files)}
+    return source_manifest(ROOT)
 
 
 def git_output(*args):
@@ -146,7 +143,7 @@ def requirement_results(payload):
         ("F5", "安全点动态开关", ["03-lifecycle"]),
         ("F6", "至少 16 个不同地址探针", ["04-multiprobe"]),
         ("F7", "多线程、信号及安全点控制", ["05-threads"]),
-        ("A1", "同一提交的 x86_64 与 ARM64 原生结果", []),
+        ("A1", "同一源码摘要的 x86_64 与 ARM64 原生结果", []),
         ("A2", "单参数条件过滤", ["09-advanced"]),
         ("A3", "CLOCK_MONOTONIC 用户态 / ftrace 真实事件合流", ["12-event-merge"]),
         ("A4", "目标进程内受约束回调", ["10-callback"]),
@@ -162,7 +159,7 @@ def requirement_results(payload):
         status = ("FAIL" if any(check["status"] == "FAIL" for check in checks) else
                   "PASS" if checks and all(check["status"] == "PASS" for check in checks) else "SKIP")
         results.append(dict(id=name, scope=scope, status=status, checks=dependencies,
-            reason="单架构报告；需结合另一架构同提交结果" if name == "A1" else
+            reason="单架构报告；需结合另一架构同源码摘要结果" if name == "A1" else
                    "仅按本次实际执行的检查判定，适用范围见 docs/limitations.md"))
     return results
 
@@ -173,9 +170,11 @@ def write_report(output, payload):
         json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     env = payload["environment"]
     lines = ["# LUDP 功能、正确性与性能验证报告", "",
-             f"生成时间：{payload['finished_at']}（Asia/Shanghai）。", "",
+             f"项目版本：`{payload.get('project_version', 'unavailable')}`。", "",
+             f"源码内容摘要（SHA-256）：`{payload.get('source_digest', 'unavailable')}`。", "",
+             f"生成时间：{payload['finished_at']}（UTC+08:00）。", "",
              f"执行模式：`{payload['mode']}`；所选项目整体结果：**{payload['status']}**。", "",
-             f"源码提交：`{env['git_commit']}`；工作树状态及源码 SHA-256 见 `summary.json`。", "",
+             "版本号由根目录 `VERSION` 定义；逐文件 SHA-256 与构建前后校验结果见 `summary.json`。源码包无需包含 Git 历史。", "",
              f"系统：`{env['platform']}`；Python：`{env['python']}`。", "",
              "本报告汇总所选模式的功能、正确性和量化检查；getpid 性能基准及 A3 合流验证另附专项报告。", "",
              "## 执行结果", "",
@@ -199,8 +198,11 @@ def write_report(output, payload):
     lines += ["", "## 结果解释", "",
               "- PASS 仅表示本次执行的相应检查通过；SKIP 表示未测，不计为已完成验收。",
               "- 快速模式不测量性能。完整模式按每轮 1,000,000 次 getpid 调用生成独立基准。",
-              f"- 本次验证架构：`{env['machine']}`；A1 完整证据需同一提交的 x86_64 与 ARM64 两份原生运行结果。",
+              f"- 本次验证架构：`{env['machine']}`；A1 完整证据需相同版本和源码内容摘要的 x86_64 与 ARM64 两份原生运行结果。",
+              "- 版本号本身不代表通过验证；结果仅适用于本报告记录的源码摘要、构建参数及执行环境。",
               "- 本目录的日志和 JSON 是运行证据；录屏用于讲解，不替代测量数据。"]
+    lines += ["", "## 附录：Git 溯源", "",
+              f"Git 提交：`{env['git_commit']}`；工作树状态见 `summary.json`。Git 信息仅供来源追踪，不作为项目版本或跨仓库复现前提。"]
     if (output / "benchmark" / "benchmark.md").exists():
         lines += ["", "[getpid 探针性能基准报告](benchmark/benchmark.md) · "
                   "[性能原始数据](benchmark/benchmark.json) · "
@@ -238,7 +240,7 @@ def main():
     build_env = os.environ.copy()
     for name in MAKE_CONTROL_ENV:
         build_env.pop(name, None)
-    payload = dict(schema_version=2, started_at=timestamp(),
+    payload = dict(schema_version=3, project_version="unavailable", source_digest="unavailable", started_at=timestamp(),
                    mode="full" if args.full else "correctness-only" if args.correctness_only else "quick", status="FAIL", steps=[],
                    environment=dict(platform=platform.platform(), machine=platform.machine(),
                        python=platform.python_version(), git_commit="unavailable",
@@ -258,6 +260,7 @@ def main():
     previous_handlers = {sig: signal.signal(sig, request_stop) for sig in (signal.SIGINT, signal.SIGTERM)}
     print(f"证据目录：{output}", flush=True)
     try:
+        payload["project_version"] = read_version(ROOT)
         payload["environment"].update(git_commit=git_output("rev-parse", "HEAD"),
             git_status=git_output("status", "--porcelain"),
             compiler=tool_version(compiler), make=tool_version(["make"]))
@@ -275,11 +278,13 @@ def main():
             return 1
 
         payload["source_sha256"] = identify_sources()
+        payload["source_digest"] = source_digest(payload["source_sha256"])
         command = ["make", "-B", f"-j{args.jobs}", "all"]
         command += [f"{key}={value}" for key, value in build_variables.items()]
         build = run_step("01-build", "重新构建库、验证程序与演示", command, output, 180, env=build_env)
         steps.append(build)
         payload["source_sha256_after_build"] = identify_sources()
+        payload["source_digest_after_build"] = source_digest(payload["source_sha256_after_build"])
         before, after = payload["source_sha256"], payload["source_sha256_after_build"]
         changed = sorted(path for path in before.keys() | after.keys() if before.get(path) != after.get(path))
         steps.append(dict(id="source-integrity", title="构建前后源码一致性",
@@ -315,6 +320,16 @@ def main():
                 return result["exit_code"]
 
         if args.full or args.correctness_only:
+            result = run_step("evaluation-validation", "评测重建、结果隔离与失败证据检查",
+                              [sys.executable, str(PROJECT / "evaluation_validation.py")], output)
+            steps.append(result)
+            if result["exit_code"] in (130, 143):
+                return result["exit_code"]
+            result = run_step("source-identity-validation", "无 Git 历史源码包的版本与内容摘要检查",
+                              [sys.executable, str(ROOT / "scripts/source_identity_validation.py")], output)
+            steps.append(result)
+            if result["exit_code"] in (130, 143):
+                return result["exit_code"]
             result = run_step("event-merge-validation", "事件合流工具的离线正确性检查",
                               [sys.executable, str(ROOT / "scripts/merge_events_validation.py")], output)
             steps.append(result)

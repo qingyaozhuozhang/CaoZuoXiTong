@@ -193,6 +193,7 @@ typedef struct {
     int rel_off;    /* offset of rel8/rel32 immediate, or -1 */
     int rel_size;   /* 1 or 4 */
     bool terminates; /* unconditional transfer: do not decode beyond it */
+    int rip_mem_size; /* exact memory width; zero for LEA/NOP/hints, -1 if absent */
 } x86_insn;
 int  x86_dec_one(const uint8_t *p, int maxlen, x86_insn *out);
 

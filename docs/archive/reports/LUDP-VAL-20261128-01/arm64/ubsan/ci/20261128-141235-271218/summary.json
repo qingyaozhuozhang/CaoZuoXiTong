@@ -1,0 +1,443 @@
+{
+  "schema_version": 2,
+  "started_at": "2026-11-28T14:12:35+08:00",
+  "mode": "correctness-only",
+  "status": "PASS",
+  "steps": [
+    {
+      "id": "preflight",
+      "title": "平台与工具检查",
+      "status": "PASS",
+      "reason": "Linux aarch64 构建工具可用"
+    },
+    {
+      "id": "01-build",
+      "title": "重新构建库、验证程序与演示",
+      "status": "PASS",
+      "exit_code": 0,
+      "command": [
+        "make",
+        "-B",
+        "-j2",
+        "all",
+        "CC=cc",
+        "AR=ar",
+        "CFLAGS=-O1 -g -Wall -Wextra -Werror -fno-strict-aliasing -fno-omit-frame-pointer -fsanitize=undefined -fno-sanitize-recover=all -pthread",
+        "LDFLAGS=-pthread -fsanitize=undefined -fno-sanitize-recover=all"
+      ],
+      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/Proj40",
+      "started_at": "2026-11-28T14:12:35+08:00",
+      "elapsed_seconds": 2.884,
+      "log": "01-build.log"
+    },
+    {
+      "id": "source-integrity",
+      "title": "构建前后源码一致性",
+      "status": "PASS",
+      "reason": "源码 SHA-256 一致"
+    },
+    {
+      "id": "02-entry-return",
+      "title": "F1/F2/F3：入口跳转、六参数与返回值",
+      "status": "PASS",
+      "exit_code": 0,
+      "command": [
+        "./probe_demo"
+      ],
+      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/Proj40",
+      "started_at": "2026-11-28T14:12:38+08:00",
+      "elapsed_seconds": 0.069,
+      "log": "02-entry-return.log"
+    },
+    {
+      "id": "03-lifecycle",
+      "title": "F4/F5：恢复指令、回收映射与动态开关",
+      "status": "PASS",
+      "exit_code": 0,
+      "command": [
+        "./probe_lifecycle_validation"
+      ],
+      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/Proj40",
+      "started_at": "2026-11-28T14:12:38+08:00",
+      "elapsed_seconds": 0.177,
+      "log": "03-lifecycle.log"
+    },
+    {
+      "id": "04-multiprobe",
+      "title": "F6：16 个地址与同址多探针",
+      "status": "PASS",
+      "exit_code": 0,
+      "command": [
+        "./multiprobe_validation"
+      ],
+      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/Proj40",
+      "started_at": "2026-11-28T14:12:38+08:00",
+      "elapsed_seconds": 0.02,
+      "log": "04-multiprobe.log"
+    },
+    {
+      "id": "05-threads",
+      "title": "F7：多线程与信号交付",
+      "status": "PASS",
+      "exit_code": 0,
+      "command": [
+        "./thread_signal_validation"
+      ],
+      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/Proj40",
+      "started_at": "2026-11-28T14:12:38+08:00",
+      "elapsed_seconds": 0.04,
+      "log": "05-threads.log"
+    },
+    {
+      "id": "06-decoder",
+      "title": "指令解码边界",
+      "status": "PASS",
+      "exit_code": 0,
+      "command": [
+        "./instruction_validation"
+      ],
+      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/Proj40",
+      "started_at": "2026-11-28T14:12:38+08:00",
+      "elapsed_seconds": 0.001,
+      "log": "06-decoder.log"
+    },
+    {
+      "id": "07-abi",
+      "title": "F1/F2/F3：ABI、递归、信号与缓冲区边界",
+      "status": "PASS",
+      "exit_code": 0,
+      "command": [
+        "./probe_abi_validation"
+      ],
+      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/Proj40",
+      "started_at": "2026-11-28T14:12:38+08:00",
+      "elapsed_seconds": 0.034,
+      "log": "07-abi.log"
+    },
+    {
+      "id": "08-api",
+      "title": "公共 API 与 ELF 契约",
+      "status": "PASS",
+      "exit_code": 0,
+      "command": [
+        "./api_contract_validation"
+      ],
+      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/Proj40",
+      "started_at": "2026-11-28T14:12:38+08:00",
+      "elapsed_seconds": 0.003,
+      "log": "08-api.log"
+    },
+    {
+      "id": "08-aslr",
+      "title": "独立 exec、ASLR 与 PIE 符号定位",
+      "status": "PASS",
+      "exit_code": 0,
+      "command": [
+        "./aslr_pie_validation"
+      ],
+      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/Proj40",
+      "started_at": "2026-11-28T14:12:38+08:00",
+      "elapsed_seconds": 0.043,
+      "log": "08-aslr.log"
+    },
+    {
+      "id": "09-advanced",
+      "title": "A2/A3/A5：过滤、事件格式与热更新",
+      "status": "PASS",
+      "exit_code": 0,
+      "command": [
+        "./probe_extensions_validation"
+      ],
+      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/Proj40",
+      "started_at": "2026-11-28T14:12:38+08:00",
+      "elapsed_seconds": 0.006,
+      "log": "09-advanced.log"
+    },
+    {
+      "id": "10-callback",
+      "title": "A4：目标进程内回调",
+      "status": "PASS",
+      "exit_code": 0,
+      "command": [
+        "./callback_validation"
+      ],
+      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/Proj40",
+      "started_at": "2026-11-28T14:12:38+08:00",
+      "elapsed_seconds": 0.005,
+      "log": "10-callback.log"
+    },
+    {
+      "id": "10-event-stream",
+      "title": "A3：用户态事件导出与调用配对",
+      "status": "PASS",
+      "exit_code": 0,
+      "command": [
+        "./event_stream_demo",
+        "--standalone"
+      ],
+      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/Proj40",
+      "started_at": "2026-11-28T14:12:38+08:00",
+      "elapsed_seconds": 0.013,
+      "log": "10-event-stream.log"
+    },
+    {
+      "id": "event-merge-validation",
+      "title": "事件合流工具的离线正确性检查",
+      "status": "PASS",
+      "exit_code": 0,
+      "command": [
+        "/usr/bin/python3",
+        "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/scripts/merge_events_validation.py"
+      ],
+      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/Proj40",
+      "started_at": "2026-11-28T14:12:38+08:00",
+      "elapsed_seconds": 0.09,
+      "log": "event-merge-validation.log"
+    },
+    {
+      "id": "benchmark",
+      "title": "百万次 getpid 基准与性能阈值",
+      "status": "SKIP",
+      "reason": "仅正确性模式不测量性能"
+    },
+    {
+      "id": "kernel-uprobe",
+      "title": "内核 uprobe 实测",
+      "status": "SKIP",
+      "reason": "仅正确性模式不测量性能"
+    },
+    {
+      "id": "12-event-merge",
+      "title": "A3：用户态与 ftrace 真实事件合流",
+      "status": "SKIP",
+      "reason": "需要 --full 且所有前置正确性检查通过"
+    }
+  ],
+  "environment": {
+    "platform": "Linux-7.0.0-1020-azure-aarch64-with-glibc2.39",
+    "machine": "aarch64",
+    "python": "3.12.3",
+    "git_commit": "0db12f6a35cd1f2654bd54379c3c778c0fb80636",
+    "build_variables": {
+      "CC": "cc",
+      "AR": "ar",
+      "CFLAGS": "-O1 -g -Wall -Wextra -Werror -fno-strict-aliasing -fno-omit-frame-pointer -fsanitize=undefined -fno-sanitize-recover=all -pthread",
+      "LDFLAGS": "-pthread -fsanitize=undefined -fno-sanitize-recover=all"
+    },
+    "input_variables": {
+      "CFLAGS": "-O1 -g -Wall -Wextra -Werror -fno-strict-aliasing -fno-omit-frame-pointer -fsanitize=undefined -fno-sanitize-recover=all -pthread",
+      "LDFLAGS": "-pthread -fsanitize=undefined -fno-sanitize-recover=all"
+    },
+    "ignored_make_control_variables": [],
+    "cpu": "0xd49",
+    "affinity": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "ptrace_scope": "1",
+    "perf_event_paranoid": "4",
+    "uprobe_pmu_type": "9",
+    "git_status": "",
+    "compiler": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "make": "GNU Make 4.3"
+  },
+  "source_sha256": {
+    ".github/workflows/ci.yml": "8fc27fd26050ad3f9db3a5c325e350f5512ea24c6925b3e7444ded5dadadf861",
+    "Proj40/Makefile": "bd2059b7e39239677e752e5235b2f7d9531ba9683344b57407274dac012a00c3",
+    "Proj40/aarch64.c": "fd06bbe02753ac6c53045fbcc7840e06fb559c8a8ede54118814042ede23c05c",
+    "Proj40/aarch64_trampoline.S": "96b99a2fdf07645c765c7336522f1e44565c7a3713ac6f815511270f37834823",
+    "Proj40/abi_state_aarch64.S": "ff0140d20bed4f019c4f52010c64d11f05e12845f830c14df55ead8e9ca2ad48",
+    "Proj40/abi_state_sentinel.S": "be9c517c02bed88c41a38c3f985812a507e55f5cecbf374c13e3879b0d92807b",
+    "Proj40/api_contract_validation.c": "501657cf5822360a3c8f81d4724e94fe68283e07fff6622aa31b3753384b9c76",
+    "Proj40/aslr_pie_validation.c": "c9629324686a8267d458a247ece0cad06c1e771f0d5f12aed9a12e220025ebf0",
+    "Proj40/auto_tune.py": "a39364d019b2571804948c0e5d62e6535e772116650dfcba523935ec6bf072f9",
+    "Proj40/avx_state_sentinel.S": "3485e3b8c9a824584dbf10ad3962aaf228b8cee6ff7259a5e7bf1100d0039d88",
+    "Proj40/benchmark.py": "605a5147698f2ebb04860a9ff97018d56779a4a37c22533bec5ee05a458d3dc1",
+    "Proj40/benchmark_validation.py": "feb5a8697c1b55e419b94950722b2561aa80c02ba5d5845f344d74325115812e",
+    "Proj40/callback_validation.c": "36576354a282c90118c5cc96a7f0bb90dea66977d2a7a7342955b5577221c283",
+    "Proj40/elf.c": "26d0e3d75656a983ad0b1ebfa6a2169b86d45f49aa05171160f3ed1e0166c6de",
+    "Proj40/evaluate.py": "2911ac072e686a865fab0261c52b528dadb48d29119fbd216baeb3e7c17e2d18",
+    "Proj40/event_stream_demo.c": "97f219eb3937d36da4ce550a2099394c0bb3cc3d7ca2aa24a92d2edf2a7a77d8",
+    "Proj40/getpid_benchmark.c": "864d2ddf38214ad8efb3deadd9ea0d6a2a153994ecaa4464f833394020b50af1",
+    "Proj40/instruction_validation.c": "984969e35fec5fb164ad316408f3a627ae62b93899aaabb1b911205b6b738cd0",
+    "Proj40/ludp.c": "a55a8f109d4e485e098facc4a6d8ebab6daed3db586c016b77b56e9bda8bf82e",
+    "Proj40/ludp.h": "d6d51eb6cbf07e22c792852161f2b403871355185f5b7a972cf920d68da2f71f",
+    "Proj40/ludp_internal.h": "c2f3818dc3d8c6db932c89ded73fd4c7ec8a09a233ba6255a2aa075ee3542246",
+    "Proj40/multiprobe_validation.c": "ab6f8fbeaad5a97b8de986f522353a9a7ea6261312535d2bbb542eadbfbd2066",
+    "Proj40/probe_abi_validation.c": "3de6f91588f8156083cea0fb264b4c45cd6dbd4c17be637ce01510a815f30c5e",
+    "Proj40/probe_demo.c": "108b2ca44e599673e1e660005b86cab66a16728e407d1925f8c7a75fa8965479",
+    "Proj40/probe_extensions_validation.c": "ee1de39baa3864171e376c6d0ab8a5f4948109739596520a5944045cf523b421",
+    "Proj40/probe_lifecycle_validation.c": "5b8e58775b512d941edba60695b03470245ddf541ddfaade44bbcaf232434899",
+    "Proj40/probe_targets.c": "dfcf5312531c4c2ca27f7cd6c2a8ab4c4df5c4763161a19f2c498c2f37fed51c",
+    "Proj40/probes.c": "2301d636b964e89a2cb04ff9fcbd9b23eb652f5370c86d9173ba47c4ba3db895",
+    "Proj40/simd_state_aarch64.S": "68904a196d89e04c610cdc784143fec5b35d2ca4438194294074e01f0ca3cb2e",
+    "Proj40/thread_signal_validation.c": "172c6d31c8d6a67b173d119d60c475f191e239c25c8d7330f0ca02f78d195c61",
+    "Proj40/trampoline.S": "75dd65bdba592ea13f88b74fc7bc13f3e66f66aef3ba897f8e9758abeac141b3",
+    "Proj40/validation_arch.h": "ffccb487a72fc8d684ac231fbe95e564292e66e375d1dfe9edd5128d61d8abd1",
+    "Proj40/x86dec.c": "8bf9c89ec5addd17168b70bcf7025418af7fc7aa914abd1b72bc10db660e5dee",
+    "scripts/event_merge_demo.py": "fbf3aa0a273ad9fde01ecae4562d338bb071b87b28499f68234aeceb811aff51",
+    "scripts/merge_events.py": "296730db83fc55127d6cd1e2ad2c11a4dbb46d1c07b98f18027fc0a8ffa9cbd6",
+    "scripts/merge_events_validation.py": "2c17c378abc182cbde86af60c38895ea41c6d8035b2c7e91aeec2dd924f7f6ed",
+    "scripts/run_demo.py": "e566e8e1c1ee94876e95e2d4f402726865fbba64ed1db2f70e240e1c79db1949"
+  },
+  "source_sha256_after_build": {
+    ".github/workflows/ci.yml": "8fc27fd26050ad3f9db3a5c325e350f5512ea24c6925b3e7444ded5dadadf861",
+    "Proj40/Makefile": "bd2059b7e39239677e752e5235b2f7d9531ba9683344b57407274dac012a00c3",
+    "Proj40/aarch64.c": "fd06bbe02753ac6c53045fbcc7840e06fb559c8a8ede54118814042ede23c05c",
+    "Proj40/aarch64_trampoline.S": "96b99a2fdf07645c765c7336522f1e44565c7a3713ac6f815511270f37834823",
+    "Proj40/abi_state_aarch64.S": "ff0140d20bed4f019c4f52010c64d11f05e12845f830c14df55ead8e9ca2ad48",
+    "Proj40/abi_state_sentinel.S": "be9c517c02bed88c41a38c3f985812a507e55f5cecbf374c13e3879b0d92807b",
+    "Proj40/api_contract_validation.c": "501657cf5822360a3c8f81d4724e94fe68283e07fff6622aa31b3753384b9c76",
+    "Proj40/aslr_pie_validation.c": "c9629324686a8267d458a247ece0cad06c1e771f0d5f12aed9a12e220025ebf0",
+    "Proj40/auto_tune.py": "a39364d019b2571804948c0e5d62e6535e772116650dfcba523935ec6bf072f9",
+    "Proj40/avx_state_sentinel.S": "3485e3b8c9a824584dbf10ad3962aaf228b8cee6ff7259a5e7bf1100d0039d88",
+    "Proj40/benchmark.py": "605a5147698f2ebb04860a9ff97018d56779a4a37c22533bec5ee05a458d3dc1",
+    "Proj40/benchmark_validation.py": "feb5a8697c1b55e419b94950722b2561aa80c02ba5d5845f344d74325115812e",
+    "Proj40/callback_validation.c": "36576354a282c90118c5cc96a7f0bb90dea66977d2a7a7342955b5577221c283",
+    "Proj40/elf.c": "26d0e3d75656a983ad0b1ebfa6a2169b86d45f49aa05171160f3ed1e0166c6de",
+    "Proj40/evaluate.py": "2911ac072e686a865fab0261c52b528dadb48d29119fbd216baeb3e7c17e2d18",
+    "Proj40/event_stream_demo.c": "97f219eb3937d36da4ce550a2099394c0bb3cc3d7ca2aa24a92d2edf2a7a77d8",
+    "Proj40/getpid_benchmark.c": "864d2ddf38214ad8efb3deadd9ea0d6a2a153994ecaa4464f833394020b50af1",
+    "Proj40/instruction_validation.c": "984969e35fec5fb164ad316408f3a627ae62b93899aaabb1b911205b6b738cd0",
+    "Proj40/ludp.c": "a55a8f109d4e485e098facc4a6d8ebab6daed3db586c016b77b56e9bda8bf82e",
+    "Proj40/ludp.h": "d6d51eb6cbf07e22c792852161f2b403871355185f5b7a972cf920d68da2f71f",
+    "Proj40/ludp_internal.h": "c2f3818dc3d8c6db932c89ded73fd4c7ec8a09a233ba6255a2aa075ee3542246",
+    "Proj40/multiprobe_validation.c": "ab6f8fbeaad5a97b8de986f522353a9a7ea6261312535d2bbb542eadbfbd2066",
+    "Proj40/probe_abi_validation.c": "3de6f91588f8156083cea0fb264b4c45cd6dbd4c17be637ce01510a815f30c5e",
+    "Proj40/probe_demo.c": "108b2ca44e599673e1e660005b86cab66a16728e407d1925f8c7a75fa8965479",
+    "Proj40/probe_extensions_validation.c": "ee1de39baa3864171e376c6d0ab8a5f4948109739596520a5944045cf523b421",
+    "Proj40/probe_lifecycle_validation.c": "5b8e58775b512d941edba60695b03470245ddf541ddfaade44bbcaf232434899",
+    "Proj40/probe_targets.c": "dfcf5312531c4c2ca27f7cd6c2a8ab4c4df5c4763161a19f2c498c2f37fed51c",
+    "Proj40/probes.c": "2301d636b964e89a2cb04ff9fcbd9b23eb652f5370c86d9173ba47c4ba3db895",
+    "Proj40/simd_state_aarch64.S": "68904a196d89e04c610cdc784143fec5b35d2ca4438194294074e01f0ca3cb2e",
+    "Proj40/thread_signal_validation.c": "172c6d31c8d6a67b173d119d60c475f191e239c25c8d7330f0ca02f78d195c61",
+    "Proj40/trampoline.S": "75dd65bdba592ea13f88b74fc7bc13f3e66f66aef3ba897f8e9758abeac141b3",
+    "Proj40/validation_arch.h": "ffccb487a72fc8d684ac231fbe95e564292e66e375d1dfe9edd5128d61d8abd1",
+    "Proj40/x86dec.c": "8bf9c89ec5addd17168b70bcf7025418af7fc7aa914abd1b72bc10db660e5dee",
+    "scripts/event_merge_demo.py": "fbf3aa0a273ad9fde01ecae4562d338bb071b87b28499f68234aeceb811aff51",
+    "scripts/merge_events.py": "296730db83fc55127d6cd1e2ad2c11a4dbb46d1c07b98f18027fc0a8ffa9cbd6",
+    "scripts/merge_events_validation.py": "2c17c378abc182cbde86af60c38895ea41c6d8035b2c7e91aeec2dd924f7f6ed",
+    "scripts/run_demo.py": "e566e8e1c1ee94876e95e2d4f402726865fbba64ed1db2f70e240e1c79db1949"
+  },
+  "finished_at": "2026-11-28T14:12:38+08:00",
+  "requirements": [
+    {
+      "id": "F1",
+      "scope": "动态库用户态跳转",
+      "status": "PASS",
+      "checks": [
+        "02-entry-return",
+        "06-decoder",
+        "08-aslr"
+      ],
+      "reason": "仅按本次实际执行的检查判定，适用范围见 docs/limitations.md"
+    },
+    {
+      "id": "F2",
+      "scope": "前六个整数类 ABI 参数",
+      "status": "PASS",
+      "checks": [
+        "02-entry-return",
+        "07-abi",
+        "08-aslr"
+      ],
+      "reason": "仅按本次实际执行的检查判定，适用范围见 docs/limitations.md"
+    },
+    {
+      "id": "F3",
+      "scope": "正常 ABI 返回及事件配对",
+      "status": "PASS",
+      "checks": [
+        "02-entry-return",
+        "07-abi",
+        "08-aslr"
+      ],
+      "reason": "仅按本次实际执行的检查判定，适用范围见 docs/limitations.md"
+    },
+    {
+      "id": "F4",
+      "scope": "指令恢复与会话映射回收",
+      "status": "PASS",
+      "checks": [
+        "03-lifecycle"
+      ],
+      "reason": "仅按本次实际执行的检查判定，适用范围见 docs/limitations.md"
+    },
+    {
+      "id": "F5",
+      "scope": "安全点动态开关",
+      "status": "PASS",
+      "checks": [
+        "03-lifecycle"
+      ],
+      "reason": "仅按本次实际执行的检查判定，适用范围见 docs/limitations.md"
+    },
+    {
+      "id": "F6",
+      "scope": "至少 16 个不同地址探针",
+      "status": "PASS",
+      "checks": [
+        "04-multiprobe"
+      ],
+      "reason": "仅按本次实际执行的检查判定，适用范围见 docs/limitations.md"
+    },
+    {
+      "id": "F7",
+      "scope": "多线程、信号及安全点控制",
+      "status": "PASS",
+      "checks": [
+        "05-threads",
+        "07-abi"
+      ],
+      "reason": "仅按本次实际执行的检查判定，适用范围见 docs/limitations.md"
+    },
+    {
+      "id": "A1",
+      "scope": "同一提交的 x86_64 与 ARM64 原生结果",
+      "status": "SKIP",
+      "checks": [],
+      "reason": "单架构报告；需结合另一架构同提交结果"
+    },
+    {
+      "id": "A2",
+      "scope": "单参数条件过滤",
+      "status": "PASS",
+      "checks": [
+        "09-advanced"
+      ],
+      "reason": "仅按本次实际执行的检查判定，适用范围见 docs/limitations.md"
+    },
+    {
+      "id": "A3",
+      "scope": "CLOCK_MONOTONIC 用户态 / ftrace 真实事件合流",
+      "status": "SKIP",
+      "checks": [
+        "12-event-merge",
+        "10-event-stream",
+        "event-merge-validation"
+      ],
+      "reason": "仅按本次实际执行的检查判定，适用范围见 docs/limitations.md"
+    },
+    {
+      "id": "A4",
+      "scope": "目标进程内受约束回调",
+      "status": "PASS",
+      "checks": [
+        "10-callback"
+      ],
+      "reason": "仅按本次实际执行的检查判定，适用范围见 docs/limitations.md"
+    },
+    {
+      "id": "A5",
+      "scope": "安全点配置热更新",
+      "status": "PASS",
+      "checks": [
+        "09-advanced",
+        "10-callback"
+      ],
+      "reason": "仅按本次实际执行的检查判定，适用范围见 docs/limitations.md"
+    }
+  ]
+}

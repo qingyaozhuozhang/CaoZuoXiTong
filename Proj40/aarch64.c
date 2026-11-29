@@ -100,6 +100,20 @@ int relocate_orig(const uint8_t *orig, int orig_len, uintptr_t orig_addr,
         uint32_t mask = (UINT32_C(1) << width) - 1;
         uintptr_t target = orig_addr + signed_bits((op >> shift) & mask, width) * 4;
         bool literal = (op & 0x3b000000u) == 0x18000000u;
+        if (literal) {
+            unsigned opc = op >> 30;
+            bool vector = (op & (1u << 26)) != 0;
+            if (vector && opc == 3) { errno = ENOTSUP; return -1; }
+            unsigned size = vector ? (4u << opc) :
+                            (opc == 3 ? 0 : opc == 1 ? 8 : 4);
+            /* A literal may begin before the entry (e.g. a 128-bit Q load)
+             * and still read the overwritten word. Reject all such loads;
+             * PRFM has no data result and needs no original-byte copy. */
+            if (size && target <= orig_addr && orig_addr - target < size) {
+                errno = ENOTSUP;
+                return -1;
+            }
+        }
         /* Branches into the displaced instruction must still reach code;
          * literal loads keep referring to their original data address. */
         if (!literal && target == orig_addr)

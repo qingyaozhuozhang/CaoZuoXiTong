@@ -53,7 +53,7 @@ typedef struct {
 typedef void (*ludp_call_fn)(const ludp_call_context *context);
 
 typedef struct {
-    uintptr_t function; /* 目标进程内、具有执行权限的 ludp_call_fn 地址；0=关闭 */
+    uintptr_t function; /* 目标进程内可执行的 ludp_call_fn 地址；ARM64 须 4 字节对齐；0=关闭 */
     u64 user_data;
 } ludp_call_action;
 
@@ -115,6 +115,8 @@ int ludp_detach(ludp_ctx *ctx);
 int ludp_resolve(ludp_ctx *ctx, const char *lib, const char *sym, uintptr_t *addr);
 
 /* 仅入口探针：保留原有接口，便于兼容其他阶段代码。 */
+/* 不同地址的补丁恢复区间不能重叠（含已禁用探针），冲突返回 EADDRINUSE。
+ * 完全相同的地址可建立多个入口探针，按链执行。 */
 int ludp_probe_add(ludp_ctx *ctx, const char *lib, const char *sym, u64 *id_out);
 int ludp_probe_add_addr(ludp_ctx *ctx, const char *sym, uintptr_t addr, u64 *id_out);
 

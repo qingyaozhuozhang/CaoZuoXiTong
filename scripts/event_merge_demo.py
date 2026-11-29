@@ -20,6 +20,7 @@ import subprocess
 import uuid
 
 from merge_events import merge_events, parse_events
+from source_identity import describe_sources
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -193,6 +194,8 @@ def collect(args, output):
 def write_report(output, payload):
     (output / "summary.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     lines = ["# A3 用户态与内核事件合流验证报告", "",
+             f"项目版本：`{payload.get('project_version', 'unavailable')}`。", "",
+             f"源码内容摘要（SHA-256）：`{payload.get('source_digest', 'unavailable')}`。", "",
              f"状态：**{payload['status']}**；架构：`{payload['architecture']}`；时间：{payload['created_at']}。", "",
              "验证对象为真实 libc getpid 的 LUDP 入口/返回事件及 tracefs 的 syscalls:sys_enter_getpid 事件。", "",
              "两路数据使用同一主机、同一次启动的 CLOCK_MONOTONIC 时间域；内核采集使用独立 tracefs instance，结束时销毁。", ""]
@@ -214,6 +217,7 @@ def write_report(output, payload):
               "- 合流结果按纳秒整数排序；时间戳相同或偏差范围内的跨来源先后顺序不作因果保证。",
               "- 本项验证 ftrace syscall 事件合流，不宣称已验证所有 perf/kprobe 采集器、长期时钟漂移或任意线程迁移场景。",
               "- SKIP 表示未取得真实内核事件。离线解析验证不代替本项原生采集。",
+              "- 版本号由根目录 VERSION 定义，逐文件源码 SHA-256 见 summary.json；版本号不代表通过验证。",
               "- 格式为 perf-script 风格文本，不是 perf.data 二进制文件。", "",
               "- 内核默认 syscall 文本 sys_getpid() 在合流时正规化为 ftrace:sys_enter_getpid；kernel.ftrace 保留原始输出。", "",
               "tracefs instance 与 mono 时钟语义参见 [Linux ftrace 文档](https://docs.kernel.org/trace/ftrace.html)。", ""]
@@ -241,7 +245,9 @@ def main():
         raise InterruptedError(f"capture interrupted by {signal.Signals(signum).name}")
     signal.signal(signal.SIGTERM, interrupted)
     signal.signal(signal.SIGINT, interrupted)
+    identity = {}
     try:
+        identity = describe_sources(ROOT)
         payload = collect(args, output)
     except TraceUnavailable as exc:
         payload = {"status": "FAIL" if args.require_kernel else "SKIP", "reason": str(exc)}
@@ -249,6 +255,7 @@ def main():
         payload = {"status": "FAIL", "reason": str(exc)}
     payload.update(created_at=dt.datetime.now(dt.timezone.utc).isoformat(), architecture=platform.machine(),
                    clock_tolerance_ns=args.clock_tolerance_ns, required=args.require_kernel)
+    payload.update(identity)
     write_report(output, payload)
     print(f"A3 real event merge: {payload['status']}" + (f" ({payload['reason']})" if payload.get("reason") else ""), flush=True)
     print(f"Report: {output / 'report.md'}", flush=True)

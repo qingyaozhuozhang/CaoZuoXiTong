@@ -1,12 +1,14 @@
 # 需求与评审对应关系
 
+版本状态：当前开发版本见 [VERSION](../VERSION)，本页已有双架构实测数值属于固定验收快照；本轮修改及尚待补充的验收见 [优化记录](optimization.md)。
+
 ## 1. 依据与交付范围
 
 本项目面向 2026 年全国大学生计算机系统能力大赛操作系统设计赛西北区域赛的“轻量级用户态动态探针”赛题，难度 A、工程型。功能与指标依据赛题正文；README 结构依据团队提供的[大赛文档要求](https://shimo.im/docs/vVqRVbmLlaCXKoqy/read)中的“设计赛道文档大纲”。
 
 交付内容包括 x86_64 / ARM64 探针实现、功能与性能验证程序、可复现演示及设计文档。两种架构使用各自原生 Runner 执行相同验证流程，结果按提交和架构记录；交叉编译或模拟执行不代替原生性能验收。
 
-当前固定验证材料对应提交 `b3988f82b2108ce99bdd192855b367483477bde8`、GitHub Actions 运行 `45958959682`。两架构 full / UBSan 四个作业均通过，full 包含实际内核 uprobe 对照、完整清理延迟和真实 ftrace 事件合流；报告入口见[验证报告归档](archive/README.md)。结论限定于该提交及报告记录的环境与用例。
+当前固定验证材料对应验收快照 `LUDP-VAL-20261128-01`、GitHub Actions 运行 `46115505504`。两架构 full / UBSan 四个作业均通过，full 包含实际内核 uprobe 对照、完整清理延迟和真实 ftrace 事件合流；报告入口见[验证报告归档](archive/README.md)。结论限定于该提交及报告记录的环境与用例。
 
 ## 2. 设计赛道大纲对应关系
 
@@ -27,6 +29,8 @@
 
 ## 3. 功能与量化证据
 
+本赛题基础要求为 F1–F7，进阶要求为 A1–A5；未定义 F8，不自行扩展或重编号赛题条目。本轮修复与各条目对应关系见 [优化记录](optimization.md)。
+
 | 需求 | 交付与验证入口 | 验收边界 |
 | --- | --- | --- |
 | F1 动态库函数入口探针 | `probe_demo` 打印 x86 JMP / ARM B 入口跳转字节，`probe_abi_validation` 核验运行路径 | 仅受支持的指令可安全重定位 |
@@ -36,7 +40,7 @@
 | F5 动态开关 | `probe_lifecycle_validation` 对照启用、停用与再次启用的事件 | 已有事件和在途返回不会因停用消失 |
 | F6 ≥16 个探针 | `multiprobe_validation` 实际触发并逐 ID 核验 | 注册表容量不等于已验证最大并发规模 |
 | F7 多线程安全 | `probe_abi_validation`、`thread_signal_validation` 并发/信号测试 | 不承诺在任意指令位置热插拔 |
-| A1 x86_64 + ARM64 | 两套指令与 trampoline 后端、双架构 CI | `b3988f8` 两架构原生 full / UBSan 均通过；单架构报告中的 A1 SKIP 表示需联合另一架构判定 |
+| A1 x86_64 + ARM64 | 两套指令与 trampoline 后端、双架构 CI | `LUDP-VAL-20261128-01` 两架构原生 full / UBSan 均通过；单架构报告中的 A1 SKIP 表示需联合另一架构判定 |
 | A2 条件过滤 | `probe_extensions_validation` 核验比较运算 | 单参数、无符号比较，不解引用指针 |
 | A3 perf/ftrace 合流 | 两架构各合流 200 条用户态事件与 100 条 ftrace getpid 事件，TID/CPU/计数/时间容差检查均通过 | 同机、固定单 CPU、短会话；perf-script 风格文本，不覆盖所有 perf/kprobe 格式和长期漂移 |
 | A4 目标进程函数调用 | `callback_validation` 回调、状态恢复、更新与忙时保护 | 回调限制及 CPU 条件见支持范围文档 |

@@ -1,5 +1,7 @@
 # API 使用说明
 
+版本状态：当前开发版本见 [VERSION](../VERSION)，本页已有双架构实测数值属于固定验收快照；本轮修改及尚待补充的验收见 [优化记录](optimization.md)。
+
 公共接口定义于 [`Proj40/ludp.h`](../Proj40/ludp.h)，静态库为 `libludp.a`。支持 Linux x86_64 / System V AMD64 ABI 与 Linux ARM64 / AAPCS64；控制器和目标使用相同架构，在更新头文件或库后重新编译。架构见[架构与实现](architecture.md)，运行约束见[适用范围与限制](limitations.md)。
 
 ## 1. 构建与会话生命周期
@@ -215,7 +217,7 @@ my-app           1234/1237 [003] 9123.456789012: ludp:target_entry: probe_id=7 c
 
 `monotonic_ns` 根据事件生成时的硬件计数估算（x86_64 为 TSC，ARM64 为 CNTVCT），在消费阶段计算；它不是消费时刻，也不是热路径直接读取的纳秒时间。当前没有周期重校准或误差界，跨 CPU、长时运行和合流分析需独立验证。
 
-仓库提供 [`event_stream_demo.c`](../Proj40/event_stream_demo.c) 与 [`event_merge_demo.py`](../scripts/event_merge_demo.py) 作为真实集成示例：将受控目标固定到已知 CPU，以独立 tracefs instance 的 mono 时钟采集同批 getpid 调用，再核对数量、线程、CPU、配对和时间关系。该路径要求有效 Linux TID，不使用未知身份回退来完成验收。固定 CPU 短会话的实测结果与离线解析检查分开；提交 `b3988f8` 的 x86_64 与 ARM64 原生采集均通过，完整结果见 [验证报告归档](archive/README.md)。
+仓库提供 [`event_stream_demo.c`](../Proj40/event_stream_demo.c) 与 [`event_merge_demo.py`](../scripts/event_merge_demo.py) 作为真实集成示例：将受控目标固定到已知 CPU，以独立 tracefs instance 的 mono 时钟采集同批 getpid 调用，再核对数量、线程、CPU、配对和时间关系。该路径要求有效 Linux TID，不使用未知身份回退来完成验收。固定 CPU 短会话的实测结果与离线解析检查分开；验收快照 `LUDP-VAL-20261128-01` 的 x86_64 与 ARM64 原生采集均通过，完整结果见 [验证报告归档](archive/README.md)。
 
 [`merge_events.py`](../scripts/merge_events.py) 还可合并已导出的 perf-script 风格和 ftrace 文本。调用方必须先确认输入来自同一主机、同次启动及 CLOCK_MONOTONIC 时间域；工具不自动推断或修正时钟差。使用范围与严格验收命令见[测试规范](testing.md#55-报告门禁与-a3-专项验证)。
 
@@ -238,7 +240,8 @@ my-app           1234/1237 [003] 9123.456789012: ludp:target_entry: probe_id=7 c
 
 | errno | 典型原因与处理 |
 | --- | --- |
-| `EINVAL` | 无效上下文、参数、flags、过滤器或容量；修正输入 |
+| `EINVAL` | 无效上下文、参数、flags、过滤器、容量或非 4 字节对齐的 ARM64 回调地址；修正输入 |
+| `EADDRINUSE` | 不同地址探针的补丁/恢复区间重叠；禁用探针仍保留该区间，先移除冲突探针或选择其他入口 |
 | `ENOENT` | 探针 ID 或符号不存在；重新确认目标对象与 ID |
 | `ENOTSUP` | IFUNC、同地址返回冲突、CET shadow stack、ARM64 活动 SVE/SME 或 GCS、不支持的指令等条件 |
 | `EBUSY` | 在途返回/回调、无可用远程执行线程、已有 tracer 或当前状态不适宜；确认原因后重试 |

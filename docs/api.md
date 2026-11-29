@@ -1,7 +1,5 @@
 # API 使用说明
 
-版本状态：当前开发版本见 [VERSION](../VERSION)，本页已有双架构实测数值属于固定验收快照；本轮修改及尚待补充的验收见 [优化记录](optimization.md)。
-
 公共接口定义于 [`Proj40/ludp.h`](../Proj40/ludp.h)，静态库为 `libludp.a`。支持 Linux x86_64 / System V AMD64 ABI 与 Linux ARM64 / AAPCS64；控制器和目标使用相同架构，在更新头文件或库后重新编译。架构见[架构与实现](architecture.md)，运行约束见[适用范围与限制](limitations.md)。
 
 ## 1. 构建与会话生命周期
@@ -149,7 +147,7 @@ typedef struct {
 } ludp_call_action;
 ```
 
-`function` 是目标进程内、可执行映射中的函数地址；`user_data` 是目标进程能够解释的值或地址。不能将 tracer 的普通指针直接作为目标进程指针使用。`context` 位于目标线程栈上，回调返回后失效；回调不得保存该指针。
+`function` 是目标进程内、可执行映射中的函数地址，ARM64 还要求 4 字节对齐；`user_data` 是目标进程能够解释的值或地址。不能将 tracer 的普通指针直接作为目标进程指针使用。`context` 位于目标线程栈上，回调返回后失效；回调不得保存该指针。
 
 回调在通过过滤之后、原函数执行之前运行，入口事件也在回调结束后生成。回调必须遵守相应架构 ABI，保持短小、非阻塞且可重入，不得递归进入同一探针、异常展开、`longjmp` 或修改未保护的 AMX/SVE/SME 状态。ARM64 回调现场包括 X0–X30、NZCV、Q0–Q31 和 FPCR/FPSR；不支持活动 SVE/SME 上下文、GCS 或在会话中启用这些扩展。库会恢复其保护范围内的寄存器与浮点/向量状态，但不会撤销回调对目标内存、TLS、`errno`、锁或其他应用状态的修改。
 
@@ -217,7 +215,7 @@ my-app           1234/1237 [003] 9123.456789012: ludp:target_entry: probe_id=7 c
 
 `monotonic_ns` 根据事件生成时的硬件计数估算（x86_64 为 TSC，ARM64 为 CNTVCT），在消费阶段计算；它不是消费时刻，也不是热路径直接读取的纳秒时间。当前没有周期重校准或误差界，跨 CPU、长时运行和合流分析需独立验证。
 
-仓库提供 [`event_stream_demo.c`](../Proj40/event_stream_demo.c) 与 [`event_merge_demo.py`](../scripts/event_merge_demo.py) 作为真实集成示例：将受控目标固定到已知 CPU，以独立 tracefs instance 的 mono 时钟采集同批 getpid 调用，再核对数量、线程、CPU、配对和时间关系。该路径要求有效 Linux TID，不使用未知身份回退来完成验收。固定 CPU 短会话的实测结果与离线解析检查分开；验收快照 `LUDP-VAL-20261128-01` 的 x86_64 与 ARM64 原生采集均通过，完整结果见 [验证报告归档](archive/README.md)。
+仓库提供 [`event_stream_demo.c`](../Proj40/event_stream_demo.c) 与 [`event_merge_demo.py`](../scripts/event_merge_demo.py) 作为真实集成示例：将受控目标固定到已知 CPU，以独立 tracefs instance 的 mono 时钟采集同批 getpid 调用，再核对数量、线程、CPU、配对和时间关系。该路径要求有效 Linux TID，不使用未知身份回退来完成验收。固定 CPU 短会话的实测结果与离线解析检查分开，当前各架构的采集结果见[测试与验收](testing.md#6-当前实测结果与固定材料)。
 
 [`merge_events.py`](../scripts/merge_events.py) 还可合并已导出的 perf-script 风格和 ftrace 文本。调用方必须先确认输入来自同一主机、同次启动及 CLOCK_MONOTONIC 时间域；工具不自动推断或修正时钟差。使用范围与严格验收命令见[测试规范](testing.md#55-报告门禁与-a3-专项验证)。
 

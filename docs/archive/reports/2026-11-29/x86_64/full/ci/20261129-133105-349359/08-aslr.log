@@ -1,0 +1,19 @@
+started: 2026-11-29T13:31:21+08:00
+cwd: /home/runner/work/CaoZuoXiTong/CaoZuoXiTong/Proj40
+command: ./aslr_pie_validation
+
+exec round 1: PIE=0x55881d10d7a0 shared=0x7f68ab214120, arguments/returns/restoration PASS
+exec round 2: PIE=0x55c2664aa7a0 shared=0x7f214238f120, arguments/returns/restoration PASS
+exec round 3: PIE=0x56513ef0f7a0 shared=0x7f7713020120, arguments/returns/restoration PASS
+exec round 4: PIE=0x555ce155d7a0 shared=0x7fc0c6326120, arguments/returns/restoration PASS
+exec round 5: PIE=0x55a24da1b7a0 shared=0x7fa5c0427120, arguments/returns/restoration PASS
+exec round 6: PIE=0x5635808367a0 shared=0x7faf78724120, arguments/returns/restoration PASS
+exec round 7: PIE=0x55e51873f7a0 shared=0x7ff803a49120, arguments/returns/restoration PASS
+exec round 8: PIE=0x55c941da47a0 shared=0x7f713d8d7120, arguments/returns/restoration PASS
+independent exec / ASLR / PIE: PASS (8 fresh images, both mappings varied)
+active probe across leader exec, detach and reattach: PASS
+active probe across worker exec, detach and reattach: PASS
+
+exit_code: 0
+status: PASS
+elapsed_seconds: 0.098

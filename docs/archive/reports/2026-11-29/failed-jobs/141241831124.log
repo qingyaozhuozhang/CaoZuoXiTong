@@ -1,0 +1,558 @@
+﻿2026-11-29T05:30:59.2013672Z Current runner version: '2.338.2'
+2026-11-29T05:30:59.2048627Z ##[group]Runner Image Provisioner
+2026-11-29T05:30:59.2049798Z Hosted Compute Agent
+2026-11-29T05:30:59.2050473Z Version: 20261111.635
+2026-11-29T05:30:59.2051294Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-11-29T05:30:59.2052073Z Build Date: 2026-11-11T01:49:01Z
+2026-11-29T05:30:59.2052907Z Worker ID: {3cac60e5-30d6-4ebf-a7a8-657adb8124b0}
+2026-11-29T05:30:59.2053759Z Region: centralus
+2026-11-29T05:30:59.2054342Z Cloud: Azure
+2026-11-29T05:30:59.2055283Z ##[endgroup]
+2026-11-29T05:30:59.2058233Z ##[group]Operating System
+2026-11-29T05:30:59.2058975Z Ubuntu
+2026-11-29T05:30:59.2059715Z 24.04.5
+2026-11-29T05:30:59.2060254Z LTS
+2026-11-29T05:30:59.2060775Z ##[endgroup]
+2026-11-29T05:30:59.2061486Z ##[group]Runner Image
+2026-11-29T05:30:59.2062210Z Image: ubuntu-24.04-arm
+2026-11-29T05:30:59.2062922Z Version: 20261122.193.1
+2026-11-29T05:30:59.2064321Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24-arm64/20261122.193/images/ubuntu/Ubuntu2404-Arm64-Readme.md
+2026-11-29T05:30:59.2066344Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24-arm64%2F20261122.193
+2026-11-29T05:30:59.2067336Z ##[endgroup]
+2026-11-29T05:30:59.2068735Z ##[group]GITHUB_TOKEN Permissions
+2026-11-29T05:30:59.2071902Z Contents: read
+2026-11-29T05:30:59.2072683Z Metadata: read
+2026-11-29T05:30:59.2073346Z ##[endgroup]
+2026-11-29T05:30:59.2076603Z Secret source: Actions
+2026-11-29T05:30:59.2077868Z Cache mode: write
+2026-11-29T05:30:59.2079587Z Prepare workflow directory
+2026-11-29T05:30:59.2503983Z Prepare all required actions
+2026-11-29T05:30:59.2558072Z Getting action download info
+2026-11-29T05:30:59.5073325Z Download action repository 'actions/checkout@v7' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-11-29T05:30:59.6453786Z Download action repository 'actions/upload-artifact@v7' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-11-29T05:30:59.8349197Z Complete job name: arm64 / full
+2026-11-29T05:30:59.9371381Z ##[group]Run actions/checkout@v7
+2026-11-29T05:30:59.9372806Z with:
+2026-11-29T05:30:59.9373665Z   repository: qingyaozhuozhang/CaoZuoXiTong
+2026-11-29T05:30:59.9378284Z   token: ***
+2026-11-29T05:30:59.9379416Z   ssh-strict: true
+2026-11-29T05:30:59.9380073Z   ssh-user: git
+2026-11-29T05:30:59.9380671Z   persist-credentials: true
+2026-11-29T05:30:59.9381374Z   clean: true
+2026-11-29T05:30:59.9381947Z   sparse-checkout-cone-mode: true
+2026-11-29T05:30:59.9382665Z   fetch-depth: 1
+2026-11-29T05:30:59.9383237Z   fetch-tags: false
+2026-11-29T05:30:59.9383808Z   show-progress: true
+2026-11-29T05:30:59.9384453Z   lfs: false
+2026-11-29T05:30:59.9384984Z   submodules: false
+2026-11-29T05:30:59.9385885Z   set-safe-directory: true
+2026-11-29T05:30:59.9386707Z   allow-unsafe-pr-checkout: false
+2026-11-29T05:30:59.9387951Z ##[endgroup]
+2026-11-29T05:31:00.0326861Z Syncing repository: qingyaozhuozhang/CaoZuoXiTong
+2026-11-29T05:31:00.0329830Z ##[group]Getting Git version info
+2026-11-29T05:31:00.0330998Z Working directory is '/home/runner/work/CaoZuoXiTong/CaoZuoXiTong'
+2026-11-29T05:31:00.0332691Z [command]/usr/bin/git version
+2026-11-29T05:31:00.0394552Z git version 2.56.1
+2026-11-29T05:31:00.0419338Z ##[endgroup]
+2026-11-29T05:31:00.0437136Z Temporarily overriding HOME='/home/runner/work/_temp/c5d8703f-6dee-4d09-906e-c8aa4cb22fb0' before making global git config changes
+2026-11-29T05:31:00.0441704Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-29T05:31:00.0443191Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/CaoZuoXiTong/CaoZuoXiTong
+2026-11-29T05:31:00.0487253Z Deleting the contents of '/home/runner/work/CaoZuoXiTong/CaoZuoXiTong'
+2026-11-29T05:31:00.0492159Z ##[group]Determining repository object format
+2026-11-29T05:31:00.0493445Z ##[endgroup]
+2026-11-29T05:31:00.0494604Z ##[group]Initializing the repository
+2026-11-29T05:31:00.0499033Z [command]/usr/bin/git init /home/runner/work/CaoZuoXiTong/CaoZuoXiTong
+2026-11-29T05:31:00.0703589Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-11-29T05:31:00.0705603Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-11-29T05:31:00.0707329Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-11-29T05:31:00.0708326Z hint: call:
+2026-11-29T05:31:00.0708905Z hint:
+2026-11-29T05:31:00.0709703Z hint: 	git config --global init.defaultBranch <name>
+2026-11-29T05:31:00.0710453Z hint:
+2026-11-29T05:31:00.0711278Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-11-29T05:31:00.0712488Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-11-29T05:31:00.0713343Z hint:
+2026-11-29T05:31:00.0713928Z hint: 	git branch -m <name>
+2026-11-29T05:31:00.0714630Z hint:
+2026-11-29T05:31:00.0715599Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-11-29T05:31:00.0717031Z Initialized empty Git repository in /home/runner/work/CaoZuoXiTong/CaoZuoXiTong/.git/
+2026-11-29T05:31:00.0726056Z [command]/usr/bin/git remote add origin https://github.com/qingyaozhuozhang/CaoZuoXiTong
+2026-11-29T05:31:00.0788531Z ##[endgroup]
+2026-11-29T05:31:00.0790288Z ##[group]Disabling automatic garbage collection
+2026-11-29T05:31:00.0791325Z [command]/usr/bin/git config --local gc.auto 0
+2026-11-29T05:31:00.0832510Z ##[endgroup]
+2026-11-29T05:31:00.0833613Z ##[group]Setting up auth
+2026-11-29T05:31:00.0834577Z Removing SSH command configuration
+2026-11-29T05:31:00.0845238Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-29T05:31:00.0880692Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-29T05:31:00.1280025Z Removing HTTP extra header
+2026-11-29T05:31:00.1286807Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-29T05:31:00.1319877Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-29T05:31:00.1540519Z Removing includeIf entries pointing to credentials config files
+2026-11-29T05:31:00.1545819Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-29T05:31:00.1581569Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-29T05:31:00.1819033Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-66c5cc8d-e0ec-4d1a-9678-088027f5859e.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-11-29T05:31:00.1863792Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/.git.path /home/runner/work/_temp/git-credentials-66c5cc8d-e0ec-4d1a-9678-088027f5859e.config
+2026-11-29T05:31:00.1902721Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-66c5cc8d-e0ec-4d1a-9678-088027f5859e.config
+2026-11-29T05:31:00.1940898Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-66c5cc8d-e0ec-4d1a-9678-088027f5859e.config
+2026-11-29T05:31:00.1978424Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-66c5cc8d-e0ec-4d1a-9678-088027f5859e.config
+2026-11-29T05:31:00.2015812Z ##[endgroup]
+2026-11-29T05:31:00.2016977Z ##[group]Fetching the repository
+2026-11-29T05:31:00.2022713Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +6d8f19d5c4bb7d3169e9c82d275881f65703d2b4:refs/remotes/origin/test
+2026-11-29T05:31:00.6704081Z From https://github.com/qingyaozhuozhang/CaoZuoXiTong
+2026-11-29T05:31:00.6706554Z  * [new ref]         6d8f19d5c4bb7d3169e9c82d275881f65703d2b4 -> origin/test
+2026-11-29T05:31:00.6712998Z [command]/usr/bin/git branch --list --remote origin/test
+2026-11-29T05:31:00.6742503Z   origin/test
+2026-11-29T05:31:00.6749681Z [command]/usr/bin/git rev-parse refs/remotes/origin/test
+2026-11-29T05:31:00.6775819Z 6d8f19d5c4bb7d3169e9c82d275881f65703d2b4
+2026-11-29T05:31:00.6779791Z ##[endgroup]
+2026-11-29T05:31:00.6781527Z ##[group]Determining the checkout info
+2026-11-29T05:31:00.6783127Z ##[endgroup]
+2026-11-29T05:31:00.6784316Z [command]/usr/bin/git sparse-checkout disable
+2026-11-29T05:31:00.6839976Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-11-29T05:31:00.6878767Z ##[group]Checking out the ref
+2026-11-29T05:31:00.6881768Z [command]/usr/bin/git checkout --progress --force -B test refs/remotes/origin/test
+2026-11-29T05:31:00.7045027Z Switched to a new branch 'test'
+2026-11-29T05:31:00.7047617Z branch 'test' set up to track 'origin/test'.
+2026-11-29T05:31:00.7059639Z ##[endgroup]
+2026-11-29T05:31:00.7102847Z [command]/usr/bin/git log -1 --format=%H
+2026-11-29T05:31:00.7132299Z 6d8f19d5c4bb7d3169e9c82d275881f65703d2b4
+2026-11-29T05:31:00.7421736Z ##[group]Run mkdir -p artifacts/runner
+2026-11-29T05:31:00.7423016Z [36;1mmkdir -p artifacts/runner[0m
+2026-11-29T05:31:00.7423830Z [36;1m{[0m
+2026-11-29T05:31:00.7424695Z [36;1m  uname -a[0m
+2026-11-29T05:31:00.7425741Z [36;1m  lscpu[0m
+2026-11-29T05:31:00.7426582Z [36;1m  getconf PAGESIZE[0m
+2026-11-29T05:31:00.7427494Z [36;1m  cc --version[0m
+2026-11-29T05:31:00.7428437Z [36;1m  cat /proc/sys/kernel/yama/ptrace_scope || true[0m
+2026-11-29T05:31:00.7429703Z [36;1m  cat /proc/sys/kernel/perf_event_paranoid || true[0m
+2026-11-29T05:31:00.7430896Z [36;1m  cat /sys/bus/event_source/devices/uprobe/type || true[0m
+2026-11-29T05:31:00.7432290Z [36;1m  cat /sys/kernel/mm/transparent_hugepage/enabled || true[0m
+2026-11-29T05:31:00.7433675Z [36;1m  cat /sys/kernel/mm/transparent_hugepage/defrag || true[0m
+2026-11-29T05:31:00.7434936Z [36;1m} > artifacts/runner/environment.log 2>&1[0m
+2026-11-29T05:31:00.7436395Z [36;1mcat artifacts/runner/environment.log[0m
+2026-11-29T05:31:00.7437539Z [36;1mcase "$EXPECTED_ARCH:$(uname -m)" in[0m
+2026-11-29T05:31:00.7438576Z [36;1m  x86_64:x86_64|arm64:aarch64) ;;[0m
+2026-11-29T05:31:00.7439755Z [36;1m  *) echo 'Unexpected native runner architecture'; exit 1 ;;[0m
+2026-11-29T05:31:00.7440885Z [36;1mesac[0m
+2026-11-29T05:31:00.7477816Z shell: /usr/bin/bash -e {0}
+2026-11-29T05:31:00.7478951Z env:
+2026-11-29T05:31:00.7479670Z   EXPECTED_ARCH: arm64
+2026-11-29T05:31:00.7480435Z ##[endgroup]
+2026-11-29T05:31:00.7779907Z Linux runnervmu7lcj 7.0.0-1020-azure #21~24.04.2-Ubuntu SMP PREEMPT Tue Nov 10 01:19:17 UTC 2026 aarch64 aarch64 aarch64 GNU/Linux
+2026-11-29T05:31:00.7782254Z Architecture:                            aarch64
+2026-11-29T05:31:00.7783301Z CPU op-mode(s):                          32-bit, 64-bit
+2026-11-29T05:31:00.7784442Z Byte Order:                              Little Endian
+2026-11-29T05:31:00.7786098Z CPU(s):                                  4
+2026-11-29T05:31:00.7787020Z On-line CPU(s) list:                     0-3
+2026-11-29T05:31:00.7788073Z Vendor ID:                               ARM
+2026-11-29T05:31:00.7789032Z Model name:                              Neoverse-N2
+2026-11-29T05:31:00.7790043Z Model:                                   0
+2026-11-29T05:31:00.7791488Z Thread(s) per core:                      1
+2026-11-29T05:31:00.7792634Z Core(s) per socket:                      4
+2026-11-29T05:31:00.7793514Z Socket(s):                               1
+2026-11-29T05:31:00.7794403Z Stepping:                                r0p0
+2026-11-29T05:31:00.7795609Z BogoMIPS:                                2000.00
+2026-11-29T05:31:00.7798963Z Flags:                                   fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm jscvt fcma lrcpc dcpop sha3 sm3 sm4 asimddp sha512 sve asimdfhm uscat ilrcpc flagm sb paca pacg dcpodp sve2 sveaes svebitperm svesha3 svesm4 flagm2 frint svei8mm svebf16 i8mm bf16
+2026-11-29T05:31:00.7802761Z L1d cache:                               256 KiB (4 instances)
+2026-11-29T05:31:00.7803918Z L1i cache:                               256 KiB (4 instances)
+2026-11-29T05:31:00.7804971Z L2 cache:                                4 MiB (4 instances)
+2026-11-29T05:31:00.7806516Z L3 cache:                                128 MiB (1 instance)
+2026-11-29T05:31:00.7807556Z NUMA node(s):                            1
+2026-11-29T05:31:00.7808569Z NUMA node0 CPU(s):                       0-3
+2026-11-29T05:31:00.7809578Z Vulnerability Gather data sampling:      Not affected
+2026-11-29T05:31:00.7810661Z Vulnerability Ghostwrite:                Not affected
+2026-11-29T05:31:00.7811815Z Vulnerability Indirect target selection: Not affected
+2026-11-29T05:31:00.7812930Z Vulnerability Itlb multihit:             Not affected
+2026-11-29T05:31:00.7814029Z Vulnerability L1tf:                      Not affected
+2026-11-29T05:31:00.7815099Z Vulnerability Mds:                       Not affected
+2026-11-29T05:31:00.7816488Z Vulnerability Meltdown:                  Not affected
+2026-11-29T05:31:00.7818174Z Vulnerability Mmio stale data:           Not affected
+2026-11-29T05:31:00.7819348Z Vulnerability Old microcode:             Not affected
+2026-11-29T05:31:00.7820526Z Vulnerability Reg file data sampling:    Not affected
+2026-11-29T05:31:00.7821634Z Vulnerability Retbleed:                  Not affected
+2026-11-29T05:31:00.7822697Z Vulnerability Spec rstack overflow:      Not affected
+2026-11-29T05:31:00.7824258Z Vulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl
+2026-11-29T05:31:00.7826150Z Vulnerability Spectre v1:                Mitigation; __user pointer sanitization
+2026-11-29T05:31:00.7827661Z Vulnerability Spectre v2:                Mitigation; CSV2, BHB
+2026-11-29T05:31:00.7828847Z Vulnerability Srbds:                     Not affected
+2026-11-29T05:31:00.7829891Z Vulnerability Tsa:                       Not affected
+2026-11-29T05:31:00.7831106Z Vulnerability Tsx async abort:           Not affected
+2026-11-29T05:31:00.7832187Z Vulnerability Vmscape:                   Not affected
+2026-11-29T05:31:00.7833613Z 4096
+2026-11-29T05:31:00.7834347Z cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+2026-11-29T05:31:00.7835285Z Copyright (C) 2023 Free Software Foundation, Inc.
+2026-11-29T05:31:00.7836929Z This is free software; see the source for copying conditions.  There is NO
+2026-11-29T05:31:00.7838410Z warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+2026-11-29T05:31:00.7839274Z 
+2026-11-29T05:31:00.7839542Z 1
+2026-11-29T05:31:00.7840180Z 4
+2026-11-29T05:31:00.7840698Z 9
+2026-11-29T05:31:00.7841385Z always [madvise] never
+2026-11-29T05:31:00.7842185Z always defer defer+madvise [madvise] never
+2026-11-29T05:31:00.7923336Z ##[group]Run python3 -m py_compile test/*.py scripts/*.py Proj40/*.py
+2026-11-29T05:31:00.7925037Z [36;1mpython3 -m py_compile test/*.py scripts/*.py Proj40/*.py[0m
+2026-11-29T05:31:00.7955979Z shell: /usr/bin/bash -e {0}
+2026-11-29T05:31:00.7956791Z ##[endgroup]
+2026-11-29T05:31:00.8704024Z ##[group]Run python3 -m test validate
+2026-11-29T05:31:00.8705111Z [36;1mpython3 -m test validate[0m
+2026-11-29T05:31:00.8736045Z shell: /usr/bin/bash -e {0}
+2026-11-29T05:31:00.8736997Z ##[endgroup]
+2026-11-29T05:31:00.9850144Z test_complete_run_preserves_four_artifacts_and_source_identity (test.ci_results_validation.CIResultsValidation.test_complete_run_preserves_four_artifacts_and_source_identity) ... ok
+2026-11-29T05:31:01.0114724Z test_digest_tampering_and_cross_architecture_drift_fail (test.ci_results_validation.CIResultsValidation.test_digest_tampering_and_cross_architecture_drift_fail) ... ok
+2026-11-29T05:31:01.0249857Z test_download_or_archive_failure_keeps_previous_result_byte_for_byte (test.ci_results_validation.CIResultsValidation.test_download_or_archive_failure_keeps_previous_result_byte_for_byte) ... ok
+2026-11-29T05:31:01.0567586Z test_exhausted_network_retries_keep_previous_result_byte_for_byte (test.ci_results_validation.CIResultsValidation.test_exhausted_network_retries_keep_previous_result_byte_for_byte) ... ok
+2026-11-29T05:31:01.0628073Z test_existing_empty_results_directory_can_be_initialized (test.ci_results_validation.CIResultsValidation.test_existing_empty_results_directory_can_be_initialized) ... ok
+2026-11-29T05:31:01.0719694Z test_failed_install_rename_restores_previous_directory (test.ci_results_validation.CIResultsValidation.test_failed_install_rename_restores_previous_directory) ... ok
+2026-11-29T05:31:01.0798002Z test_failed_missing_architecture_removes_old_success_and_retains_job_log (test.ci_results_validation.CIResultsValidation.test_failed_missing_architecture_removes_old_success_and_retains_job_log) ... ok
+2026-11-29T05:31:01.0937296Z test_failed_rollback_keeps_previous_result_in_reported_backup (test.ci_results_validation.CIResultsValidation.test_failed_rollback_keeps_previous_result_in_reported_backup) ... ok
+2026-11-29T05:31:01.1136121Z test_invalid_report_is_retained_but_returns_failure (test.ci_results_validation.CIResultsValidation.test_invalid_report_is_retained_but_returns_failure) ... ok
+2026-11-29T05:31:01.1243252Z test_new_run_replaces_all_previous_files (test.ci_results_validation.CIResultsValidation.test_new_run_replaces_all_previous_files) ... ok
+2026-11-29T05:31:02.0386465Z test_package_is_self_contained_without_project_scripts (test.ci_results_validation.CIResultsValidation.test_package_is_self_contained_without_project_scripts) ... ok
+2026-11-29T05:31:02.0473222Z test_partial_rerun_never_reuses_previous_attempt_artifacts (test.ci_results_validation.CIResultsValidation.test_partial_rerun_never_reuses_previous_attempt_artifacts) ... ok
+2026-11-29T05:31:02.0489105Z test_plain_file_destination_is_not_replaced (test.ci_results_validation.CIResultsValidation.test_plain_file_destination_is_not_replaced) ... ok
+2026-11-29T05:31:02.0559969Z test_portable_identity_is_taken_from_reports (test.ci_results_validation.CIResultsValidation.test_portable_identity_is_taken_from_reports) ... ok
+2026-11-29T05:31:02.0569905Z test_redirect_drops_credentials_when_host_changes (test.ci_results_validation.CIResultsValidation.test_redirect_drops_credentials_when_host_changes) ... ok
+2026-11-29T05:31:02.0682026Z test_staging_and_backups_stay_inside_package (test.ci_results_validation.CIResultsValidation.test_staging_and_backups_stay_inside_package) ... ok
+2026-11-29T05:31:02.0699052Z test_symlink_destination_is_not_followed (test.ci_results_validation.CIResultsValidation.test_symlink_destination_is_not_followed) ... ok
+2026-11-29T05:31:02.0718977Z test_symlink_marker_does_not_authorize_replacement (test.ci_results_validation.CIResultsValidation.test_symlink_marker_does_not_authorize_replacement) ... ok
+2026-11-29T05:31:02.0736263Z test_unmanaged_destination_is_not_overwritten (test.ci_results_validation.CIResultsValidation.test_unmanaged_destination_is_not_overwritten) ... ok
+2026-11-29T05:31:02.0920885Z test_unsafe_archive_paths_and_symlinks_are_rejected (test.ci_results_validation.CIResultsValidation.test_unsafe_archive_paths_and_symlinks_are_rejected) ... ok
+2026-11-29T05:31:02.1017724Z test_zip_digest_mismatch_keeps_previous_result (test.ci_results_validation.CIResultsValidation.test_zip_digest_mismatch_keeps_previous_result) ... ok
+2026-11-29T05:31:02.1802721Z test_certificate_and_local_permission_failures_are_not_retried (test.ci_results_validation.NetworkValidation.test_certificate_and_local_permission_failures_are_not_retried) ... ok
+2026-11-29T05:31:02.2377805Z test_environment_explicit_and_disabled_proxy_modes (test.ci_results_validation.NetworkValidation.test_environment_explicit_and_disabled_proxy_modes) ... ok
+2026-11-29T05:31:02.2612963Z test_exhausted_timeouts_have_a_finite_attempt_count (test.ci_results_validation.NetworkValidation.test_exhausted_timeouts_have_a_finite_attempt_count) ... ok
+2026-11-29T05:31:02.3753362Z test_http_auth_permission_missing_and_rate_limits_have_distinct_errors_without_retry (test.ci_results_validation.NetworkValidation.test_http_auth_permission_missing_and_rate_limits_have_distinct_errors_without_retry) ... ok
+2026-11-29T05:31:02.3785734Z test_invalid_proxy_addresses_are_rejected (test.ci_results_validation.NetworkValidation.test_invalid_proxy_addresses_are_rejected) ... ok
+2026-11-29T05:31:02.3983616Z test_oversized_content_length_fails_without_retry_or_read (test.ci_results_validation.NetworkValidation.test_oversized_content_length_fails_without_retry_or_read) ... ok
+2026-11-29T05:31:02.4001299Z test_progress_is_flushed_to_stderr (test.ci_results_validation.NetworkValidation.test_progress_is_flushed_to_stderr) ... ok
+2026-11-29T05:31:02.4197470Z test_reset_is_retried_with_configured_timeout_and_visible_progress (test.ci_results_validation.NetworkValidation.test_reset_is_retried_with_configured_timeout_and_visible_progress) ... ok
+2026-11-29T05:31:02.4961296Z test_response_read_failure_retries_the_entire_download (test.ci_results_validation.NetworkValidation.test_response_read_failure_retries_the_entire_download) ... ok
+2026-11-29T05:31:02.5161276Z test_short_content_length_response_retries_instead_of_installing_partial_bytes (test.ci_results_validation.NetworkValidation.test_short_content_length_response_retries_instead_of_installing_partial_bytes) ... ok
+2026-11-29T05:31:02.5940534Z test_transient_server_failures_are_retried (test.ci_results_validation.NetworkValidation.test_transient_server_failures_are_retried) ... ok
+2026-11-29T05:31:02.6147642Z test_zero_retries_makes_one_attempt (test.ci_results_validation.NetworkValidation.test_zero_retries_makes_one_attempt) ... ok
+2026-11-29T05:31:02.6148477Z 
+2026-11-29T05:31:02.6148712Z ----------------------------------------------------------------------
+2026-11-29T05:31:02.6149167Z Ran 33 tests in 1.639s
+2026-11-29T05:31:02.6149455Z 
+2026-11-29T05:31:02.6149544Z OK
+2026-11-29T05:31:02.6458652Z ##[group]Run python3 Proj40/benchmark_validation.py
+2026-11-29T05:31:02.6459243Z [36;1mpython3 Proj40/benchmark_validation.py[0m
+2026-11-29T05:31:02.6487627Z shell: /usr/bin/bash -e {0}
+2026-11-29T05:31:02.6487992Z ##[endgroup]
+2026-11-29T05:31:02.7024836Z test_cleanup_includes_final_session_release (__main__.BenchmarkEvidenceValidation.test_cleanup_includes_final_session_release) ... ok
+2026-11-29T05:31:02.7026178Z test_complete_native_measurement_passes (__main__.BenchmarkEvidenceValidation.test_complete_native_measurement_passes) ... ok
+2026-11-29T05:31:02.7027216Z test_duplicate_round_cannot_replace_missing_round (__main__.BenchmarkEvidenceValidation.test_duplicate_round_cannot_replace_missing_round) ... ok
+2026-11-29T05:31:02.7028427Z test_incomplete_kernel_rounds_are_not_a_complete_comparison (__main__.BenchmarkEvidenceValidation.test_incomplete_kernel_rounds_are_not_a_complete_comparison) ... ok
+2026-11-29T05:31:02.7029687Z test_missing_kernel_is_visible_and_strict_mode_fails (__main__.BenchmarkEvidenceValidation.test_missing_kernel_is_visible_and_strict_mode_fails) ... ok
+2026-11-29T05:31:02.7030826Z test_negative_paired_delta_remains_measurement_noise (__main__.BenchmarkEvidenceValidation.test_negative_paired_delta_remains_measurement_noise) ... ok
+2026-11-29T05:31:02.7032085Z test_parser_rejects_missing_cleanup_and_nonfinite_or_negative_values (__main__.BenchmarkEvidenceValidation.test_parser_rejects_missing_cleanup_and_nonfinite_or_negative_values) ... ok
+2026-11-29T05:31:02.7033311Z test_pass_label_cannot_hide_bad_event_counters (__main__.BenchmarkEvidenceValidation.test_pass_label_cannot_hide_bad_event_counters) ... ok
+2026-11-29T05:31:02.7035124Z test_thresholds_are_strict (__main__.BenchmarkEvidenceValidation.test_thresholds_are_strict) ... ok
+2026-11-29T05:31:02.7036227Z test_wrong_iteration_count_or_process_failure_fails (__main__.BenchmarkEvidenceValidation.test_wrong_iteration_count_or_process_failure_fails) ... ok
+2026-11-29T05:31:02.7037037Z 
+2026-11-29T05:31:02.7037239Z ----------------------------------------------------------------------
+2026-11-29T05:31:02.7037661Z Ran 10 tests in 0.001s
+2026-11-29T05:31:02.7037794Z 
+2026-11-29T05:31:02.7038001Z OK
+2026-11-29T05:31:02.7202670Z ##[group]Run # Keep diagnostics even if the runner lacks a kernel facility. The
+2026-11-29T05:31:02.7203380Z [36;1m# Keep diagnostics even if the runner lacks a kernel facility. The[0m
+2026-11-29T05:31:02.7204051Z [36;1m# following strict validation records missing facilities as failures.[0m
+2026-11-29T05:31:02.7204475Z [36;1mset +e[0m
+2026-11-29T05:31:02.7204698Z [36;1m{[0m
+2026-11-29T05:31:02.7204972Z [36;1m  sudo -n id[0m
+2026-11-29T05:31:02.7205262Z [36;1m  if ! mountpoint -q /sys/kernel/tracing; then[0m
+2026-11-29T05:31:02.7206034Z [36;1m    sudo -n mount -t tracefs nodev /sys/kernel/tracing[0m
+2026-11-29T05:31:02.7206508Z [36;1m  fi[0m
+2026-11-29T05:31:02.7206773Z [36;1m  sudo -n ls /sys/kernel/tracing/instances[0m
+2026-11-29T05:31:02.7207234Z [36;1m  sudo -n cat /sys/kernel/tracing/trace_clock[0m
+2026-11-29T05:31:02.7207693Z [36;1m  sudo -n cat /sys/kernel/tracing/events/syscalls/sys_enter_getpid/format[0m
+2026-11-29T05:31:02.7208352Z [36;1m} > artifacts/runner/tracing-setup.log 2>&1[0m
+2026-11-29T05:31:02.7208737Z [36;1mcat artifacts/runner/tracing-setup.log[0m
+2026-11-29T05:31:02.7233126Z shell: /usr/bin/bash -e {0}
+2026-11-29T05:31:02.7233533Z ##[endgroup]
+2026-11-29T05:31:02.7642757Z uid=0(root) gid=0(root) groups=0(root)
+2026-11-29T05:31:02.7643382Z [local] global counter uptime perf mono mono_raw boot tai
+2026-11-29T05:31:02.7644123Z name: sys_enter_getpid
+2026-11-29T05:31:02.7644432Z ID: 181
+2026-11-29T05:31:02.7645116Z format:
+2026-11-29T05:31:02.7645639Z 	field:unsigned short common_type;	offset:0;	size:2;	signed:0;
+2026-11-29T05:31:02.7646204Z 	field:unsigned char common_flags;	offset:2;	size:1;	signed:0;
+2026-11-29T05:31:02.7646716Z 	field:unsigned char common_preempt_count;	offset:3;	size:1;	signed:0;
+2026-11-29T05:31:02.7647134Z 	field:int common_pid;	offset:4;	size:4;	signed:1;
+2026-11-29T05:31:02.7647431Z 
+2026-11-29T05:31:02.7647566Z 	field:int __syscall_nr;	offset:8;	size:4;	signed:1;
+2026-11-29T05:31:02.7647811Z 
+2026-11-29T05:31:02.7648014Z print fmt: ""
+2026-11-29T05:31:02.7698223Z ##[group]Run sudo -n env "CFLAGS=$CFLAGS" \
+2026-11-29T05:31:02.7698758Z [36;1msudo -n env "CFLAGS=$CFLAGS" \[0m
+2026-11-29T05:31:02.7699140Z [36;1m  GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory \[0m
+2026-11-29T05:31:02.7699604Z [36;1m  "GIT_CONFIG_VALUE_0=$GITHUB_WORKSPACE" \[0m
+2026-11-29T05:31:02.7700066Z [36;1m  python3 scripts/run_demo.py --full --require-kernel --require-merge \[0m
+2026-11-29T05:31:02.7700557Z [36;1m    --rounds 5 --output artifacts/ci[0m
+2026-11-29T05:31:02.7724755Z shell: /usr/bin/bash -e {0}
+2026-11-29T05:31:02.7725189Z env:
+2026-11-29T05:31:02.7725885Z   CFLAGS: -O2 -g -Wall -Wextra -Werror -fno-strict-aliasing -pthread
+2026-11-29T05:31:02.7726307Z ##[endgroup]
+2026-11-29T05:31:02.8196004Z 证据目录：/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci/20261129-133102-817332
+2026-11-29T05:31:02.8379725Z 
+2026-11-29T05:31:02.8381087Z >>> 重新构建库、验证程序与演示
+2026-11-29T05:31:02.8382003Z $ make -B -j2 all CC=cc AR=ar 'CFLAGS=-O2 -g -Wall -Wextra -Werror -fno-strict-aliasing -pthread' LDFLAGS=-pthread
+2026-11-29T05:31:05.4008626Z cc -O2 -g -Wall -Wextra -Werror -fno-strict-aliasing -pthread -c -o ludp.o ludp.c
+2026-11-29T05:31:05.4009301Z cc -O2 -g -Wall -Wextra -Werror -fno-strict-aliasing -pthread -c -o probes.o probes.c
+2026-11-29T05:31:05.4009851Z cc -O2 -g -Wall -Wextra -Werror -fno-strict-aliasing -pthread -c -o elf.o elf.c
+2026-11-29T05:31:05.4010482Z cc -O2 -g -Wall -Wextra -Werror -fno-strict-aliasing -pthread -c -o aarch64.o aarch64.c
+2026-11-29T05:31:05.4010989Z cc -c -o aarch64_trampoline.o aarch64_trampoline.S
+2026-11-29T05:31:05.4011850Z cc -O2 -g -Wall -Wextra -Werror -fno-strict-aliasing -pthread -fno-optimize-sibling-calls -fpatchable-function-entry=8 -shared -fPIC -o libprobe_targets.so probe_targets.c
+2026-11-29T05:31:05.4012597Z rm -f libludp.a
+2026-11-29T05:31:05.4012916Z ar rcs libludp.a ludp.o probes.o elf.o aarch64.o aarch64_trampoline.o
+2026-11-29T05:31:05.4013683Z cc -O2 -g -Wall -Wextra -Werror -fno-strict-aliasing -pthread -o instruction_validation instruction_validation.c libludp.a -pthread
+2026-11-29T05:31:05.4015138Z cc -O2 -g -Wall -Wextra -Werror -fno-strict-aliasing -pthread -rdynamic -o probe_abi_validation probe_abi_validation.c abi_state_aarch64.S libludp.a -ldl -L. -lprobe_targets -Wl,-rpath,'$ORIGIN' -pthread
+2026-11-29T05:31:05.4016865Z cc -O2 -g -Wall -Wextra -Werror -fno-strict-aliasing -pthread -fpatchable-function-entry=8 -o probe_lifecycle_validation probe_lifecycle_validation.c libludp.a -ldl -pthread
+2026-11-29T05:31:05.4018054Z cc -O2 -g -Wall -Wextra -Werror -fno-strict-aliasing -pthread -fpatchable-function-entry=8 -fno-ipa-icf -o multiprobe_validation multiprobe_validation.c libludp.a -pthread
+2026-11-29T05:31:05.4019325Z cc -O2 -g -Wall -Wextra -Werror -fno-strict-aliasing -pthread -fpatchable-function-entry=8 -fno-ipa-icf -o probe_extensions_validation probe_extensions_validation.c libludp.a -pthread -Wl,--wrap=mem_write
+2026-11-29T05:31:05.4020724Z cc -O2 -g -Wall -Wextra -Werror -fno-strict-aliasing -pthread -fpatchable-function-entry=8 -fno-ipa-icf -o callback_validation callback_validation.c simd_state_aarch64.S libludp.a -pthread
+2026-11-29T05:31:05.4021916Z cc -O2 -g -Wall -Wextra -Werror -fno-strict-aliasing -pthread -rdynamic -o thread_signal_validation thread_signal_validation.c libludp.a -ldl -pthread
+2026-11-29T05:31:05.4023067Z cc -O2 -g -Wall -Wextra -Werror -fno-strict-aliasing -pthread -rdynamic -fpatchable-function-entry=8 -o api_contract_validation api_contract_validation.c libludp.a -pthread
+2026-11-29T05:31:05.4024387Z cc -O2 -g -Wall -Wextra -Werror -fno-strict-aliasing -pthread -fPIE -pie -rdynamic -fpatchable-function-entry=8 -o aslr_pie_validation aslr_pie_validation.c libludp.a -L. -lprobe_targets -Wl,-rpath,'$ORIGIN' -pthread
+2026-11-29T05:31:05.4025731Z cc -O2 -g -Wall -Wextra -Werror -fno-strict-aliasing -pthread -o probe_demo probe_demo.c libludp.a -ldl -L. -lprobe_targets -Wl,-rpath,'$ORIGIN' -pthread
+2026-11-29T05:31:05.4027012Z cc -O2 -g -Wall -Wextra -Werror -fno-strict-aliasing -pthread -fno-builtin -o event_stream_demo event_stream_demo.c libludp.a -ldl -pthread
+2026-11-29T05:31:05.4028012Z cc -O2 -g -Wall -Wextra -Werror -fno-strict-aliasing -pthread -fno-builtin -o getpid_benchmark getpid_benchmark.c libludp.a -ldl -pthread
+2026-11-29T05:31:05.4029094Z [PASS] 重新构建库、验证程序与演示 (2.563s)
+2026-11-29T05:31:05.4034349Z 
+2026-11-29T05:31:05.4034840Z >>> F1/F2/F3：入口跳转、六参数与返回值
+2026-11-29T05:31:05.4035123Z $ ./probe_demo
+2026-11-29T05:31:05.4074754Z F1：pid=2559 libprobe_targets.so!six 地址=0xff97b7aa07c0 probe_id=1
+2026-11-29T05:31:05.4075610Z     原始入口=1f 20 03 d5 1f 20 03 d5；探针入口=10 02 04 14 1f 20 03 d5（B imm26）
+2026-11-29T05:31:05.4076487Z F1：pid=2559 libprobe_targets.so!floating 地址=0xff97b7aa0874 probe_id=2
+2026-11-29T05:31:05.4077170Z     原始入口=1f 20 03 d5 1f 20 03 d5；探针入口=5f 03 04 14 1f 20 03 d5（B imm26）
+2026-11-29T05:31:05.4077699Z F2：six 六个整数参数 = [1, 2, 3, 4, 5, 6]，call_id=1
+2026-11-29T05:31:05.4078243Z F3：six 返回值（X0）= 183，call_id=1
+2026-11-29T05:31:05.4078640Z 入口：floating，call_id=2
+2026-11-29T05:31:05.4079179Z F3：floating 返回值（V0）= 4.00，call_id=2
+2026-11-29T05:31:05.4079720Z 事件核验：six=1 入口/1 返回，floating=1 入口/1 返回，丢失=0，返回丢失=0，运行期 ptrace 停止=0
+2026-11-29T05:31:05.4080213Z 清理：six 原始入口 16 字节校验通过。
+2026-11-29T05:31:05.4080681Z 清理：floating 原始入口 16 字节校验通过。
+2026-11-29T05:31:05.4081048Z 清理：会话已分离。
+2026-11-29T05:31:05.4081421Z F1–F3 演示：PASS
+2026-11-29T05:31:05.4081832Z [PASS] F1/F2/F3：入口跳转、六参数与返回值 (0.004s)
+2026-11-29T05:31:05.4082025Z 
+2026-11-29T05:31:05.4082244Z >>> F4/F5：恢复指令、回收映射与动态开关
+2026-11-29T05:31:05.4082663Z $ ./probe_lifecycle_validation
+2026-11-29T05:31:05.5899280Z PASS seccomp: madvise would kill target; attach, probes and complete mapping cleanup succeed
+2026-11-29T05:31:05.5899873Z dlclose with active probes, address reuse and reload: PASS
+2026-11-29T05:31:05.5900654Z PASS F4/F5: four sessions, original bytes, mappings, switches, active return, stop timeout and huge-page hint/fallback
+2026-11-29T05:31:05.5901614Z [PASS] F4/F5：恢复指令、回收映射与动态开关 (0.182s)
+2026-11-29T05:31:05.5902258Z 
+2026-11-29T05:31:05.5902568Z >>> F6：16 个地址与同址多探针
+2026-11-29T05:31:05.5903020Z $ ./multiprobe_validation
+2026-11-29T05:31:05.6086077Z F6 multi-probe: PASS (16 addresses + same-address chain)
+2026-11-29T05:31:05.6087035Z [PASS] F6：16 个地址与同址多探针 (0.018s)
+2026-11-29T05:31:05.6087420Z 
+2026-11-29T05:31:05.6087633Z >>> F7：多线程与信号交付
+2026-11-29T05:31:05.6087947Z $ ./thread_signal_validation
+2026-11-29T05:31:05.6464970Z multithread active leader: PASS
+2026-11-29T05:31:05.6465616Z multithread futex-blocked leader: PASS
+2026-11-29T05:31:05.6466311Z poll/quiesce preserve unrelated child exit: PASS
+2026-11-29T05:31:05.6466685Z signal delivery across quiesce: PASS
+2026-11-29T05:31:05.6467429Z [PASS] F7：多线程与信号交付 (0.038s)
+2026-11-29T05:31:05.6467584Z 
+2026-11-29T05:31:05.6467839Z >>> 指令解码边界
+2026-11-29T05:31:05.6468089Z $ ./instruction_validation
+2026-11-29T05:31:05.6474247Z AArch64 decoder/relocation PASS
+2026-11-29T05:31:05.6474867Z [PASS] 指令解码边界 (0.001s)
+2026-11-29T05:31:05.6475068Z 
+2026-11-29T05:31:05.6475604Z >>> F1/F2/F3：ABI、递归、信号与缓冲区边界
+2026-11-29T05:31:05.6476131Z $ ./probe_abi_validation
+2026-11-29T05:31:05.6789793Z F1-F3 flags=1 PASS
+2026-11-29T05:31:05.6790122Z F1-F3 flags=3 PASS
+2026-11-29T05:31:05.6790628Z F1-F3 flags=3 PASS
+2026-11-29T05:31:05.6790883Z ring overflow/recovery PASS
+2026-11-29T05:31:05.6791203Z attach/detach churn PASS
+2026-11-29T05:31:05.6791917Z [PASS] F1/F2/F3：ABI、递归、信号与缓冲区边界 (0.031s)
+2026-11-29T05:31:05.6792144Z 
+2026-11-29T05:31:05.6792336Z >>> 公共 API 与 ELF 契约
+2026-11-29T05:31:05.6792734Z $ ./api_contract_validation
+2026-11-29T05:31:05.6811235Z public API/ELF contract: PASS
+2026-11-29T05:31:05.6811907Z [PASS] 公共 API 与 ELF 契约 (0.002s)
+2026-11-29T05:31:05.6812124Z 
+2026-11-29T05:31:05.6812360Z >>> 独立 exec、ASLR 与 PIE 符号定位
+2026-11-29T05:31:05.6812916Z $ ./aslr_pie_validation
+2026-11-29T05:31:05.7176418Z exec round 1: PIE=0xab44ab7a36a0 shared=0xffbbc8f807c0, arguments/returns/restoration PASS
+2026-11-29T05:31:05.7177372Z exec round 2: PIE=0xaae58d2a36a0 shared=0xfff4078807c0, arguments/returns/restoration PASS
+2026-11-29T05:31:05.7178373Z exec round 3: PIE=0xab4ae25836a0 shared=0xffd80a9807c0, arguments/returns/restoration PASS
+2026-11-29T05:31:05.7178999Z exec round 4: PIE=0xab280a1436a0 shared=0xff970c3107c0, arguments/returns/restoration PASS
+2026-11-29T05:31:05.7179693Z exec round 5: PIE=0xaba7342236a0 shared=0xffa19b9507c0, arguments/returns/restoration PASS
+2026-11-29T05:31:05.7180347Z exec round 6: PIE=0xaad941ff36a0 shared=0xffd530c107c0, arguments/returns/restoration PASS
+2026-11-29T05:31:05.7180999Z exec round 7: PIE=0xab7d6bae36a0 shared=0xffa6327107c0, arguments/returns/restoration PASS
+2026-11-29T05:31:05.7181603Z exec round 8: PIE=0xab49bdbf36a0 shared=0xffbc40d707c0, arguments/returns/restoration PASS
+2026-11-29T05:31:05.7182152Z independent exec / ASLR / PIE: PASS (8 fresh images, both mappings varied)
+2026-11-29T05:31:05.7182662Z active probe across leader exec, detach and reattach: PASS
+2026-11-29T05:31:05.7183114Z active probe across worker exec, detach and reattach: PASS
+2026-11-29T05:31:05.7183906Z [PASS] 独立 exec、ASLR 与 PIE 符号定位 (0.036s)
+2026-11-29T05:31:05.7184103Z 
+2026-11-29T05:31:05.7184349Z >>> A2/A3/A5：过滤、事件格式与热更新
+2026-11-29T05:31:05.7184619Z $ ./probe_extensions_validation
+2026-11-29T05:31:05.7230149Z A5 failed rollback blocks resume and the original config repairs it: PASS
+2026-11-29T05:31:05.7230626Z A2/A3/A5 advanced suite: PASS
+2026-11-29T05:31:05.7231301Z [PASS] A2/A3/A5：过滤、事件格式与热更新 (0.005s)
+2026-11-29T05:31:05.7231530Z 
+2026-11-29T05:31:05.7231718Z >>> A4：目标进程内回调
+2026-11-29T05:31:05.7232002Z $ ./callback_validation
+2026-11-29T05:31:05.7263263Z A4 in-process call suite: FAIL
+2026-11-29T05:31:05.7263787Z [FAIL] A4：目标进程内回调 (0.003s)
+2026-11-29T05:31:05.7263956Z 
+2026-11-29T05:31:05.7264288Z >>> A3：用户态事件导出与调用配对
+2026-11-29T05:31:05.7264579Z $ ./event_stream_demo --standalone
+2026-11-29T05:31:05.7415684Z READY pid=2633 cpu=0 calls=8
+2026-11-29T05:31:05.7416423Z ludp-getpid      2633/2633 [000] 1780.869050067: ludp:getpid_entry: probe_id=1 call_id=1 arg0=0xff6ed6fad004 arg1=0x1
+2026-11-29T05:31:05.7417628Z ludp-getpid      2633/2633 [000] 1780.869112963: ludp:getpid_return: probe_id=1 call_id=1 retval=0xa49
+2026-11-29T05:31:05.7418397Z ludp-getpid      2633/2633 [000] 1780.870177715: ludp:getpid_entry: probe_id=1 call_id=2 arg0=0x0 arg1=0xff6ed6fb7b50
+2026-11-29T05:31:05.7419090Z ludp-getpid      2633/2633 [000] 1780.870179403: ludp:getpid_return: probe_id=1 call_id=2 retval=0xa49
+2026-11-29T05:31:05.7419772Z ludp-getpid      2633/2633 [000] 1780.871237419: ludp:getpid_entry: probe_id=1 call_id=3 arg0=0x0 arg1=0xff6ed6fb7b50
+2026-11-29T05:31:05.7420599Z ludp-getpid      2633/2633 [000] 1780.871237883: ludp:getpid_return: probe_id=1 call_id=3 retval=0xa49
+2026-11-29T05:31:05.7421294Z ludp-getpid      2633/2633 [000] 1780.872293867: ludp:getpid_entry: probe_id=1 call_id=4 arg0=0x0 arg1=0xff6ed6fb7b50
+2026-11-29T05:31:05.7422028Z ludp-getpid      2633/2633 [000] 1780.872294331: ludp:getpid_return: probe_id=1 call_id=4 retval=0xa49
+2026-11-29T05:31:05.7422731Z ludp-getpid      2633/2633 [000] 1780.873350347: ludp:getpid_entry: probe_id=1 call_id=5 arg0=0x0 arg1=0xff6ed6fb7b50
+2026-11-29T05:31:05.7423461Z ludp-getpid      2633/2633 [000] 1780.873350723: ludp:getpid_return: probe_id=1 call_id=5 retval=0xa49
+2026-11-29T05:31:05.7424206Z ludp-getpid      2633/2633 [000] 1780.874405907: ludp:getpid_entry: probe_id=1 call_id=6 arg0=0x0 arg1=0xff6ed6fb7b50
+2026-11-29T05:31:05.7424889Z ludp-getpid      2633/2633 [000] 1780.874406267: ludp:getpid_return: probe_id=1 call_id=6 retval=0xa49
+2026-11-29T05:31:05.7425943Z ludp-getpid      2633/2633 [000] 1780.875461515: ludp:getpid_entry: probe_id=1 call_id=7 arg0=0x0 arg1=0xff6ed6fb7b50
+2026-11-29T05:31:05.7426643Z ludp-getpid      2633/2633 [000] 1780.875461867: ludp:getpid_return: probe_id=1 call_id=7 retval=0xa49
+2026-11-29T05:31:05.7427364Z ludp-getpid      2633/2633 [000] 1780.876517475: ludp:getpid_entry: probe_id=1 call_id=8 arg0=0x0 arg1=0xff6ed6fb7b50
+2026-11-29T05:31:05.7428310Z ludp-getpid      2633/2633 [000] 1780.876517835: ludp:getpid_return: probe_id=1 call_id=8 retval=0xa49
+2026-11-29T05:31:05.7429139Z SUMMARY {"pid":2633,"cpu":0,"calls":8,"events":16,"begin_ns":1780869042138,"end_ns":1780877627505,"overflow":0,"return_missed":0,"runtime_stops":0}
+2026-11-29T05:31:05.7430130Z [PASS] A3：用户态事件导出与调用配对 (0.015s)
+2026-11-29T05:31:05.7430343Z 
+2026-11-29T05:31:05.7430577Z >>> 评测重建、结果隔离与失败证据检查
+2026-11-29T05:31:05.7431078Z $ /usr/bin/python3 /home/runner/work/CaoZuoXiTong/CaoZuoXiTong/Proj40/evaluation_validation.py
+2026-11-29T05:31:05.8422185Z Offline fixtures only; no C probe compilation or execution.
+2026-11-29T05:31:05.8422931Z test_command_start_failure_is_persisted (__main__.EvaluationValidation.test_command_start_failure_is_persisted) ... ok
+2026-11-29T05:31:05.8424106Z test_evaluation_correctness_failure_prevents_benchmark (__main__.EvaluationValidation.test_evaluation_correctness_failure_prevents_benchmark) ... ok
+2026-11-29T05:31:05.8425288Z test_malformed_tuning_report_fails_without_traceback_or_apply (__main__.EvaluationValidation.test_malformed_tuning_report_fails_without_traceback_or_apply) ... ok
+2026-11-29T05:31:05.8426762Z test_rebuild_replaces_newer_cached_product_despite_inherited_dry_run (__main__.EvaluationValidation.test_rebuild_replaces_newer_cached_product_despite_inherited_dry_run) ... ok
+2026-11-29T05:31:05.8427945Z test_repeated_evaluations_keep_previous_results (__main__.EvaluationValidation.test_repeated_evaluations_keep_previous_results) ... ok
+2026-11-29T05:31:05.8428973Z test_tuning_checks_each_candidate_and_preserves_raw_evidence (__main__.EvaluationValidation.test_tuning_checks_each_candidate_and_preserves_raw_evidence) ... ok
+2026-11-29T05:31:05.8430094Z test_tuning_failure_never_replaces_applied_configuration (__main__.EvaluationValidation.test_tuning_failure_never_replaces_applied_configuration) ... ok
+2026-11-29T05:31:05.8430702Z 
+2026-11-29T05:31:05.8430887Z ----------------------------------------------------------------------
+2026-11-29T05:31:05.8431285Z Ran 7 tests in 0.017s
+2026-11-29T05:31:05.8431464Z 
+2026-11-29T05:31:05.8431980Z OK
+2026-11-29T05:31:05.8432593Z [PASS] 评测重建、结果隔离与失败证据检查 (0.100s)
+2026-11-29T05:31:05.8432783Z 
+2026-11-29T05:31:05.8433098Z >>> 无 Git 历史源码包的版本与内容摘要检查
+2026-11-29T05:31:05.8433609Z $ /usr/bin/python3 /home/runner/work/CaoZuoXiTong/CaoZuoXiTong/scripts/source_identity_validation.py
+2026-11-29T05:31:05.9786265Z .....
+2026-11-29T05:31:05.9786947Z ----------------------------------------------------------------------
+2026-11-29T05:31:05.9787370Z Ran 5 tests in 0.080s
+2026-11-29T05:31:05.9787593Z 
+2026-11-29T05:31:05.9787680Z OK
+2026-11-29T05:31:05.9788342Z [PASS] 无 Git 历史源码包的版本与内容摘要检查 (0.136s)
+2026-11-29T05:31:05.9788547Z 
+2026-11-29T05:31:05.9788753Z >>> 事件合流工具的离线正确性检查
+2026-11-29T05:31:05.9789298Z $ /usr/bin/python3 /home/runner/work/CaoZuoXiTong/CaoZuoXiTong/scripts/merge_events_validation.py
+2026-11-29T05:31:06.0710438Z Offline synthetic-fixture validation; no real kernel capture is performed.
+2026-11-29T05:31:06.0711327Z test_cleanup_failure_is_not_reported_as_success (__main__.CaptureCleanupValidation.test_cleanup_failure_is_not_reported_as_success) ... ok
+2026-11-29T05:31:06.0712703Z test_collector_failure_still_disables_and_removes_owned_instance (__main__.CaptureCleanupValidation.test_collector_failure_still_disables_and_removes_owned_instance) ... ok
+2026-11-29T05:31:06.0713885Z test_failed_creation_does_not_remove_an_unowned_instance (__main__.CaptureCleanupValidation.test_failed_creation_does_not_remove_an_unowned_instance) ... ok
+2026-11-29T05:31:06.0715022Z test_missing_kernel_event_is_skip_but_instance_is_removed (__main__.CaptureCleanupValidation.test_missing_kernel_event_is_skip_but_instance_is_removed) ... ok
+2026-11-29T05:31:06.0716363Z test_stuck_collector_terminates_only_its_own_process (__main__.CaptureCleanupValidation.test_stuck_collector_terminates_only_its_own_process) ... ok
+2026-11-29T05:31:06.0717279Z test_event_count_not_silently_truncated (__main__.EventMergeValidation.test_event_count_not_silently_truncated) ... ok
+2026-11-29T05:31:06.0718571Z test_exact_nanoseconds_and_realistic_ftrace_header (__main__.EventMergeValidation.test_exact_nanoseconds_and_realistic_ftrace_header) ... ok
+2026-11-29T05:31:06.0719629Z test_linux_syscall_specific_printer_is_normalized (__main__.EventMergeValidation.test_linux_syscall_specific_printer_is_normalized) ... ok
+2026-11-29T05:31:06.0720739Z test_malformed_or_lost_event_not_silently_discarded (__main__.EventMergeValidation.test_malformed_or_lost_event_not_silently_discarded) ... ok
+2026-11-29T05:31:06.0721731Z test_merge_and_round_trip_preserve_clock_and_identity (__main__.EventMergeValidation.test_merge_and_round_trip_preserve_clock_and_identity) ... ok
+2026-11-29T05:31:06.0722657Z test_mismatched_and_duplicate_call_ids_fail (__main__.EventMergeValidation.test_mismatched_and_duplicate_call_ids_fail) ... ok
+2026-11-29T05:31:06.0723606Z test_missing_kernel_event_fails (__main__.EventMergeValidation.test_missing_kernel_event_fails) ... ok
+2026-11-29T05:31:06.0724355Z test_submicrosecond_ties_are_stable (__main__.EventMergeValidation.test_submicrosecond_ties_are_stable) ... ok
+2026-11-29T05:31:06.0726175Z test_valid_capture_and_measured_skew (__main__.EventMergeValidation.test_valid_capture_and_measured_skew) ... ok
+2026-11-29T05:31:06.0726922Z test_wrong_clock_domain_fails (__main__.EventMergeValidation.test_wrong_clock_domain_fails) ... ok
+2026-11-29T05:31:06.0727615Z test_wrong_identity_or_cpu_fails (__main__.EventMergeValidation.test_wrong_identity_or_cpu_fails) ... ok
+2026-11-29T05:31:06.0728094Z 
+2026-11-29T05:31:06.0728247Z ----------------------------------------------------------------------
+2026-11-29T05:31:06.0728612Z Ran 16 tests in 0.009s
+2026-11-29T05:31:06.0728805Z 
+2026-11-29T05:31:06.0728921Z OK
+2026-11-29T05:31:06.0729462Z [PASS] 事件合流工具的离线正确性检查 (0.092s)
+2026-11-29T05:31:06.0729684Z 
+2026-11-29T05:31:06.0730186Z 所选检查：FAIL；报告：/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci/20261129-133102-817332/report.md
+2026-11-29T05:31:06.0806586Z ##[error]Process completed with exit code 1.
+2026-11-29T05:31:06.0890626Z ##[group]Run if test -x Proj40/getpid_benchmark; then
+2026-11-29T05:31:06.0891480Z [36;1mif test -x Proj40/getpid_benchmark; then[0m
+2026-11-29T05:31:06.0892067Z [36;1m  sudo -n Proj40/getpid_benchmark --kernel-check > artifacts/runner/uprobe-check.log 2>&1[0m
+2026-11-29T05:31:06.0892621Z [36;1m  cat artifacts/runner/uprobe-check.log[0m
+2026-11-29T05:31:06.0892957Z [36;1melse[0m
+2026-11-29T05:31:06.0893438Z [36;1m  echo 'Kernel check unavailable: benchmark executable was not built.' > artifacts/runner/uprobe-check.log[0m
+2026-11-29T05:31:06.0894009Z [36;1mfi[0m
+2026-11-29T05:31:06.0914364Z shell: /usr/bin/bash -e {0}
+2026-11-29T05:31:06.0914671Z ##[endgroup]
+2026-11-29T05:31:06.1662491Z SAMPLE mode=uprobe round=1 iterations=1000 total_ns=1452210 ns_per_call=1452.210 events=1000 drops=0 missed=0 stops=0 attach_ms=0.000 insert_ms=0.000 remove_ms=0.000 detach_ms=0.000 cleanup_ms=0.000 status=PASS
+2026-11-29T05:31:06.1709695Z ##[group]Run for report in artifacts/ci/*/report.md artifacts/ci/*/benchmark/benchmark.md artifacts/ci/*/event-merge/report.md; do
+2026-11-29T05:31:06.1710783Z [36;1mfor report in artifacts/ci/*/report.md artifacts/ci/*/benchmark/benchmark.md artifacts/ci/*/event-merge/report.md; do[0m
+2026-11-29T05:31:06.1711398Z [36;1m  if test -f "$report"; then[0m
+2026-11-29T05:31:06.1711783Z [36;1m    cat "$report" >> "$GITHUB_STEP_SUMMARY"[0m
+2026-11-29T05:31:06.1712178Z [36;1m  fi[0m
+2026-11-29T05:31:06.1712404Z [36;1mdone[0m
+2026-11-29T05:31:06.1732245Z shell: /usr/bin/bash -e {0}
+2026-11-29T05:31:06.1732634Z ##[endgroup]
+2026-11-29T05:31:06.1915692Z ##[group]Run actions/upload-artifact@v7
+2026-11-29T05:31:06.1916243Z with:
+2026-11-29T05:31:06.1916521Z   name: ludp-arm64-full-46229472040-1
+2026-11-29T05:31:06.1916844Z   path: artifacts/ci/
+artifacts/runner/
+
+2026-11-29T05:31:06.1917257Z   if-no-files-found: error
+2026-11-29T05:31:06.1917526Z   retention-days: 14
+2026-11-29T05:31:06.1917844Z   compression-level: 6
+2026-11-29T05:31:06.1918117Z   overwrite: false
+2026-11-29T05:31:06.1918371Z   include-hidden-files: false
+2026-11-29T05:31:06.1918755Z   archive: true
+2026-11-29T05:31:06.1918996Z ##[endgroup]
+2026-11-29T05:31:06.3226719Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-11-29T05:31:06.3228910Z The least common ancestor is /home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts. This will be the root directory of the artifact
+2026-11-29T05:31:06.3229584Z With the provided path, there will be 20 files uploaded
+2026-11-29T05:31:06.3232651Z Artifact name is valid!
+2026-11-29T05:31:06.3233368Z Root directory input is valid!
+2026-11-29T05:31:06.5790123Z Uploading artifact: ludp-arm64-full-46229472040-1.zip
+2026-11-29T05:31:06.5824746Z Beginning upload of artifact content to blob storage
+2026-11-29T05:31:06.8215979Z Uploaded bytes 16882
+2026-11-29T05:31:06.8653593Z Finished uploading artifact content to blob storage!
+2026-11-29T05:31:06.8654285Z SHA256 digest of uploaded artifact is c47e618793df44b58272d3d0d1d4427592b635820f259ea090cce3904c12db66
+2026-11-29T05:31:06.8654978Z Finalizing artifact upload
+2026-11-29T05:31:07.2571322Z Artifact ludp-arm64-full-46229472040-1 successfully finalized. Artifact ID 15297237221
+2026-11-29T05:31:07.2572185Z Artifact ludp-arm64-full-46229472040-1 has been successfully uploaded! Final size is 16882 bytes. Artifact ID is 15297237221
+2026-11-29T05:31:07.2575933Z Artifact download URL: https://github.com/qingyaozhuozhang/CaoZuoXiTong/actions/runs/46229472040/artifacts/15297237221
+2026-11-29T05:31:07.2803633Z Post job cleanup.
+2026-11-29T05:31:07.3606727Z [command]/usr/bin/git version
+2026-11-29T05:31:07.3636357Z git version 2.56.1
+2026-11-29T05:31:07.3660108Z Temporarily overriding HOME='/home/runner/work/_temp/2ae5b53c-8a8f-49f8-8228-3cdc233429d9' before making global git config changes
+2026-11-29T05:31:07.3661306Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-29T05:31:07.3665223Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/CaoZuoXiTong/CaoZuoXiTong
+2026-11-29T05:31:07.3703496Z Removing SSH command configuration
+2026-11-29T05:31:07.3710937Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-29T05:31:07.3748436Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-29T05:31:07.3995196Z Removing HTTP extra header
+2026-11-29T05:31:07.4000059Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-29T05:31:07.4035867Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-29T05:31:07.4271640Z Removing includeIf entries pointing to credentials config files
+2026-11-29T05:31:07.4279263Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-29T05:31:07.4307609Z includeif.gitdir:/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/.git.path
+2026-11-29T05:31:07.4308592Z includeif.gitdir:/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/.git/worktrees/*.path
+2026-11-29T05:31:07.4309264Z includeif.gitdir:/github/workspace/.git.path
+2026-11-29T05:31:07.4309918Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-29T05:31:07.4315771Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/.git.path
+2026-11-29T05:31:07.4342652Z /home/runner/work/_temp/git-credentials-66c5cc8d-e0ec-4d1a-9678-088027f5859e.config
+2026-11-29T05:31:07.4354681Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-66c5cc8d\-e0ec\-4d1a\-9678\-088027f5859e\.config
+2026-11-29T05:31:07.4402102Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/.git/worktrees/*.path
+2026-11-29T05:31:07.4428778Z /home/runner/work/_temp/git-credentials-66c5cc8d-e0ec-4d1a-9678-088027f5859e.config
+2026-11-29T05:31:07.4448860Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-66c5cc8d\-e0ec\-4d1a\-9678\-088027f5859e\.config
+2026-11-29T05:31:07.4489765Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-11-29T05:31:07.4517078Z /github/runner_temp/git-credentials-66c5cc8d-e0ec-4d1a-9678-088027f5859e.config
+2026-11-29T05:31:07.4525928Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-66c5cc8d\-e0ec\-4d1a\-9678\-088027f5859e\.config
+2026-11-29T05:31:07.4588032Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-29T05:31:07.4613591Z /github/runner_temp/git-credentials-66c5cc8d-e0ec-4d1a-9678-088027f5859e.config
+2026-11-29T05:31:07.4620743Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-66c5cc8d\-e0ec\-4d1a\-9678\-088027f5859e\.config
+2026-11-29T05:31:07.4664269Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-29T05:31:07.4884592Z Removing credentials config '/home/runner/work/_temp/git-credentials-66c5cc8d-e0ec-4d1a-9678-088027f5859e.config'
+2026-11-29T05:31:07.5033885Z Cleaning up orphan processes

@@ -329,9 +329,50 @@ static int get_info(ludp_ctx *ctx, u64 id, ludp_probe_info *out)
     return -1;
 }
 
+static int rejected_call_preserves_config(ludp_ctx *ctx, u64 id,
+                                          const ludp_call_action *invalid,
+                                          int expected_errno,
+                                          const char *description)
+{
+    ludp_probe_info before, after;
+    ludp_probe_config old_config, new_config;
+    if (get_info(ctx, id, &before) ||
+        ludp_probe_get_config(ctx, id, &old_config)) {
+        fprintf(stderr, "A4 %s: could not read original configuration\n", description);
+        return -1;
+    }
+    errno = 0;
+    int result = ludp_probe_set_call(ctx, id, invalid);
+    int actual_errno = errno;
+    if (result != -1 || actual_errno != expected_errno) {
+        fprintf(stderr, "A4 %s: expected -1/errno=%d, got %d/errno=%d\n",
+                description, expected_errno, result, actual_errno);
+        return -1;
+    }
+    if (get_info(ctx, id, &after) ||
+        ludp_probe_get_config(ctx, id, &new_config) ||
+        after.generation != before.generation ||
+        new_config.flags != old_config.flags ||
+        new_config.enabled != old_config.enabled ||
+        new_config.filter.op != old_config.filter.op ||
+        new_config.filter.arg_index != old_config.filter.arg_index ||
+        new_config.filter.value != old_config.filter.value ||
+        new_config.filter.mask != old_config.filter.mask ||
+        new_config.call.function != old_config.call.function ||
+        new_config.call.user_data != old_config.call.user_data) {
+        fprintf(stderr, "A4 %s: rejected update changed configuration/generation\n",
+                description);
+        return -1;
+    }
+    printf("A4 %s: PASS (errno=%d, configuration unchanged)\n",
+           description, expected_errno);
+    return 0;
+}
+
 int main(void)
 {
     int failed = 0, status = 0;
+    const char *stage = "target startup";
     bool detached = false;
     unsigned char original[8], actual[8];
     memcpy(original, (const void *)(uintptr_t)a4_target, sizeof original);
@@ -351,6 +392,7 @@ int main(void)
     uint64_t ready_deadline = monotonic_ns() + UINT64_C(10000000000);
     while (!atomic_load(&ctl->ready) && monotonic_ns() < ready_deadline) usleep(100);
     if (!atomic_load(&ctl->ready)) { failed = 1; goto finish; }
+    stage = "target attach";
     ludp_ctx *ctx = ludp_attach(child);
     if (!ctx) {
         failed = 1;
@@ -367,6 +409,7 @@ int main(void)
         .user_data = (u64)(uintptr_t)ctl,
     };
     u64 id = 0;
+    stage = "callback probe installation";
     if (ludp_probe_add_addr_call_ex(ctx, "a4_target", (uintptr_t)a4_target,
             LUDP_PROBE_ENTRY | LUDP_PROBE_RETURN, &filter, &call, &id)) {
         failed = 1;
@@ -379,6 +422,7 @@ int main(void)
     }
 
     ludp_event events[MAX_EVENTS];
+    stage = "filtered callbacks and argument/return preservation";
     atomic_store(&ctl->phase, 1);
     int n = wait_phase(ctx, ctl, 1) ? -1 : drain(ctx, events);
     if (n != 10 || check_pairs(events, n, id, 5, 5) ||
@@ -390,7 +434,8 @@ int main(void)
         goto cleanup_ctx;
     }
 
-    ludp_probe_info info, after_bad;
+    stage = "initial callback configuration";
+    ludp_probe_info info;
     ludp_probe_config config;
     if (get_info(ctx, id, &info) || info.generation != 1 ||
         info.call.function != call.function ||
@@ -400,15 +445,25 @@ int main(void)
         goto cleanup_ctx;
     }
 
-    ludp_call_action invalid = {.function = 1, .user_data = 7};
-    errno = 0;
-    if (ludp_probe_set_call(ctx, id, &invalid) == 0 || errno != EACCES ||
-        get_info(ctx, id, &after_bad) || after_bad.generation != 1 ||
-        memcmp(&after_bad.call, &call, sizeof call) != 0) {
+    /* The inherited control mapping is page-aligned and readable/writable,
+     * but not executable. It isolates the permission check from ARM64's
+     * earlier instruction-alignment check; address 1 violates both. */
+    stage = "non-executable callback rejection";
+    ludp_call_action invalid = {.function = (uintptr_t)ctl, .user_data = 7};
+    if (rejected_call_preserves_config(ctx, id, &invalid, EACCES, stage)) {
         failed = 1;
         goto cleanup_ctx;
     }
+#if defined(__aarch64__)
+    stage = "unaligned callback rejection";
+    invalid.function = (uintptr_t)a4_callback + 1;
+    if (rejected_call_preserves_config(ctx, id, &invalid, EINVAL, stage)) {
+        failed = 1;
+        goto cleanup_ctx;
+    }
+#endif
 
+    stage = "callback removal and continued event capture";
     if (ludp_probe_set_call(ctx, id, NULL) ||
         get_info(ctx, id, &info) || info.generation != 2 || info.call.function) {
         failed = 1;
@@ -422,6 +477,7 @@ int main(void)
         goto cleanup_ctx;
     }
 
+    stage = "callback and filter hot update";
     config.filter = (ludp_filter){
         .op = LUDP_FILTER_EQ,
         .arg_index = 0,
@@ -442,6 +498,7 @@ int main(void)
     if (failed)
         goto cleanup_ctx;
 
+    stage = "active callback update rejection";
     config.filter.value = 43;
     if (ludp_probe_update(ctx, id, &config) ||
         get_info(ctx, id, &info) || info.generation != 4) {
@@ -463,6 +520,7 @@ int main(void)
         goto cleanup_ctx;
     }
     atomic_store(&ctl->block_callback, 0);
+    stage = "callback completion and probe removal";
     n = wait_phase(ctx, ctl, 4) ? -1 : drain(ctx, events);
     if (n != 2 || check_pairs(events, n, id, 43, 1) ||
         atomic_load(&ctl->callbacks) != 7 || atomic_load(&ctl->errors) ||
@@ -474,6 +532,7 @@ int main(void)
         goto cleanup_ctx;
     }
 
+    stage = "vector-state preservation";
     if (vector_state_supported()) {
         atomic_store(&ctl->clobber_avx, 1);
         call.function = (uintptr_t)a4_callback;
@@ -500,11 +559,14 @@ int main(void)
                       "A4 " VECTOR_STATE_NAME " register preservation: PASS");
 
 cleanup_ctx:
-    if (ctx && ludp_detach(ctx))
+    if (ctx && ludp_detach(ctx)) {
+        fprintf(stderr, "A4 detach: FAIL (errno=%d)\n", errno);
+        if (!failed) stage = "detach";
         failed = 1;
-    else if (ctx)
+    } else if (ctx)
         detached = true;
     if (detached && !failed) {
+        stage = "original entry restoration";
         struct iovec local = {actual, sizeof actual};
         struct iovec remote = {(void *)(uintptr_t)a4_target, sizeof actual};
         if (process_vm_readv(child, &local, 1, &remote, 1, 0) !=
@@ -518,8 +580,13 @@ finish:
     else
         atomic_store(&ctl->release, 1);
     waitpid(child, &status, 0);
-    if (!failed && (!WIFEXITED(status) || WEXITSTATUS(status)))
+    if (!failed && (!WIFEXITED(status) || WEXITSTATUS(status))) {
+        stage = "target exit";
         failed = 1;
+    }
+    if (failed)
+        fprintf(stderr, "A4 failed stage: %s (callbacks=%d, target errors=%d)\n",
+                stage, atomic_load(&ctl->callbacks), atomic_load(&ctl->errors));
     munmap(ctl, sizeof *ctl);
     puts(failed ? "A4 in-process call suite: FAIL" :
                   "A4 in-process call suite: PASS");

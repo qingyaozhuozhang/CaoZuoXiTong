@@ -1,0 +1,26 @@
+started: 2026-11-29T13:31:21+08:00
+cwd: /home/runner/work/CaoZuoXiTong/CaoZuoXiTong/Proj40
+command: ./event_stream_demo --standalone
+
+READY pid=2347 cpu=0 calls=8
+ludp-getpid      2347/2347 [000] 55.635788951: ludp:getpid_entry: probe_id=1 call_id=1 arg0=0x0 arg1=0x80
+ludp-getpid      2347/2347 [000] 55.635847647: ludp:getpid_return: probe_id=1 call_id=1 retval=0x92b
+ludp-getpid      2347/2347 [000] 55.636908126: ludp:getpid_entry: probe_id=1 call_id=2 arg0=0x0 arg1=0x0
+ludp-getpid      2347/2347 [000] 55.636908466: ludp:getpid_return: probe_id=1 call_id=2 retval=0x92b
+ludp-getpid      2347/2347 [000] 55.637968113: ludp:getpid_entry: probe_id=1 call_id=3 arg0=0x0 arg1=0x0
+ludp-getpid      2347/2347 [000] 55.637968444: ludp:getpid_return: probe_id=1 call_id=3 retval=0x92b
+ludp-getpid      2347/2347 [000] 55.639010131: ludp:getpid_entry: probe_id=1 call_id=4 arg0=0x0 arg1=0x0
+ludp-getpid      2347/2347 [000] 55.639010562: ludp:getpid_return: probe_id=1 call_id=4 retval=0x92b
+ludp-getpid      2347/2347 [000] 55.640069888: ludp:getpid_entry: probe_id=1 call_id=5 arg0=0x0 arg1=0x0
+ludp-getpid      2347/2347 [000] 55.640070219: ludp:getpid_return: probe_id=1 call_id=5 retval=0x92b
+ludp-getpid      2347/2347 [000] 55.641129115: ludp:getpid_entry: probe_id=1 call_id=6 arg0=0x0 arg1=0x0
+ludp-getpid      2347/2347 [000] 55.641129445: ludp:getpid_return: probe_id=1 call_id=6 retval=0x92b
+ludp-getpid      2347/2347 [000] 55.642188501: ludp:getpid_entry: probe_id=1 call_id=7 arg0=0x0 arg1=0x0
+ludp-getpid      2347/2347 [000] 55.642188912: ludp:getpid_return: probe_id=1 call_id=7 retval=0x92b
+ludp-getpid      2347/2347 [000] 55.643248128: ludp:getpid_entry: probe_id=1 call_id=8 arg0=0x0 arg1=0x0
+ludp-getpid      2347/2347 [000] 55.643248438: ludp:getpid_return: probe_id=1 call_id=8 retval=0x92b
+SUMMARY {"pid":2347,"cpu":0,"calls":8,"events":16,"begin_ns":55635788401,"end_ns":55644441968,"overflow":0,"return_missed":0,"runtime_stops":0}
+
+exit_code: 0
+status: PASS
+elapsed_seconds: 0.017

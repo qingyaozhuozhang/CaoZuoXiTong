@@ -36,6 +36,7 @@ python3 scripts/run_demo.py --full
 | `benchmark_validation.py` | 离线检查性能门禁，拒绝缺失/重复样本、非法数值及不完整清理 |
 | `evaluate.py` | 正确性与性能统一验收、版本结果对照 |
 | `auto_tune.py` | tracer 侧批量内存复制路径对照调优 |
+| `evaluation_support.py`、`evaluation_validation.py` | 评测重建与独立结果目录、失败证据和配置保护回归 |
 
 使用 `make -C Proj40 clean` 清理可再生成的二进制。本机报告写入仓库根目录 `artifacts/`；与 `Proj40/` 同级的 `test/` 功能包将 GitHub 最新一轮结果下载至 `test/results/`；固定提交的原始验证报告位于 [报告归档](../docs/archive/README.md)。
 
@@ -65,21 +66,8 @@ python3 scripts/run_demo.py --full
 
 `make -C Proj40 test` 保留为 `check` 的兼容别名，不生成以 `test` 命名的程序。包含性能与真实合流的完整流程由 `run_demo.py --full` 提供。
 
-## GitHub Actions 验证结果
+## 原生双架构验证
 
-[CI 工作流](../.github/workflows/ci.yml) 使用 `ubuntu-24.04` 与 `ubuntu-24.04-arm` 原生 Runner。提交 `b3988f82b2108ce99bdd192855b367483477bde8` 已通过运行 `45958959682 / attempt 1` 的四个作业，原始证据统一见 [验证报告归档](../docs/archive/README.md)。
+[CI 工作流](../.github/workflows/ci.yml) 在 x86_64 与 ARM64 原生 Runner 上分别执行严格 full 和 UBSan。最近结果与未完成项统一见 [测试规范](../docs/testing.md#6-当前实测结果与固定材料)，原始材料见 [报告归档](../docs/archive/README.md)。不在源码目录重复维护性能数字或历史通过结论。
 
-| 验证配置 | 本轮结果与职责 |
-| --- | --- |
-| x86_64 / full、arm64 / full | 功能与正确性、五轮百万次基准、真实内核 uprobe 对照、完整清理门禁和 A3 ftrace 合流均通过 |
-| x86_64 / ubsan、arm64 / ubsan | 功能与正确性、演示程序和离线工具检查通过；性能、内核预检和真实合流由 full 作业承担，UBSan 中按职责跳过 |
-
-ARM64 数据由 GitHub 原生 ARM64 Runner 产生，不来自本地 x86_64 或 QEMU。A3 已在两架构实测通过，范围为固定 CPU 的短会话；跨 CPU、长时钟漂移和其他 perf/kprobe 采集器仍需独立验证。后续实现变更需重新验证，具体限制见 [支持范围](../docs/limitations.md)。
-
-本机 GitHub 登录配置见 [test 功能包说明](../test/README.md)。推送 `test` 分支后，从仓库根目录执行常用命令，代理端口按实际配置填写：
-
-```bash
-python3 -m test sync --branch test --wait --proxy http://127.0.0.1:7890
-```
-
-功能包将所选分支最新一轮的成功或失败结果下载至 `test/results/`，仅替换上一轮结果，保留提交和 run/attempt 信息；包代码与说明不会被覆盖。下载完成后查看 `test/results/report.md`，无需 `git pull`。回归口径见 [测试规范](../docs/testing.md)，ARM64 实现与验收见 [多架构文档](../docs/arm64.md)。
+GitHub 登录及常用下载命令见 [test 功能包说明](../test/README.md)；下载后直接读取 `test/results/report.md`，无需 `git pull`。跨架构实现与支持边界见 [系统设计](../docs/architecture.md) 和 [限制说明](../docs/limitations.md)。

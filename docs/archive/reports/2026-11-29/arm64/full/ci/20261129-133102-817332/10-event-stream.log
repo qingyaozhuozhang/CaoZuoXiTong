@@ -1,0 +1,26 @@
+started: 2026-11-29T13:31:05+08:00
+cwd: /home/runner/work/CaoZuoXiTong/CaoZuoXiTong/Proj40
+command: ./event_stream_demo --standalone
+
+READY pid=2633 cpu=0 calls=8
+ludp-getpid      2633/2633 [000] 1780.869050067: ludp:getpid_entry: probe_id=1 call_id=1 arg0=0xff6ed6fad004 arg1=0x1
+ludp-getpid      2633/2633 [000] 1780.869112963: ludp:getpid_return: probe_id=1 call_id=1 retval=0xa49
+ludp-getpid      2633/2633 [000] 1780.870177715: ludp:getpid_entry: probe_id=1 call_id=2 arg0=0x0 arg1=0xff6ed6fb7b50
+ludp-getpid      2633/2633 [000] 1780.870179403: ludp:getpid_return: probe_id=1 call_id=2 retval=0xa49
+ludp-getpid      2633/2633 [000] 1780.871237419: ludp:getpid_entry: probe_id=1 call_id=3 arg0=0x0 arg1=0xff6ed6fb7b50
+ludp-getpid      2633/2633 [000] 1780.871237883: ludp:getpid_return: probe_id=1 call_id=3 retval=0xa49
+ludp-getpid      2633/2633 [000] 1780.872293867: ludp:getpid_entry: probe_id=1 call_id=4 arg0=0x0 arg1=0xff6ed6fb7b50
+ludp-getpid      2633/2633 [000] 1780.872294331: ludp:getpid_return: probe_id=1 call_id=4 retval=0xa49
+ludp-getpid      2633/2633 [000] 1780.873350347: ludp:getpid_entry: probe_id=1 call_id=5 arg0=0x0 arg1=0xff6ed6fb7b50
+ludp-getpid      2633/2633 [000] 1780.873350723: ludp:getpid_return: probe_id=1 call_id=5 retval=0xa49
+ludp-getpid      2633/2633 [000] 1780.874405907: ludp:getpid_entry: probe_id=1 call_id=6 arg0=0x0 arg1=0xff6ed6fb7b50
+ludp-getpid      2633/2633 [000] 1780.874406267: ludp:getpid_return: probe_id=1 call_id=6 retval=0xa49
+ludp-getpid      2633/2633 [000] 1780.875461515: ludp:getpid_entry: probe_id=1 call_id=7 arg0=0x0 arg1=0xff6ed6fb7b50
+ludp-getpid      2633/2633 [000] 1780.875461867: ludp:getpid_return: probe_id=1 call_id=7 retval=0xa49
+ludp-getpid      2633/2633 [000] 1780.876517475: ludp:getpid_entry: probe_id=1 call_id=8 arg0=0x0 arg1=0xff6ed6fb7b50
+ludp-getpid      2633/2633 [000] 1780.876517835: ludp:getpid_return: probe_id=1 call_id=8 retval=0xa49
+SUMMARY {"pid":2633,"cpu":0,"calls":8,"events":16,"begin_ns":1780869042138,"end_ns":1780877627505,"overflow":0,"return_missed":0,"runtime_stops":0}
+
+exit_code: 0
+status: PASS
+elapsed_seconds: 0.015

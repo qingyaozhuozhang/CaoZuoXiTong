@@ -1,0 +1,7 @@
+# Keep source, scripts, and documentation byte-stable across platforms.
+* text=auto eol=lf
+
+# CI archives are text evidence generated on Linux; keep their bytes as LF so
+# SHA-256 manifests remain reproducible on Windows and Linux.
+docs/archive/current/** text eol=lf
+docs/archive/history/** text eol=lf

@@ -2,7 +2,7 @@
 
 本指南说明演示步骤、预期输出和失败定位方法。演示程序自行创建受控目标进程，展示入口跳转、六参数与返回值采集、生命周期和并发检查。完整流程另含 ABI、ASLR/PIE、进阶功能、`getpid` 基准及真实用户态／内核事件合流。
 
-当前开发版本为 `1.1.0-dev`。11 月 29 日 16:59 的双架构 full / UBSan 均通过，逐项结论见[测试与验收第 6 节](testing.md#6-当前实测结果与固定材料)。本页第 3 节引用同轮基础演示日志，完整验收范围由 full 报告说明。
+当前开发版本为 `1.1.0-dev`。11 月 29 日 17:39 的 `main` 双架构 full / UBSan 均通过，逐项结论见[测试与验收第 6 节](testing.md#6-当前实测结果与固定材料)。本页第 3 节引用同轮基础演示日志，完整验收范围由 full 报告说明。
 
 ## 1. 常用运行方式
 
@@ -23,7 +23,7 @@ python3 scripts/run_demo.py --full --require-kernel --require-merge
 **下载 GitHub 双架构结果**：首次使用先完成 [GitHub 本地配置与登录](../test/README.md#首次配置-github只需一次)，之后使用常用命令：
 
 ```bash
-python3 -m test sync --branch test --wait --proxy http://127.0.0.1:7890
+python3 -m test sync --branch main --wait --proxy http://127.0.0.1:7890
 ```
 
 同步后直接打开 `test/results/report.md`，无需 `git pull`。下载完成会整体替换上一轮 `test/results/`，CI 运行失败的报告也会保存；网络或下载失败则保留原结果。核对运行时间、运行编号和源码内容摘要，不能只凭下载时间判断结果是否对应当前代码。分支与代理端口按实际配置调整。
@@ -46,7 +46,7 @@ python3 -m test sync --branch test --wait --proxy http://127.0.0.1:7890
 
 ## 3. 入口、六参数与返回值
 
-[`probe_demo.c`](../Proj40/probe_demo.c) 在目标子进程 `libprobe_targets.so` 的 `six`、`floating` 函数上安装入口与返回探针。以下摘自 [2026-11-29 16:59 x86_64 原始日志](archive/reports/2026-11-29-1659/x86_64/full/ci/20261129-165920-468992/02-entry-return.log)：
+[`probe_demo.c`](../Proj40/probe_demo.c) 在目标子进程 `libprobe_targets.so` 的 `six`、`floating` 函数上安装入口与返回探针。以下摘自 [2026-11-29 17:39 x86_64 原始日志](archive/current/x86_64/full/ci/20261129-173909-754576/02-entry-return.log)：
 
 ```text
 F2：six 六个整数参数 = [1, 2, 3, 4, 5, 6]，call_id=1
@@ -97,8 +97,8 @@ A3 由 [`event_merge_demo.py`](../scripts/event_merge_demo.py) 同时采集真�
 | --- | --- |
 | `scripts/run_demo.py`、`Proj40/` | 执行器、演示程序、验证程序及实现源码 |
 | `artifacts/demo/<运行时间>/` | 每次本地运行的独立结果目录，Git 忽略 |
-| `test/results/` | 最近成功同步的一轮 GitHub 结果，Git 忽略 |
-| [`docs/archive/`](archive/README.md) | 随仓库保存的固定验证证据 |
+| `test/results/` | 最近同步的一轮 GitHub 本地缓存，Git 忽略 |
+| [`docs/archive/current/`](archive/README.md) | 随仓库保存、与当前提交对应的固定验证证据 |
 
 每次 full 运行的主要输出：
 

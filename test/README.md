@@ -15,12 +15,12 @@ gh auth login --hostname github.com --web
 **推送代码后，在仓库根目录执行：**
 
 ```bash
-python3 -m test sync --branch test --wait --proxy http://127.0.0.1:7890
+python3 -m test sync --branch main --wait --proxy http://127.0.0.1:7890
 ```
 
-等待 `test` 分支最新一轮 GitHub 测试结束，下载 **x86_64 和 ARM64** 的完整测试及 UBSan 报告。示例使用 HTTP 代理端口 `7890`，请按本机代理实际端口填写。
+等待 `main` 分支最新一轮 GitHub 测试结束，下载 **x86_64 和 ARM64** 的完整测试及 UBSan 报告。示例使用 HTTP 代理端口 `7890`，请按本机代理实际端口填写。
 
-完成后查看 **[结果汇总](results/report.md)**；详细数据分别位于 `results/x86_64/` 和 `results/arm64/`。无需执行 `git pull`。
+完成后查看生成的 `results/report.md`；详细数据分别位于 `results/x86_64/` 和 `results/arm64/`。该目录由 Git 忽略，因此全新检出时不会存在；随仓库提交的可直接阅读版本见[固定证据](../docs/archive/README.md)。
 
 汇总报告提供每个作业的主报告入口；主报告再链接 getpid 性能基准和 A3 合流专项报告。full 要求真实内核 uprobe、A3 合流及完整清理达标，失败或缺失项会如实保留；UBSan 只验证正确性，不采集性能或真实合流。
 

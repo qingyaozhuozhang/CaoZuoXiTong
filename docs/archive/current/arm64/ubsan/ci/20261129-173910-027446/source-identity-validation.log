@@ -1,0 +1,13 @@
+started: 2026-11-29T17:39:12+08:00
+cwd: /home/runner/work/CaoZuoXiTong/CaoZuoXiTong/Proj40
+command: /usr/bin/python3 /home/runner/work/CaoZuoXiTong/CaoZuoXiTong/scripts/source_identity_validation.py
+
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.078s
+
+OK
+
+exit_code: 0
+status: PASS
+elapsed_seconds: 0.132

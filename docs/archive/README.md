@@ -1,50 +1,41 @@
 # 原始测试报告
 
-本目录保存固定的原生测试证据，供离线复核。最新一轮双架构完整验证和 UBSan 正确性验证均通过，前轮失败材料保留用于核对修复过程。
+本目录保存与当前 `main` 对应的原生测试证据。评审入口只指向 [`current/`](current/)；较早运行统一收纳在 [`history/`](history/README.md)，不作为当前功能或性能结论。
 
-## 当前结果：2026-11-29 16:59
+## 当前结果：2026-11-29 17:39
 
-软件版本 `1.1.0-dev`；运行 `46245153184 / attempt 1`，完成于 2026-11-29 16:59:48，下载于同日 17:01:45（UTC+8）。四作业的 42 个源码文件一致，构建前后未变化，源码工作区干净，下载无缺失或警告。
+软件版本 `1.1.0-dev`；运行 [`46248446168 / attempt 1`](https://github.com/qingyaozhuozhang/CaoZuoXiTong/actions/runs/46248446168)，完成于 2026-11-29 17:39:39，下载并固化于同日 20:06:02（UTC+8）。被测提交为 `main@b3eb800f6008a616c3b1c66cb9bc3ff93fe2649c`，四个作业的源码摘要均为 `1faff5389e78f65eea2877dbe6382fd0af3fc82c70302e1361b5bc533ffd2815`，构建前后源码未变化。
 
-[双架构汇总](reports/2026-11-29-1659/report.md) · [运行与产物清单](reports/2026-11-29-1659/latest.json)
+[双架构汇总](current/report.md) · [运行与产物清单](current/latest.json) · [完整性清单](current/SHA256SUMS)
 
 | 架构 | 完整验证 | UBSan 正确性验证 |
 | --- | --- | --- |
-| x86_64 | [20 PASS / 0 FAIL / 0 SKIP](reports/2026-11-29-1659/x86_64/full/ci/20261129-165920-468992/report.md) | [17 PASS / 0 FAIL / 3 SKIP](reports/2026-11-29-1659/x86_64/ubsan/ci/20261129-165923-309847/report.md) |
-| ARM64 | [20 PASS / 0 FAIL / 0 SKIP](reports/2026-11-29-1659/arm64/full/ci/20261129-165921-782184/report.md) | [17 PASS / 0 FAIL / 3 SKIP](reports/2026-11-29-1659/arm64/ubsan/ci/20261129-165922-296369/report.md) |
+| x86_64 | [20 PASS / 0 FAIL / 0 SKIP](current/x86_64/full/ci/20261129-173909-754576/report.md) | [17 PASS / 0 FAIL / 3 SKIP](current/x86_64/ubsan/ci/20261129-173915-015263/report.md) |
+| ARM64 | [20 PASS / 0 FAIL / 0 SKIP](current/arm64/full/ci/20261129-173910-701645/report.md) | [17 PASS / 0 FAIL / 3 SKIP](current/arm64/ubsan/ci/20261129-173910-027446/report.md) |
 
-前轮 ARM64 回调用例的错误断言已修复，本轮普通构建与 UBSan 回调套件均通过，日志为 [full](reports/2026-11-29-1659/arm64/full/ci/20261129-165921-782184/10-callback.log) / [UBSan](reports/2026-11-29-1659/arm64/ubsan/ci/20261129-165922-296369/10-callback.log)。本轮两架构均实际完成性能、内核 uprobe 对照和 A3 真实事件合流，无权限跳过或前置失败阻断。逐项功能结论见 [测试规范](../testing.md#6-当前实测结果与固定材料)。
+两个 full 作业均完成真实内核 uprobe 对照、A3 ftrace 合流和全部性能门禁，无权限跳过或前置失败。UBSan 的 3 项 SKIP 是正确性模式按设计不重复执行性能、内核对照和真实合流；这些结果由相同源码摘要的 full 作业提供。单架构报告中的 A1 需联合另一架构判定，本轮两套原生结果共同支持 A1。
 
-本次完整流程的专项证据：
+## 专项证据
 
-| 架构 | getpid 性能报告与原始样本 | A3 真实合流报告与事件 | Runner 环境与内核预检 |
+| 架构 | getpid 性能报告与样本 | A3 真实合流报告与事件 | Runner 环境与内核预检 |
 | --- | --- | --- | --- |
-| x86_64 | [报告](reports/2026-11-29-1659/x86_64/full/ci/20261129-165920-468992/benchmark/benchmark.md) · [样本](reports/2026-11-29-1659/x86_64/full/ci/20261129-165920-468992/benchmark/benchmark.json) | [报告](reports/2026-11-29-1659/x86_64/full/ci/20261129-165920-468992/event-merge/report.md) · [事件](reports/2026-11-29-1659/x86_64/full/ci/20261129-165920-468992/event-merge/) | [环境](reports/2026-11-29-1659/x86_64/full/runner/environment.log) · [预检](reports/2026-11-29-1659/x86_64/full/runner/uprobe-check.log) |
-| ARM64 | [报告](reports/2026-11-29-1659/arm64/full/ci/20261129-165921-782184/benchmark/benchmark.md) · [样本](reports/2026-11-29-1659/arm64/full/ci/20261129-165921-782184/benchmark/benchmark.json) | [报告](reports/2026-11-29-1659/arm64/full/ci/20261129-165921-782184/event-merge/report.md) · [事件](reports/2026-11-29-1659/arm64/full/ci/20261129-165921-782184/event-merge/) | [环境](reports/2026-11-29-1659/arm64/full/runner/environment.log) · [预检](reports/2026-11-29-1659/arm64/full/runner/uprobe-check.log) |
+| x86_64 | [报告](current/x86_64/full/ci/20261129-173909-754576/benchmark/benchmark.md) · [样本](current/x86_64/full/ci/20261129-173909-754576/benchmark/benchmark.json) | [报告](current/x86_64/full/ci/20261129-173909-754576/event-merge/report.md) · [事件](current/x86_64/full/ci/20261129-173909-754576/event-merge/) | [环境](current/x86_64/full/runner/environment.log) · [预检](current/x86_64/full/runner/uprobe-check.log) |
+| ARM64 | [报告](current/arm64/full/ci/20261129-173910-701645/benchmark/benchmark.md) · [样本](current/arm64/full/ci/20261129-173910-701645/benchmark/benchmark.json) | [报告](current/arm64/full/ci/20261129-173910-701645/event-merge/report.md) · [事件](current/arm64/full/ci/20261129-173910-701645/event-merge/) | [环境](current/arm64/full/runner/environment.log) · [预检](current/arm64/full/runner/uprobe-check.log) |
 
-UBSan 的 3 项 SKIP 来自正确性模式的既定分工：性能、内核对照和真实合流由同源码的 full 作业提供证据。单架构需求表中的 A1 需联合另一架构判定；本轮两架构源码清单一致且原生验证均通过，组成 A1 双架构验收证据。
+逐项功能结论、统计方法和支持边界分别见[测试规范](../testing.md)、[系统设计](../architecture.md)和[限制说明](../limitations.md)。
 
 ## 完整性校验
 
-本次归档包含 **104 个原始文件**，逐字节复制自 `test/results/`。同步工具的目录标记不属于报告，未纳入归档。原始报告、JSON、样本和结论不作改写；前轮失败归档保留原样。
+当前归档包含 **104 个原始文件**，内容取自本次同步结果；同步工具的本地目录标记未纳入归档。仓库根目录通过 `.gitattributes` 将源码、文档和文本证据统一固定为 LF，`SHA256SUMS` 也按该仓库规范生成，避免 Windows 检出时换行转换破坏哈希。
 
 在仓库根目录执行：
 
 ```bash
-(cd docs/archive/reports/2026-11-29-1659 && sha256sum --check SHA256SUMS)
+(cd docs/archive/current && sha256sum --check SHA256SUMS)
 ```
 
-[SHA256SUMS](reports/2026-11-29-1659/SHA256SUMS) 核验文件内容；报告的源码清单用于核对被测代码。下载目录下次同步会被替换，本归档保持固定。
+`SHA256SUMS` 覆盖除清单自身外的全部 104 个文件。`latest.json` 记录运行、提交、下载时间和四个产物摘要，各作业 `summary.json` 记录软件版本、源码清单、构建环境和逐步退出状态。
 
-## 历史对照
+## 历史材料
 
-以下材料保留生成时的目录名与内容，只作历史对照；目录中的提交标识不作为软件版本。
-
-| 日期 | 结果与用途 | 原始材料 |
-| --- | --- | --- |
-| 2026-11-29，13:31 | ARM64 回调用例失败，性能、内核对照和真实合流被阻断；保留修复前证据 | [汇总](reports/2026-11-29/report.md) · [清单](reports/2026-11-29/SHA256SUMS) |
-| 2026-11-28 | 双架构 full / UBSan 全部通过的前序基线；包含完整清理、内核对照和真实合流 | [汇总](reports/LUDP-VAL-20261128-01/report.md) · [清单](reports/LUDP-VAL-20261128-01/SHA256SUMS) |
-| 2026-11-27，后轮 | 双架构严格验收的前序基线 | [汇总](reports/2026-11-27-b3988f8/report.md) · [清单](reports/2026-11-27-b3988f8/SHA256SUMS) |
-| 2026-11-27，早轮 | 缺少真实内核对照、A3 合流及连续完整清理门禁，不能替代严格验收 | [汇总](reports/2026-11-27-3ffd736/report.md) · [清单](reports/2026-11-27-3ffd736/SHA256SUMS) |
-
-性能统计方法见 [测试规范](../testing.md)，适用范围见 [支持范围与限制](../limitations.md)。
+历史运行已按运行号统一命名并收纳在 [`history/`](history/README.md)。历史材料仅用于追踪修复过程；任何历史 PASS、FAIL、SKIP 或性能数字都不能替代本页 `current/` 的当前结论。

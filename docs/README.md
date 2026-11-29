@@ -9,8 +9,8 @@
 | [测试与量化验收](testing.md) | F1–F7 / A1–A5 矩阵、复现命令、最近结果和统计口径 |
 | [演示指南](demo.md) | 常用命令、实际输出、问题定位和可选视频 |
 | [支持范围与限制](limitations.md) | 适用环境、接口使用条件、未支持场景及性能结论范围 |
-| [原始测试报告](archive/README.md) | 已保存的原生运行报告、日志、样本与完整性校验 |
+| [原始测试报告](archive/README.md) | 当前 `main` 的原生运行报告、日志、样本与完整性校验；旧轮次单独归档 |
 
 建议按“项目 README → 演示指南 → 测试结论与原始报告”阅读。软件版本由根目录 [VERSION](../VERSION) 标明；报告记录对应版本和实际源码内容。
 
-`artifacts/` 保存本地运行结果，`test/results/` 保存最近下载的一轮 CI 结果，均由 Git 忽略；`archive/` 保存随仓库交付的固定证据。GitHub 登录和结果同步命令集中在 [test 功能包说明](../test/README.md)。
+`artifacts/` 保存本地运行结果，`test/results/` 保存最近下载的一轮 CI 缓存，均由 Git 忽略；`archive/current/` 保存随仓库交付的当前正式证据，`archive/history/` 仅保存开发历史。GitHub 登录和结果同步命令集中在 [test 功能包说明](../test/README.md)。

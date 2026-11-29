@@ -38,7 +38,7 @@ python3 scripts/run_demo.py --full
 | `auto_tune.py` | tracer 侧批量内存复制路径对照调优 |
 | `evaluation_support.py`、`evaluation_validation.py` | 评测重建与独立结果目录、失败证据和配置保护回归 |
 
-使用 `make -C Proj40 clean` 清理可再生成的二进制。本机报告写入仓库根目录 `artifacts/`；与 `Proj40/` 同级的 `test/` 功能包将 GitHub 最新一轮结果下载至 `test/results/`；固定提交的原始验证报告位于 [报告归档](../docs/archive/README.md)。
+使用 `make -C Proj40 clean` 清理可再生成的二进制。本机报告写入仓库根目录 `artifacts/`；与 `Proj40/` 同级的 `test/` 功能包将 GitHub 结果下载至本地缓存 `test/results/`；随仓库交付的当前原始验证报告位于 [报告归档](../docs/archive/README.md)。
 
 ## 程序命名与职责
 

@@ -1,0 +1,78 @@
+name: LUDP native validation
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    name: ${{ matrix.arch }} / full + UBSan
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Prepare tracefs on the disposable hosted runner
+        run: |
+          if ! mountpoint -q /sys/kernel/tracing; then
+            sudo -n mount -t tracefs nodev /sys/kernel/tracing || echo "Tracing unavailable; strict validation will report it."
+          fi
+      - name: Run strict validation and UBSan
+        env:
+          LUDP_RUNNER: ${{ runner.environment }}
+          TARGET_ARCH: ${{ matrix.arch }}
+        run: python3 -B scripts/reproduce.py run --ci-arch "$TARGET_ARCH" --sudo-full
+      - name: Preserve native reports including failures
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: native-${{ matrix.arch }}-${{ github.run_attempt }}
+          path: artifacts/ci-results/
+          if-no-files-found: error
+          retention-days: 14
+
+  report:
+    needs: native
+    if: always() && !cancelled()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: native-*-${{ github.run_attempt }}
+          path: artifacts/ci-results/
+          merge-multiple: true
+      - name: Check both architectures and recalculate measurements
+        run: python3 -B scripts/reproduce.py ci-report
+      - name: Upload one portable report or failure diagnostics
+        if: always() && hashFiles('artifacts/ci-results/report.md') != ''
+        id: bundle
+        uses: actions/upload-artifact@v7
+        with:
+          name: ludp-report-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts/ci-results/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Link the report in the run summary
+        if: always() && steps.bundle.outcome == 'success'
+        env:
+          REPORT_URL: ${{ steps.bundle.outputs.artifact-url }}
+        run: |
+          echo "[Download LUDP report]($REPORT_URL)" >> "$GITHUB_STEP_SUMMARY"
+          cat artifacts/ci-results/report.md >> "$GITHUB_STEP_SUMMARY"

@@ -1,6 +1,5 @@
 # proj40：轻量级用户态动态探针
 
-Lightweight Dynamic Probe for User Space
 
 > 2026 年全国大学生计算机系统能力大赛 · 操作系统设计赛 · 西北区域赛
 > 工程型赛题（难度 A），实现平台为 Linux x86_64 和 ARM64，分别采用 System V AMD64 ABI 和 AAPCS64。

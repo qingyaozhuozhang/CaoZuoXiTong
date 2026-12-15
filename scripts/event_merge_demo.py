@@ -191,39 +191,6 @@ def collect(args, output):
                 stop_collector(process)
 
 
-def write_report(output, payload):
-    (output / "summary.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    lines = ["# A3 用户态与内核事件合流验证报告", "",
-             f"项目版本：`{payload.get('project_version', 'unavailable')}`。", "",
-             f"源码内容摘要（SHA-256）：`{payload.get('source_digest', 'unavailable')}`。", "",
-             f"状态：**{payload['status']}**；架构：`{payload['architecture']}`；时间：{payload['created_at']}。", "",
-             "验证对象为真实 libc getpid 的 LUDP 入口/返回事件及 tracefs 的 syscalls:sys_enter_getpid 事件。", "",
-             "两路数据使用同一主机、同一次启动的 CLOCK_MONOTONIC 时间域；内核采集使用独立 tracefs instance，结束时销毁。", ""]
-    if payload.get("reason"):
-        lines += [f"原因：{payload['reason']}", ""]
-    if payload["status"] == "PASS":
-        m = payload["metrics"]
-        lines += ["| 指标 | 实测值 |", "|---|---:|",
-                  f"| 核验调用数 | {m['calls_verified']} |",
-                  f"| LUDP / 内核事件数 | {m['ludp_events']} / {m['kernel_events']} |",
-                  f"| 内核事件超出对应入口/返回时间区间的最大距离 | {m['maximum_interval_skew_ns']} ns |",
-                  f"| 预先设置的最大允许距离 | {m['clock_tolerance_ns']} ns |",
-                  f"| 内核文本时间戳精度 | {m['kernel_text_precision_ns']} ns |",
-                  f"| 本次采集持续时间 | {m['capture_duration_ns']} ns |", "",
-                  "[LUDP 原始事件](ludp.perf) · [内核原始事件](kernel.ftrace) · [合流结果](merged.perf) · [内核缓冲统计](kernel-buffer-stats.txt)", ""]
-    lines += ["## 判定范围", "",
-              "- PASS 要求事件计数、目标 TID、固定 CPU、各来源时间单调性、入口/返回配对及时间容差检查通过，且两路均无事件丢失。",
-              "- 默认容差为 100,000 ns，包含用户态计数器校准误差与内核文本时间精度；报告保留实际最大偏差。该值不是探针执行开销门限。",
-              "- 合流结果按纳秒整数排序；时间戳相同或偏差范围内的跨来源先后顺序不作因果保证。",
-              "- 本项验证 ftrace syscall 事件合流，不宣称已验证所有 perf/kprobe 采集器、长期时钟漂移或任意线程迁移场景。",
-              "- SKIP 表示未取得真实内核事件。离线解析验证不代替本项原生采集。",
-              "- 版本号由根目录 VERSION 定义，逐文件源码 SHA-256 见 summary.json；版本号不代表通过验证。",
-              "- 格式为 perf-script 风格文本，不是 perf.data 二进制文件。", "",
-              "- 内核默认 syscall 文本 sys_getpid() 在合流时正规化为 ftrace:sys_enter_getpid；kernel.ftrace 保留原始输出。", "",
-              "tracefs instance 与 mono 时钟语义参见 [Linux ftrace 文档](https://docs.kernel.org/trace/ftrace.html)。", ""]
-    (output / "report.md").write_text("\n".join(lines), encoding="utf-8")
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path,
@@ -256,9 +223,9 @@ def main():
     payload.update(created_at=dt.datetime.now(dt.timezone.utc).isoformat(), architecture=platform.machine(),
                    clock_tolerance_ns=args.clock_tolerance_ns, required=args.require_kernel)
     payload.update(identity)
-    write_report(output, payload)
+    (output / "summary.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"A3 real event merge: {payload['status']}" + (f" ({payload['reason']})" if payload.get("reason") else ""), flush=True)
-    print(f"Report: {output / 'report.md'}", flush=True)
+    print(f"Evidence: {output / 'summary.json'}", flush=True)
     return 1 if payload["status"] == "FAIL" else 0
 
 

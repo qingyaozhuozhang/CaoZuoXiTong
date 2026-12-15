@@ -9,13 +9,14 @@ import os
 from pathlib import Path
 import platform
 import shutil
+from statistics import median
 import subprocess
 import sys
 import tempfile
 
 from event_merge_demo import verify_streams
 from merge_events import merge_events, parse_events
-from source_identity import describe_sources, read_version, source_digest
+from source_identity import describe_sources
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "Proj40"))
@@ -32,7 +33,7 @@ PROFILES = {
 }
 COMMON = set("""preflight 01-build source-integrity 02-entry-return 03-lifecycle
 04-multiprobe 05-threads 06-decoder 07-abi 08-api 08-aslr 09-advanced 10-callback
-10-event-stream event-merge-validation""".split())
+10-event-stream""".split())
 REQUIREMENTS = "F1 F2 F3 F4 F5 F6 F7 A1 A2 A3 A4 A5".split()
 
 
@@ -114,7 +115,7 @@ def run_native(expected=None, sudo_full=False):
             if profile == "ubsan":
                 settings["UBSAN_OPTIONS"] = "print_stacktrace=1:halt_on_error=1"
             cmd = [sys.executable, "-B", "scripts/run_demo.py", *args,
-                   "--output", str(dest / profile / "ci")]
+                   "--evidence-only", "--output", str(dest / profile)]
             if sudo_full and profile == "full":
                 # Explicitly requested only on ephemeral GitHub-hosted Linux runners.
                 cmd = ["sudo", "-n", "env", "PYTHONDONTWRITEBYTECODE=1",
@@ -125,8 +126,8 @@ def run_native(expected=None, sudo_full=False):
     write_json(dest / "run.json", {"architecture": arch, "exit_codes": exits, **identity})
     seal(dest)
     print(f"本机结果目录 {dest}", flush=True)
-    check(not any(exits.values()), f"存在未通过的配置 {exits}，请查阅相应 report.md")
-    inspect_arch(dest, arch, identity, False)
+    check(not any(exits.values()), f"存在未通过的配置 {exits}，请查阅相应 summary.json")
+    inspect_arch(dest, arch, identity)
     print(f"{arch} 严格模式与 UBSan 复测通过。")
 
 
@@ -140,8 +141,8 @@ def inspect_full(folder, arch, identity):
     check_identity(data, identity, bench)
     samples, skipped, errors = parse_output((bench / "benchmark.log").read_text(encoding="utf-8"))
     result = assess_samples(samples, 5, 1_000_000, data["process_returncode"], True, errors)
-    check(result["passed"] and not skipped and all(data[k] == v for k, v in result.items())
-          and ARCHES[data["environment"]["machine"]] == arch and (bench / "benchmark.md").is_file(),
+    check(result["passed"] and not skipped and not data["skipped"] and all(data[k] == v for k, v in result.items())
+          and ARCHES[data["environment"]["machine"]] == arch,
           f"{bench} 五轮基准未通过或统计与原始样本不符")
 
     events = folder / "event-merge"
@@ -167,21 +168,26 @@ def inspect_full(folder, arch, identity):
     kernel = parse_events((events / "kernel.ftrace").read_text(encoding="utf-8"), "kernel", "ftrace")
     metrics = verify_streams(ludp, kernel, meta, 100_000)
     merged = "".join(event.perf_line() for event in merge_events(ludp, kernel))
-    check(metrics == stream["metrics"] and (events / "report.md").is_file()
+    check(metrics == stream["metrics"]
           and merged == (events / "merged.perf").read_text(encoding="utf-8").partition("\n")[2],
           f"{events} 事件重算与原结果不一致")
-    return dict(median_ns=result["median_ns"], overhead_ns=result["paired_overhead_ns"],
+    totals = {mode: median(s["total_ns"] for s in samples if s["mode"] == mode) / 1e6
+              for mode in result["median_ns"]}
+    return dict(total_ms=totals, median_ns=result["median_ns"], overhead_ns=result["paired_overhead_ns"],
                 max_latency_ms=result["max_latency_ms"],
                 samples=len(samples), event_metrics=metrics)
 
 
-def inspect_arch(folder, arch, identity, legacy):
+ARCH_NAMES = {"x86_64": "x86_64", "arm64": "ARM64"}
+STRICT_ONLY = {"11-benchmark", "kernel-uprobe", "12-event-merge"}
+REPORT_ERRORS = (OSError, ValueError, TypeError, KeyError, AttributeError, subprocess.CalledProcessError)
+
+
+def inspect_arch(folder, arch, identity):
     reports = {}
     for profile, (cflags, ldflags, _) in PROFILES.items():
-        summaries = list((folder / profile / "ci").glob("*/summary.json"))
-        check(len(summaries) == 1, f"{folder}/{profile} 必须有且只有一份运行摘要")
-        path = summaries[0].parent
-        data = read_json(summaries[0])
+        path = folder / profile
+        data = read_json(path / "summary.json")
         check_identity(data, identity, path)
         check(data["source_sha256_after_build"] == identity["source_sha256"]
               and data["source_digest_after_build"] == identity["source_digest"],
@@ -190,150 +196,222 @@ def inspect_arch(folder, arch, identity, legacy):
         env = data["environment"]
         check(ARCHES[env["machine"]] == arch and data["status"] == "PASS"
               and data["mode"] == ("full" if full else "correctness-only")
-              and env["build_variables"]["CFLAGS"] == cflags and env["build_variables"]["LDFLAGS"] == ldflags
-              and (path / "report.md").is_file(), f"{path} 架构、构建参数、报告或运行状态不符合要求")
-        passing = COMMON.copy()
-        if legacy:
-            passing.update(("evaluation-validation", "source-identity-validation"))
-        missing = set()
-        if full:
-            passing.update(("11-benchmark", "kernel-uprobe", "12-event-merge"))
-        else:
-            missing.update(("benchmark", "kernel-uprobe", "12-event-merge"))
-        expected = {k: "PASS" for k in passing}
-        expected.update({k: "SKIP" for k in missing})
+              and env["build_variables"]["CFLAGS"] == cflags and env["build_variables"]["LDFLAGS"] == ldflags,
+              f"{path} 架构、构建参数或运行状态不符合要求")
+        expected = COMMON | STRICT_ONLY if full else COMMON
         steps = data["steps"]
-        check(len(steps) == len(expected) and {s["id"]: s["status"] for s in steps} == expected,
-              f"{path} 缺少必测步骤或包含失败、非预期跳过")
+        check(len(steps) == len(expected) and
+              {s["id"]: s["status"] for s in steps} == dict.fromkeys(expected, "PASS"),
+              f"{path} 必测步骤缺失、重复、失败或跳过")
         for step in steps:
-            if step["id"] in passing - {"preflight", "source-integrity", "kernel-uprobe"}:
-                check(step["exit_code"] == 0 and step["log"] == step["id"] + ".log"
-                      and (path / step["log"]).is_file(), f"{path} 步骤日志缺失或退出异常")
-        required = {k: "SKIP" if k == "A1" or (not full and k == "A3") else "PASS"
-                    for k in REQUIREMENTS}
-        check({r["id"]: r["status"] for r in data["requirements"]} == required, f"{path} 功能判定不完整")
-        reports[profile] = dict(passed=len(passing), skipped=len(missing),
-                                path=(path / "report.md").relative_to(folder).as_posix())
+            if step["id"] in {"preflight", "source-integrity", "kernel-uprobe"}:
+                continue
+            check(step["exit_code"] == 0 and step["log"] == step["id"] + ".log"
+                  and (path / step["log"]).read_text(encoding="utf-8").endswith(
+                      f"\nexit_code: 0\nstatus: PASS\nelapsed_seconds: {step['elapsed_seconds']}\n"),
+                  f"{path} 步骤 {step['id']} 日志与退出状态不符")
+        required = set(REQUIREMENTS) - ({"A1"} if full else {"A1", "A3"})
+        items = data["requirements"]
+        check(len(items) == len(required) and
+              {r["id"]: r["status"] for r in items} == dict.fromkeys(required, "PASS"),
+              f"{path} 功能判定不完整")
+        reports[profile] = dict(passed=len(steps), total=len(expected), finished_at=data["finished_at"],
+                                path=f"{profile}/summary.json")
         if full:
-            reports.update(inspect_full(path, arch, identity))
+            reports.update(cpu=env["cpu"], platform=env["platform"], **inspect_full(path, arch, identity))
     return reports
+
+
+def inspect_inputs(inputs, identity, pipeline):
+    sources = {}
+    for folder in inputs:
+        verify_files(folder)
+        run = read_json(folder / "run.json")
+        check_identity(run, identity, folder)
+        arch = run["architecture"]
+        check(arch in ARCH_NAMES and arch not in sources, "需要两种不同的原生架构")
+        if pipeline:
+            check(arch == folder.name and read_json(folder / "pipeline.json") == pipeline,
+                  f"{folder} 的架构或流水线来源不匹配")
+        check(run["exit_codes"] == {"full": 0, "ubsan": 0}, f"{arch} 有失败或未执行的配置")
+        sources[arch] = folder
+    check(set(sources) == set(ARCH_NAMES), "缺少原生架构记录")
+    results = {arch: inspect_arch(sources[arch], arch, identity) for arch in ARCH_NAMES}
+    return sources, results
+
+
+# Only rendered after both native profiles, raw benchmark and event streams are verified.
+FUNCTIONS = [
+    ("F1", "动态库函数探针，命中时不触发 trap", "入口使用用户态跳转，核对命中事件与停顿计数", "02-entry-return.log"),
+    ("F2", "按目标 ABI 读取至少前 6 个参数", "逐项比对六个整数类参数", "02-entry-return.log"),
+    ("F3", "捕获函数返回值", "核对正常返回值及入口与返回事件配对", "02-entry-return.log"),
+    ("F4", "恢复原始指令，无内存泄漏", "比对入口字节，检查会话映射回收及反复装卸", "03-lifecycle.log"),
+    ("F5", "动态启用与禁用探针", "在安全点切换并核对事件与入口状态", "03-lifecycle.log"),
+    ("F6", "同一进程至少 16 个并发探针", "验证 16 个不同地址及同址多探针", "04-multiprobe.log"),
+    ("F7", "多线程运行无崩溃或死锁", "覆盖活动线程、阻塞线程及并发控制", "05-threads.log"),
+    ("A1", "同时支持 x86_64 与 ARM64", "相同源码在两种原生架构完成严格模式和 UBSan", "summary.json"),
+    ("A2", "按参数条件过滤", "验证单参数条件的匹配与拒绝", "09-advanced.log"),
+    ("A3", "与 perf / ftrace 事件流合流", "使用 CLOCK_MONOTONIC，核对 perf-script 兼容输出与真实 ftrace 事件", "event-merge/summary.json"),
+    ("A4", "探针内调用目标进程函数", "核对受约束回调及上下文恢复", "10-callback.log"),
+    ("A5", "热更新探针", "在安全点更新配置，检查新配置生效和失败时旧配置保留", "09-advanced.log"),
+]
+CORRECTNESS = [
+    ("上下文保存与恢复", "按架构检查通用寄存器、标志寄存器、浮点与向量状态", "07-abi.log"),
+    ("多线程并发安全", "检查并发命中、线程暂停与恢复", "05-threads.log"),
+    ("ASLR / PIE 兼容", "独立启动 PIE 进程，验证随机布局下的符号定位", "08-aslr.log"),
+    ("信号安全", "检查控制期间的信号递送与恢复", "05-threads.log"),
+]
+
+
+def evidence_links(path):
+    return " | ".join(f"[通过]({arch}/full/{path})" for arch in ARCH_NAMES)
+
+
+def report_text(bundle):
+    results = bundle["architectures"]
+    finished = max(info[p]["finished_at"] for info in results.values() for p in PROFILES)
+    lines = ["# proj40 轻量级用户态动态探针 · 赛题验收总报告", "",
+             f"被测版本 **{bundle['project_version']}** · 实测完成时间 {finished}", ""]
+    if bundle["kind"] == "archive-replay":
+        lines += ["**离线复核通过。** 本次根据归档日志、样本和事件重新计算，未运行新测试。", ""]
+    lines += ["**双架构自动验收通过。** F1–F7、A1–A5 和四项正确性检查均有实测证据。"
+              "两种架构的用户态增量与插入、清理延迟均低于赛题上限。结论限于下列环境和用例。", "",
+              "| 原生架构 | 严格模式（通过 / 必测） | UBSan（通过 / 必测） |",
+              "| --- | ---: | ---: |"]
+    for arch, name in ARCH_NAMES.items():
+        info = results[arch]
+        links = [f"[{p['passed']} / {p['total']}]({arch}/{p['path']})" for p in (info["full"], info["ubsan"])]
+        lines.append(f"| {name} | {' | '.join(links)} |")
+    lines += ["", "严格模式执行全部正确性检查、百万次基准、内核 uprobe 对照和真实 ftrace 合流。"
+              "UBSan 使用未定义行为检测重新构建并复测正确性。每列按各自必测清单统计，任一必测项缺失或跳过均无法通过。", "",
+              "## 1. 基础与进阶功能", "",
+              "| 编号 | 赛题要求 | x86_64 | ARM64 | 验证范围 |",
+              "| --- | --- | --- | --- | --- |"]
+    for item, goal, detail, path in FUNCTIONS:
+        lines.append(f"| {item} | {goal} | {evidence_links(path)} | {detail} |")
+    lines += ["", "## 2. 正确性", "",
+              "| 赛题要求 | x86_64 | ARM64 | 检查内容 |", "| --- | --- | --- | --- |"]
+    for goal, detail, path in CORRECTNESS:
+        lines.append(f"| {goal} | {evidence_links(path)} | {detail} |")
+    lines += ["", "寄存器与信号检查覆盖已执行的 ABI 和线程场景。资源回收结论限于受测会话和映射。", "",
+              "## 3. 性能指标对照", "",
+              "| 指标 | 赛题要求 | x86_64 | ARM64 | 判定 |", "| --- | --- | ---: | ---: | --- |"]
+    for label, group, key, limit, unit in (
+        ("单次入口探针增量", "overhead_ns", "entry", 1000, "ns"),
+        ("单次入口与返回合计增量", "overhead_ns", "return", 1000, "ns"),
+        ("最大插入延迟", "max_latency_ms", "insert", 10, "ms"),
+        ("最大完整清理延迟", "max_latency_ms", "cleanup", 10, "ms"),
+    ):
+        values = " | ".join(f"{results[a][group][key]:.3f} {unit}" for a in ARCH_NAMES)
+        lines.append(f"| {label} | < {limit:,} {unit} | {values} | 通过 |")
+    lines += ["| 无探针触发时的开销 | 零额外执行路径 | 入口未改写，零事件 | 入口未改写，零事件 | 路径检查通过 |", "",
+              "插入与完整清理取所有用户态有效样本的最大值。完整清理包括移除、入口校验和分离。"
+              "零开销按仅附加、未安装探针时的入口字节与事件计数核验。计时差包含系统噪声，不据此断言测量值恒为零，"
+              "也不外推到已安装且过滤拒绝的情况。", "",
+              "## 4. 百万次 getpid 标准基准", "",
+              "每种模式每轮调用 `getpid` 1,000,000 次，共 5 轮。总耗时和单次成本分别取中位数。"
+              "额外开销先逐轮减去同轮无探针成本，再取差值中位数。", "",
+              "| 架构 | 模式 | 百万次总耗时（ms） | 单次成本（ns） | 额外开销（ns/次） |",
+              "| --- | --- | ---: | ---: | ---: |"]
+    for arch, name in ARCH_NAMES.items():
+        info = results[arch]
+        for mode, title in (("baseline", "无探针"), ("uprobe", "内核 uprobe"), ("entry", "用户态入口"),
+                            ("return", "用户态入口与返回"), ("inert", "仅附加，未安装探针")):
+            delta = "—" if mode == "baseline" else f"{info['overhead_ns'][mode]:+.3f}"
+            lines.append(f"| {name} | {title} | {info['total_ms'][mode]:.3f} | {info['median_ns'][mode]:.3f} | {delta} |")
+    lines += ["", "赛题给出的内核 uprobe 开销约 1,500–3,000 ns，仅作为参考范围。表中使用本轮实测值。", "",
+              "## 5. 评审项目对照", "",
+              "| 项目 | 评分权重 | 评审要点 | 对应材料 |", "| --- | ---: | ---: | --- |",
+              "| 基础功能 | 60% | 50% | 第 1 节 F1–F7 |",
+              "| 正确性 | 25% | 20% | 第 2 节 |",
+              "| 性能指标 | 15% | 15% | 第 3、4 节 |",
+              "| 文档完整性与演示质量 | 15% | 15% | 项目 README 和演示指南，需人工评审 |",
+              "| 进阶功能 | 加分项 | 加分项 | 第 1 节 A1–A5 |", "",
+              "赛题两处百分比合计分别为 115% 与 100%。本报告并列保留两种口径，不折算分数。", "",
+              "## 6. 测试环境与复核材料", ""]
+    for arch, name in ARCH_NAMES.items():
+        info = results[arch]
+        lines.append(f"- {name} · {info['cpu']} · `{info['platform']}` · [基准样本]({arch}/full/benchmark/benchmark.json)")
+    if bundle.get("pipeline"):
+        lines.append("- " + pipeline_link(bundle["pipeline"]))
+    lines += ["", f"被测源码 SHA-256 `{bundle['source_digest']}`", "",
+              "[结构化结果](summary.json) · [文件校验清单](SHA256SUMS)"]
+    return "\n".join(lines) + "\n"
+
+
+def pipeline_link(pipeline):
+    job = f"https://github.com/{pipeline['GITHUB_REPOSITORY']}/actions/runs/{pipeline['GITHUB_RUN_ID']}"
+    return f"[GitHub Actions 运行记录]({job}) · 第 {pipeline['GITHUB_RUN_ATTEMPT']} 次执行"
+
+
+def verify_bundle(folder, bundle, identity):
+    check_identity(bundle, identity, folder)
+    check(bundle["status"] == "PASS" and bundle["kind"] == "native-merge", "本轮未通过，详见归档总报告")
+    sources, results = inspect_inputs([folder / a for a in ARCH_NAMES], identity, bundle["pipeline"])
+    check(bundle["architectures"] == results and bundle["requirements"] == dict.fromkeys(REQUIREMENTS, "PASS"),
+          "汇总与原始记录不一致")
+    check((folder / "report.md").read_text(encoding="utf-8") == report_text(bundle),
+          "总报告与结构化数据不一致")
+    return sources, results
 
 
 def combine(inputs, pipeline=None):
     archived = not inputs
-    legacy = False
-    sources = {}
+    identity = describe_sources(ROOT)
     if archived:
         archive = ROOT / "docs/archive/current"
         verify_files(archive)
-        sources = {a: archive / a for a in ("x86_64", "arm64")}
-        legacy = (archive / "latest.json").is_file() and not (archive / "summary.json").is_file()
-        first = list(sources["x86_64"].glob("full/ci/*/summary.json"))
-        check(len(first) == 1, "归档缺少唯一的 x86_64 完整报告")
-        data = read_json(first[0])
-        identity = {key: data[key] for key in ("project_version", "source_digest", "source_sha256")}
-        check(source_digest(identity["source_sha256"]) == identity["source_digest"], "归档源码摘要不符")
-    else:
-        identity = describe_sources(ROOT)
-        for folder in inputs:
-            verify_files(folder)
-            run = read_json(folder / "run.json")
-            check_identity(run, identity, folder)
-            arch = run["architecture"]
-            check(arch in ("x86_64", "arm64") and arch not in sources, "需要两种不同的原生架构")
-            if pipeline:
-                check(arch == folder.name and read_json(folder / "pipeline.json") == pipeline,
-                      f"{folder} 的架构或流水线来源不匹配")
-            check(run["exit_codes"] == {"full": 0, "ubsan": 0}, f"{folder} 有失败或未执行的配置")
-            sources[arch] = folder
-
-    results = {a: inspect_arch(sources[a], a, identity, legacy) for a in ("x86_64", "arm64")}
-    if archived and not legacy:
         bundle = read_json(archive / "summary.json")
-        check_identity(bundle, identity, archive)
-        check(bundle["kind"] == "native-merge" and bundle["status"] == "PASS"
-              and bundle["architectures"] == results
-              and bundle["requirements"] == dict.fromkeys(REQUIREMENTS, "PASS"),
-              "归档汇总与原始记录不一致")
-        for arch, folder in sources.items():
-            verify_files(folder)
-            run = read_json(folder / "run.json")
-            check_identity(run, identity, folder)
-            check(run["architecture"] == arch and run["exit_codes"] == {"full": 0, "ubsan": 0}
-                  and read_json(folder / "pipeline.json") == bundle["pipeline"],
-                  f"{arch} 归档运行来源或状态不一致")
-    kind = "归档数据离线复核" if archived else "原生复测汇总"
+        sources, results = verify_bundle(archive, bundle, identity)
+    else:
+        sources, results = inspect_inputs(inputs, identity, pipeline)
     dest = CI_RESULTS if pipeline else new_folder("replay" if archived else "combined")
-    lines = [f"# LUDP 双架构{kind}", "",
-             f"被测版本 `{identity['project_version']}` · 汇总工具版本 `{read_version(ROOT)}`", "",
-             f"被测源码 SHA-256 `{identity['source_digest']}`", "",
-             "本次仅读取已有记录，未重新执行探针或采集性能数据。" if archived else
-             "本报告合并两台主机分别生成的实测数据，原始记录随报告保存。", "",
-             "**核验通过**。各项结论仅适用于被测版本、记录的运行环境和已执行的用例。", "",
-             "## 功能与正确性", "",
-             "F1–F7、A2–A5 由各架构严格模式逐项核验。A1 由两架构相同源码及四份通过的报告联合判定。", "",
-             "| 架构 | 严格模式 | UBSan | A3 核验调用数 | 最大区间偏差 (ns) |",
-             "| --- | --- | --- | ---: | ---: |"]
-    for arch, info in results.items():
-        if not pipeline:
-            check(dest not in sources[arch].resolve().parents and sources[arch].resolve() not in dest.parents,
+    if not pipeline:
+        for arch, folder in sources.items():
+            check(dest not in folder.resolve().parents and folder.resolve() not in dest.parents,
                   "输入和输出目录不能嵌套")
-            shutil.copytree(sources[arch], dest / arch, symlinks=True)
-            check(checksums(dest / arch) == checksums(sources[arch]), "复制期间结果发生变化")
-        links = [f"[{p['passed']} PASS / {p['skipped']} SKIP]({arch}/{p['path']})"
-                 for p in (info["full"], info["ubsan"])]
-        m = info["event_metrics"]
-        lines.append(f"| {arch} | {' | '.join(links)} | {m['calls_verified']} | {m['maximum_interval_skew_ns']} |")
-    lines += ["", "UBSan 的三项跳过为性能、内核对照与真实合流，均已在严格模式核验。",
-              "", "## 五轮 getpid 基准", "",
-              "每轮每种模式调用 1,000,000 次。增量取同轮减去基线后的中位数，延迟取用户态样本最大值。", "",
-              "| 架构 | 基线 (ns) | 入口增量 (ns) | 入口加返回增量 (ns) | 内核增量 (ns) | 插入 (ms) | 移除 (ms) | 完整清理 (ms) |",
-              "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
-    for arch, info in results.items():
-        ns, ms = info["overhead_ns"], info["max_latency_ms"]
-        lines.append(f"| {arch} | {info['median_ns']['baseline']:.3f} | {ns['entry']:.3f} | {ns['return']:.3f} | {ns['uprobe']:.3f} | "
-                     f"{ms['insert']:.3f} | {ms['remove']:.3f} | {ms['cleanup']:.3f} |")
-    lines += ["", "两种用户态增量均须低于 1,000 ns，插入、移除和完整清理均须低于 10 ms。",
-              "", "[结构化结果](summary.json) · [文件校验清单](SHA256SUMS)"]
-    if pipeline:
-        lines[2:2] = provenance(pipeline)
-    write_json(dest / "summary.json", dict(pipeline=pipeline, kind="archive-replay" if archived else "native-merge",
-               status="PASS", requirements=dict.fromkeys(REQUIREMENTS, "PASS"), architectures=results, **identity))
-    (dest / "report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+            shutil.copytree(folder, dest / arch, symlinks=True)
+            verify_files(dest / arch)
+            check(checksums(dest / arch) == checksums(folder), "复制期间结果发生变化")
+    summary = dict(pipeline=bundle["pipeline"] if archived else pipeline,
+                   kind="archive-replay" if archived else "native-merge",
+                   status="PASS", requirements=dict.fromkeys(REQUIREMENTS, "PASS"),
+                   architectures=results, **identity)
+    write_json(dest / "summary.json", summary)
+    (dest / "report.md").write_text(report_text(summary), encoding="utf-8")
     seal(dest)
-    print(f"{kind}通过，被测版本 {identity['project_version']}。报告 {dest / 'report.md'}")
-
-
-REPORT_ERRORS = (OSError, ValueError, TypeError, KeyError, AttributeError, subprocess.CalledProcessError)
-
-
-def provenance(pipeline):
-    project = "https://github.com/" + pipeline["GITHUB_REPOSITORY"]
-    sha = pipeline["GITHUB_SHA"]
-    job = f"https://github.com/{pipeline['GITHUB_REPOSITORY']}/actions/runs/{pipeline['GITHUB_RUN_ID']}"
-    return [f"[测试快照]({project}/commit/{sha}) `{sha}`", "",
-            f"[GitHub Actions 运行记录]({job}) · 第 {pipeline['GITHUB_RUN_ATTEMPT']} 次执行", ""]
+    print(f"{'离线复核' if archived else '双架构原生验证'}通过，被测版本 {identity['project_version']}。报告 {dest / 'report.md'}")
 
 
 def ci_report():
-    # Each upstream artifact contains a distinct architecture directory.
     pipeline = pipeline_info()
     CI_RESULTS.mkdir(parents=True, exist_ok=True)
     try:
-        combine([CI_RESULTS / "x86_64", CI_RESULTS / "arm64"], pipeline)
+        combine([CI_RESULTS / arch for arch in ARCH_NAMES], pipeline)
     except REPORT_ERRORS as exc:
-        lines = ["# LUDP 双架构验证未通过", "",
-                 *provenance(pipeline),
-                 f"核验失败，{exc}", "", "以下为本轮已收到的作业报告，缺失或失败的配置不计为通过。", ""]
-        for arch in ("x86_64", "arm64"):
+        identity = describe_sources(ROOT)
+        lines = ["# proj40 轻量级用户态动态探针 · 赛题验收总报告", "",
+                 f"被测版本 **{identity['project_version']}** · **双架构验收未通过**", "",
+                 f"核验失败，{exc}", "", pipeline_link(pipeline), "",
+                 "未完成核验的项目不计为通过。请根据本轮记录定位失败步骤。", "",
+                 "| 架构 | 模式 | 作业状态 | 未通过步骤 |", "| --- | --- | --- | --- |"]
+        for arch, name in ARCH_NAMES.items():
             for profile in PROFILES:
-                reports = list((CI_RESULTS / arch / profile / "ci").glob("*/report.md"))
-                link = (f"[查看报告]({reports[0].relative_to(CI_RESULTS).as_posix()})"
-                        if len(reports) == 1 else "未收到唯一报告，请查看对应作业日志")
-                lines.append(f"- {arch} / {profile} — {link}")
+                path = CI_RESULTS / arch / profile / "summary.json"
+                try:
+                    data = read_json(path)
+                    state = f"[{data['status']}]({arch}/{profile}/summary.json)"
+                    issues = [f"{s['id']} ({s['status']})" for s in data["steps"] if s["status"] != "PASS"]
+                    detail = "、".join(issues) or "—"
+                except REPORT_ERRORS:
+                    state, detail = "无有效记录", "请查阅作业日志"
+                lines.append(f"| {name} | {profile} | {state} | {detail} |")
+        lines += ["", "验收要求包括 F1–F7、A1–A5、上下文与信号、线程安全及 ASLR/PIE。"
+                  "每种架构须完成五轮百万次 getpid 对照和真实合流。用户态增量须低于 1,000 ns，"
+                  "插入与清理均须低于 10 ms，未安装探针时入口不得增加执行路径。"]
         (CI_RESULTS / "report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
         write_json(CI_RESULTS / "summary.json", dict(status="FAIL", reason=str(exc), pipeline=pipeline,
-                                               **describe_sources(ROOT)))
+                                                     **identity))
         seal(CI_RESULTS)
         raise
 

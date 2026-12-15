@@ -104,6 +104,7 @@ def main():
     parser.add_argument('--output', type=Path,
                         default=Path(__file__).resolve().parents[1] / 'artifacts' / 'benchmark')
     parser.add_argument('--require-kernel', action='store_true', help='要求每轮取得内核 uprobe 实测，否则门禁失败')
+    parser.add_argument('--data-only', action='store_true', help='由调用方汇总结果，仅写入原始日志和 JSON')
     args = parser.parse_args()
     root = Path(__file__).resolve().parent
     if not 1 <= args.iterations <= 2_000_000 or not 1 <= args.rounds <= 100:
@@ -132,6 +133,8 @@ def main():
                     transparent_hugepage_policy=read_optional('/sys/kernel/mm/transparent_hugepage/enabled'))
     payload.update(environment=metadata, skipped=skips, **identity)
     (output / 'benchmark.json').write_text(json.dumps(payload, indent=2, ensure_ascii=False) + '\n')
+    if args.data_only:
+        return 0 if payload['passed'] else 1
     lines = ['# getpid 探针性能基准报告', '', f"生成时间：{metadata['date']}", '',
              f"项目版本：`{identity['project_version']}`。", '',
              f"源码内容摘要（SHA-256）：`{identity['source_digest']}`。", '',

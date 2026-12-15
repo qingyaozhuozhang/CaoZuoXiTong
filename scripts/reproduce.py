@@ -16,7 +16,7 @@ import tempfile
 
 from event_merge_demo import verify_streams
 from merge_events import merge_events, parse_events
-from source_identity import describe_sources
+from source_identity import describe_sources, source_digest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "Proj40"))
@@ -320,15 +320,7 @@ def report_text(bundle):
             delta = "—" if mode == "baseline" else f"{info['overhead_ns'][mode]:+.3f}"
             lines.append(f"| {name} | {title} | {info['total_ms'][mode]:.3f} | {info['median_ns'][mode]:.3f} | {delta} |")
     lines += ["", "赛题给出的内核 uprobe 开销约 1,500–3,000 ns，仅作为参考范围。表中使用本轮实测值。", "",
-              "## 5. 评审项目对照", "",
-              "| 项目 | 评分权重 | 评审要点 | 对应材料 |", "| --- | ---: | ---: | --- |",
-              "| 基础功能 | 60% | 50% | 第 1 节 F1–F7 |",
-              "| 正确性 | 25% | 20% | 第 2 节 |",
-              "| 性能指标 | 15% | 15% | 第 3、4 节 |",
-              "| 文档完整性与演示质量 | 15% | 15% | 项目 README 和演示指南，需人工评审 |",
-              "| 进阶功能 | 加分项 | 加分项 | 第 1 节 A1–A5 |", "",
-              "赛题两处百分比合计分别为 115% 与 100%。本报告并列保留两种口径，不折算分数。", "",
-              "## 6. 测试环境与复核材料", ""]
+              "## 5. 测试环境与复核材料", ""]
     for arch, name in ARCH_NAMES.items():
         info = results[arch]
         lines.append(f"- {name} · {info['cpu']} · `{info['platform']}` · [基准样本]({arch}/full/benchmark/benchmark.json)")
@@ -355,6 +347,20 @@ def verify_bundle(folder, bundle, identity):
     return sources, results
 
 
+def replay_identity(bundle, local):
+    """Only an explicitly recorded re-render may use a different report generator."""
+    if "report_generator_sha256" not in bundle:
+        return local
+    measured = bundle["source_sha256"]
+    digest = source_digest(measured)
+    expected = measured.copy()
+    script = "scripts/reproduce.py"
+    check(script in measured, "归档缺少原始报告生成脚本的摘要")
+    expected[script] = bundle["report_generator_sha256"]
+    check(expected == local["source_sha256"], "本地源码或报告生成脚本与归档不符")
+    return dict(project_version=local["project_version"], source_sha256=measured, source_digest=digest)
+
+
 def combine(inputs, pipeline=None):
     archived = not inputs
     identity = describe_sources(ROOT)
@@ -362,6 +368,7 @@ def combine(inputs, pipeline=None):
         archive = ROOT / "docs/archive/current"
         verify_files(archive)
         bundle = read_json(archive / "summary.json")
+        identity = replay_identity(bundle, identity)
         sources, results = verify_bundle(archive, bundle, identity)
     else:
         sources, results = inspect_inputs(inputs, identity, pipeline)
@@ -373,10 +380,11 @@ def combine(inputs, pipeline=None):
             shutil.copytree(folder, dest / arch, symlinks=True)
             verify_files(dest / arch)
             check(checksums(dest / arch) == checksums(folder), "复制期间结果发生变化")
-    summary = dict(pipeline=bundle["pipeline"] if archived else pipeline,
-                   kind="archive-replay" if archived else "native-merge",
-                   status="PASS", requirements=dict.fromkeys(REQUIREMENTS, "PASS"),
-                   architectures=results, **identity)
+    if archived:
+        summary = dict(bundle, kind="archive-replay", architectures=results)
+    else:
+        summary = dict(pipeline=pipeline, kind="native-merge", status="PASS",
+                       requirements=dict.fromkeys(REQUIREMENTS, "PASS"), architectures=results, **identity)
     write_json(dest / "summary.json", summary)
     (dest / "report.md").write_text(report_text(summary), encoding="utf-8")
     seal(dest)

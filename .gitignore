@@ -2,6 +2,6 @@
 /artifacts/
 __pycache__/
 *.py[cod]
-# CI tooling is tracked; only downloaded results and staging directories are local.
+# Keep the report client, ignore downloaded reports and atomic replacements.
 /test/results/
 /test/.ci-results-*/

@@ -1,0 +1,26 @@
+started: 2026-12-15T13:32:14+08:00
+cwd: /home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpk4wy0gia/Proj40
+command: ./event_stream_demo --standalone
+
+READY pid=2627 cpu=0 calls=8
+ludp-getpid      2627/2627 [000] 83.672944810: ludp:getpid_entry: probe_id=1 call_id=1 arg0=0x0 arg1=0x80
+ludp-getpid      2627/2627 [000] 83.673150934: ludp:getpid_return: probe_id=1 call_id=1 retval=0xa43
+ludp-getpid      2627/2627 [000] 83.674216412: ludp:getpid_entry: probe_id=1 call_id=2 arg0=0x0 arg1=0x0
+ludp-getpid      2627/2627 [000] 83.674216783: ludp:getpid_return: probe_id=1 call_id=2 retval=0xa43
+ludp-getpid      2627/2627 [000] 83.675279962: ludp:getpid_entry: probe_id=1 call_id=3 arg0=0x0 arg1=0x0
+ludp-getpid      2627/2627 [000] 83.675280305: ludp:getpid_return: probe_id=1 call_id=3 retval=0xa43
+ludp-getpid      2627/2627 [000] 83.676343649: ludp:getpid_entry: probe_id=1 call_id=4 arg0=0x0 arg1=0x0
+ludp-getpid      2627/2627 [000] 83.676344001: ludp:getpid_return: probe_id=1 call_id=4 retval=0xa43
+ludp-getpid      2627/2627 [000] 83.677407383: ludp:getpid_entry: probe_id=1 call_id=5 arg0=0x0 arg1=0x0
+ludp-getpid      2627/2627 [000] 83.677407724: ludp:getpid_return: probe_id=1 call_id=5 retval=0xa43
+ludp-getpid      2627/2627 [000] 83.678471581: ludp:getpid_entry: probe_id=1 call_id=6 arg0=0x0 arg1=0x0
+ludp-getpid      2627/2627 [000] 83.678471928: ludp:getpid_return: probe_id=1 call_id=6 retval=0xa43
+ludp-getpid      2627/2627 [000] 83.679535329: ludp:getpid_entry: probe_id=1 call_id=7 arg0=0x0 arg1=0x0
+ludp-getpid      2627/2627 [000] 83.679535788: ludp:getpid_return: probe_id=1 call_id=7 retval=0xa43
+ludp-getpid      2627/2627 [000] 83.680599043: ludp:getpid_entry: probe_id=1 call_id=8 arg0=0x0 arg1=0x0
+ludp-getpid      2627/2627 [000] 83.680599381: ludp:getpid_return: probe_id=1 call_id=8 retval=0xa43
+SUMMARY {"pid":2627,"cpu":0,"calls":8,"events":16,"begin_ns":83672941718,"end_ns":83681813051,"overflow":0,"return_missed":0,"runtime_stops":0}
+
+exit_code: 0
+status: PASS
+elapsed_seconds: 0.017

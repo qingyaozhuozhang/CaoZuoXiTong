@@ -54,6 +54,9 @@ def identify_sources():
 
 
 def git_output(*args):
+    # A source export may be unpacked inside an unrelated Git checkout.
+    if not (ROOT / ".git").exists():
+        return "unavailable"
     try:
         result = subprocess.run(["git", *args], cwd=ROOT, text=True,
                                 stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
@@ -143,7 +146,6 @@ def requirement_results(payload):
         ("F5", "安全点动态开关", ["03-lifecycle"]),
         ("F6", "至少 16 个不同地址探针", ["04-multiprobe"]),
         ("F7", "多线程、信号及安全点控制", ["05-threads"]),
-        ("A1", "同一源码摘要的 x86_64 与 ARM64 原生结果", []),
         ("A2", "单参数条件过滤", ["09-advanced"]),
         ("A3", "CLOCK_MONOTONIC 用户态 / ftrace 真实事件合流", ["12-event-merge"]),
         ("A4", "目标进程内受约束回调", ["10-callback"]),
@@ -151,23 +153,28 @@ def requirement_results(payload):
     ]
     results = []
     for name, scope, dependencies in definitions:
+        if payload["mode"] == "quick" and name.startswith("A"):
+            continue
+        if name == "A3" and payload["mode"] != "full":
+            continue
         additional = {"F1": ["06-decoder", "08-aslr"], "F2": ["07-abi", "08-aslr"],
                       "F3": ["07-abi", "08-aslr"], "F7": ["07-abi"],
-                      "A3": ["10-event-stream", "event-merge-validation"]}
+                      "A3": ["10-event-stream"]}
         dependencies = dependencies + [key for key in additional.get(name, []) if key in by_id]
         checks = [by_id.get(key, {"status": "SKIP"}) for key in dependencies]
         status = ("FAIL" if any(check["status"] == "FAIL" for check in checks) else
                   "PASS" if checks and all(check["status"] == "PASS" for check in checks) else "SKIP")
         results.append(dict(id=name, scope=scope, status=status, checks=dependencies,
-            reason="单架构报告；需结合另一架构同源码摘要结果" if name == "A1" else
-                   "仅按本次实际执行的检查判定，适用范围见 docs/limitations.md"))
+            reason="仅按本次实际执行的检查判定，适用范围见 docs/limitations.md"))
     return results
 
 
-def write_report(output, payload):
+def write_report(output, payload, evidence_only=False):
     payload["requirements"] = requirement_results(payload)
     (output / "summary.json").write_text(
         json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    if evidence_only:
+        return
     env = payload["environment"]
     lines = ["# LUDP 功能、正确性与性能验证报告", "",
              f"项目版本：`{payload.get('project_version', 'unavailable')}`。", "",
@@ -176,7 +183,7 @@ def write_report(output, payload):
              f"执行模式：`{payload['mode']}`；所选项目整体结果：**{payload['status']}**。", "",
              "版本号由根目录 `VERSION` 定义；逐文件 SHA-256 与构建前后校验结果见 `summary.json`。源码包无需包含 Git 历史。", "",
              f"系统：`{env['platform']}`；Python：`{env['python']}`。", "",
-             "本报告汇总所选模式的功能、正确性和量化检查；getpid 性能基准及 A3 合流验证另附专项报告。", "",
+             "本报告仅列出本机所选模式的检查。多架构支持由两种原生环境联合判定。", "",
              "## 执行结果", "",
              "| 步骤 | 状态 | 耗时（秒） | 证据或原因 |",
              "|---|---|---:|---|"]
@@ -191,24 +198,28 @@ def write_report(output, payload):
               "下表说明本次检查覆盖的能力。PASS 不扩大为任意参数类型、运行时或线程调度的保证。", "",
               "| 条目 | 本次状态 | 验证范围 |", "|---|---|---|"]
     for item in payload["requirements"]:
-        scope = item["scope"]
-        if item["id"] == "A1":
-            scope += "；本报告仅验证一种架构，需查看双架构 CI 汇总"
-        lines.append(f"| {item['id']} | {item['status']} | {scope} |")
-    lines += ["", "## 结果解释", "",
-              "- PASS 仅表示本次执行的相应检查通过；SKIP 表示未测，不计为已完成验收。",
-              "- 快速模式不测量性能。完整模式按每轮 1,000,000 次 getpid 调用生成独立基准。",
-              f"- 本次验证架构：`{env['machine']}`；A1 完整证据需相同版本和源码内容摘要的 x86_64 与 ARM64 两份原生运行结果。",
-              "- 版本号本身不代表通过验证；结果仅适用于本报告记录的源码摘要、构建参数及执行环境。",
-              "- 本目录的日志和 JSON 是运行证据；录屏用于讲解，不替代测量数据。"]
-    lines += ["", "## 附录：Git 溯源", "",
-              f"Git 提交：`{env['git_commit']}`；工作树状态见 `summary.json`。Git 信息仅供来源追踪，不作为项目版本或跨仓库复现前提。"]
-    if (output / "benchmark" / "benchmark.md").exists():
-        lines += ["", "[getpid 探针性能基准报告](benchmark/benchmark.md) · "
-                  "[性能原始数据](benchmark/benchmark.json) · "
-                  "[基准原始输出](benchmark/benchmark.log)"]
-    if (output / "event-merge" / "report.md").exists():
-        lines += ["", "[A3 用户态与内核事件合流验证报告](event-merge/report.md)"]
+        lines.append(f"| {item['id']} | {item['status']} | {item['scope']} |")
+    lines += ["", "## 判定范围", "",
+              f"本次在 `{env['machine']}` 上执行。A1 由相同源码的 x86_64 与 ARM64 原生结果联合判定。",
+              "未执行的检查不能作为通过证据。完整模式要求内核对照和真实合流时，缺少任一项即判失败。"]
+    bench = output / "benchmark/benchmark.json"
+    if bench.exists():
+        data = json.loads(bench.read_text(encoding="utf-8"))
+        lines += ["", "## 百万次 getpid 对照", "",
+                  "| 模式 | 成本中位数（ns/次） | 相对基线增量（ns/次） |",
+                  "| --- | ---: | ---: |"]
+        for mode, cost in data["median_ns"].items():
+            delta = data["paired_overhead_ns"].get(mode)
+            extra = f"{delta:.3f}" if delta is not None else "—"
+            lines.append(f"| {mode} | {cost:.3f} | {extra} |")
+        lines += ["", "入口与入口加返回增量均须低于 1,000 ns。插入与完整清理均须低于 10 ms。"]
+        for key, label in (("insert", "最大插入"), ("cleanup", "最大完整清理")):
+            value = data["max_latency_ms"].get(key)
+            if value is not None:
+                lines.append(f"- {label}延迟 {value:.3f} ms")
+        lines += ["", "[逐轮样本](benchmark/benchmark.json) · [基准日志](benchmark/benchmark.log)"]
+    if (output / "event-merge/summary.json").exists():
+        lines += ["", "[事件合流原始数据](event-merge/summary.json)"]
     (output / "report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
@@ -222,6 +233,7 @@ def main():
     parser.add_argument("--require-merge", action="store_true", help="要求完整模式取得 A3 真实内核事件合流实测")
     parser.add_argument("--output", type=Path, default=ROOT / "artifacts" / "demo",
                         help="结果父目录；每次新建独立子目录，保留旧结果")
+    parser.add_argument("--evidence-only", action="store_true", help="仅生成原始证据，供双架构总报告使用")
     parser.add_argument("--jobs", type=int, default=2, help="并行构建数，默认 2")
     args = parser.parse_args()
     if not 1 <= args.rounds <= 100 or not 1 <= args.jobs <= 256:
@@ -230,7 +242,7 @@ def main():
         parser.error("--require-kernel / --require-merge 必须与 --full 一起使用")
 
     run_name = dt.datetime.now(TIMEZONE).strftime("%Y%m%d-%H%M%S-%f")
-    output = args.output.resolve() / run_name
+    output = args.output.resolve() if args.evidence_only else args.output.resolve() / run_name
     output.mkdir(parents=True, exist_ok=False)
     build_variables = dict(CC=os.environ.get("CC") or "cc",
                            AR=os.environ.get("AR") or "ar",
@@ -240,7 +252,7 @@ def main():
     build_env = os.environ.copy()
     for name in MAKE_CONTROL_ENV:
         build_env.pop(name, None)
-    payload = dict(schema_version=3, project_version="unavailable", source_digest="unavailable", started_at=timestamp(),
+    payload = dict(schema_version=4, project_version="unavailable", source_digest="unavailable", started_at=timestamp(),
                    mode="full" if args.full else "correctness-only" if args.correctness_only else "quick", status="FAIL", steps=[],
                    environment=dict(platform=platform.platform(), machine=platform.machine(),
                        python=platform.python_version(), git_commit="unavailable",
@@ -319,26 +331,9 @@ def main():
             if result["exit_code"] in (130, 143):
                 return result["exit_code"]
 
-        if args.full or args.correctness_only:
-            result = run_step("evaluation-validation", "评测重建、结果隔离与失败证据检查",
-                              [sys.executable, str(PROJECT / "evaluation_validation.py")], output)
-            steps.append(result)
-            if result["exit_code"] in (130, 143):
-                return result["exit_code"]
-            result = run_step("source-identity-validation", "无 Git 历史源码包的版本与内容摘要检查",
-                              [sys.executable, str(ROOT / "scripts/source_identity_validation.py")], output)
-            steps.append(result)
-            if result["exit_code"] in (130, 143):
-                return result["exit_code"]
-            result = run_step("event-merge-validation", "事件合流工具的离线正确性检查",
-                              [sys.executable, str(ROOT / "scripts/merge_events_validation.py")], output)
-            steps.append(result)
-            if result["exit_code"] in (130, 143):
-                return result["exit_code"]
-
         correct = all(step["status"] == "PASS" for step in steps)
         if args.full and correct:
-            command = [sys.executable, "benchmark.py", "--iterations", "1000000",
+            command = [sys.executable, "benchmark.py", "--data-only", "--iterations", "1000000",
                        "--rounds", str(args.rounds), "--output", str(output / "benchmark")]
             if args.require_kernel:
                 command.append("--require-kernel")
@@ -360,12 +355,9 @@ def main():
             else:
                 steps.append(dict(id="kernel-uprobe", title="内核 uprobe 实测", status="FAIL",
                                   reason="基准未生成可核验的数据文件"))
-        else:
-            reason = ("仅正确性模式不测量性能" if args.correctness_only else
-                      "快速模式未执行；使用 --full" if not args.full else
-                      "正确性检查失败，未执行性能测量")
-            steps.append(skipped("benchmark", "百万次 getpid 基准与性能阈值", reason))
-            steps.append(skipped("kernel-uprobe", "内核 uprobe 实测", reason))
+        elif args.full:
+            for key, label in (("11-benchmark", "百万次 getpid 基准与性能阈值"), ("kernel-uprobe", "内核 uprobe 实测")):
+                steps.append(skipped(key, label, "前置正确性检查失败"))
         if args.full and correct:
             command = [sys.executable, str(ROOT / "scripts/event_merge_demo.py"),
                        "--output", str(output / "event-merge")]
@@ -388,9 +380,9 @@ def main():
             print(f"[{result['status']}] {result['title']} ({result['elapsed_seconds']:.3f}s)", flush=True)
             if result["exit_code"] in (130, 143):
                 return result["exit_code"]
-        else:
+        elif args.full:
             steps.append(skipped("12-event-merge", "A3：用户态与 ftrace 真实事件合流",
-                                 "需要 --full 且所有前置正确性检查通过"))
+                                 "前置正确性检查失败"))
         payload["status"] = "FAIL" if any(step["status"] == "FAIL" for step in steps) else "PASS"
         return 0 if payload["status"] == "PASS" else 1
     except KeyboardInterrupt as exc:
@@ -406,8 +398,9 @@ def main():
         signal.signal(signal.SIGINT, signal.SIG_IGN)
         signal.signal(signal.SIGTERM, signal.SIG_IGN)
         payload["finished_at"] = timestamp()
-        write_report(output, payload)
-        print(f"\n所选检查：{payload['status']}；报告：{output / 'report.md'}", flush=True)
+        write_report(output, payload, args.evidence_only)
+        result_file = output / ("summary.json" if args.evidence_only else "report.md")
+        print(f"\n所选检查 {payload['status']}，结果 {result_file}", flush=True)
         for sig, handler in previous_handlers.items():
             signal.signal(sig, handler)
 

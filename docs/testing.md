@@ -1,6 +1,74 @@
 # 测试与量化验收规范
 
-本页说明 LUDP 在 Linux x86_64（System V AMD64 ABI）和 ARM64（AAPCS64）上的功能、正确性和性能验证方法。第 1 节列出赛题条目和对应检查，第 6 节给出两种架构的归档结果。
+## 双架构复测与报告下载
+
+在项目根目录运行以下命令，即可获取当前源码在 Linux x86_64 和 ARM64 上的验收报告。GitLab、GitHub 仓库和解压后的源码包均可使用。
+
+**首次使用**　安装 Python 3.9+、Git 和 [GitHub CLI](https://cli.github.com/)，登录有权访问测试仓库的账号。
+
+```bash
+gh auth login --hostname github.com --web
+```
+
+**日常复测**　[复测脚本](../test/github_report.py)优先复用相同源码快照的结果。快照有变化时，脚本会将清单内的文件上传到 GitHub 测试分支，**包括尚未提交的修改**。
+
+```bash
+python3 test/github_report.py
+```
+
+如需本机 HTTP 代理，改用以下命令，端口按实际配置填写。
+
+```bash
+python3 test/github_report.py --proxy http://127.0.0.1:7890
+```
+
+**查看结果**　命令完成后直接打开[赛题验收总报告](archive/current/report.md)，无需 `git pull`。脚本同步更新随仓库提交的 `docs/archive/current/` 和 Git 忽略的 `test/results/`，每处只保留最新一轮。归档变更由项目维护者提交。
+
+[离线复核](#6-双架构归档结果)使用 `python3 scripts/reproduce.py replay` 校验归档与源码的一致性，在本地重算既有数据，无需上传源码或重新采样。
+
+### 上传范围与可选参数
+
+默认测试仓库为 [qingyaozhuozhang/CaoZuoXiTong](https://github.com/qingyaozhuozhang/CaoZuoXiTong)，专用分支为 `ludp-validation`。该分支保留历次测试快照，公开仓库的快照也会公开。首次上传需要仓库启用 Actions，账号具有写入分支和更新工作流的权限。
+
+脚本在临时目录中创建独立 Git 仓库，仅复制 `VERSION`、`LICENSE`、构建文件、实现源码、验证程序、评测脚本及 [CI 工作流](../.github/workflows/ci.yml)。项目历史、文档、下载结果、构建产物和本机配置均不上传。当前项目的分支、暂存区和远程地址保持不变。
+
+| 使用场景 | 命令 |
+| --- | --- |
+| 本地查看实际文件清单，不联网 | `python3 test/github_report.py --dry-run` |
+| 只允许获取相同快照的结果，不提交代码 | `python3 test/github_report.py --download-only` |
+| 重新测量同一版本或重新生成过期产物 | `python3 test/github_report.py --fresh` |
+| 指定具有写入权限的 GitHub 仓库 | `python3 test/github_report.py --repo OWNER/REPO` |
+
+只读账号仅可下载与工作区文件清单及内容完全匹配的快照结果。默认等待 2,700 秒，可用 `--timeout` 调整。超时后重新执行同一命令即可继续查询。网络或授权失败时，先检查 `gh auth status` 和本机代理。
+
+### 运行流程与结果判定
+
+| 阶段 | 执行环境 | 核验内容 |
+| --- | --- | --- |
+| 快照 | 当前工作区的临时副本 | 对照上传清单和摘要，复用相同文件树，或向测试分支追加一次提交 |
+| `native` | `ubuntu-24.04`、`ubuntu-24.04-arm` | 两种原生架构检出同一测试提交，各自运行严格 full 和 UBSan |
+| `report` | GitHub 托管 Linux | 核对提交、运行编号、执行次数、构建前后源码、日志与配置，重算性能和事件合流指标 |
+| 下载与归档 | 工作区 | 按本次提交和运行编号下载 `ludp-report-<运行编号>-<执行次数>`，校验后同步替换两份结果 |
+
+严格模式（`full`）执行五轮百万次基准，并要求取得内核 uprobe 对照数据和真实 ftrace 合流记录。工作流仅在临时托管运行器上为该模式申请所需权限。UBSan 以普通用户身份执行正确性检查。两种配置分别在独立副本中构建。源码摘要覆盖 `VERSION`、`Proj40/Makefile`、C/汇编源码、头文件和评测脚本，不含平台元数据。测试提交标识仅用于查找本轮运行。
+
+退出码 `0` 表示完整验证通过，`1` 表示已获取本轮失败报告，`2` 表示同步未完成。通过来源及完整性校验的失败报告也会更新归档，以便定位本轮问题。产物缺失、下载异常、校验不符或等待期间源码变化时保留原有报告。失败证据可在 [Actions](https://github.com/qingyaozhuozhang/CaoZuoXiTong/actions/workflows/ci.yml) 对应运行的 **Artifacts** 查阅。工作流配置的保留期为 14 天。
+
+### 在两台原生 Linux 主机上复测
+
+无需 GitHub 写权限即可从同一份源码包复测。在原生 Linux x86_64 和 ARM64 上分别执行以下命令。依赖见[演示指南](demo.md#1-常用运行方式)，另需 UBSan 运行库、内核 uprobe 及独立 tracefs 实例访问权限。
+
+```bash
+python3 scripts/reproduce.py run
+```
+
+将两台机器输出的完整结果目录复制到同一台机器，保留各自的 `run.json` 和 `SHA256SUMS`。在同版本源码根目录指定两个目录的实际路径，例如将它们分别放到 `/tmp/ludp/x86_64` 和 `/tmp/ludp/arm64` 后运行以下命令。
+
+```bash
+python3 scripts/reproduce.py merge /tmp/ludp/x86_64 /tmp/ludp/arm64
+```
+
+新报告位于 `artifacts/reproduction/combined-<时间>/`。内核条件不足时严格验证失败。
 
 ## 1. 功能与证据矩阵
 
@@ -13,15 +81,15 @@
 | F5 动态开关 | 开启、关闭、再开启后分别核对事件数和业务返回值；重复开关幂等 | [probe_lifecycle_validation.c](../Proj40/probe_lifecycle_validation.c) | 在应用协调的安全点修改代码；关闭后旧事件仍可被消费，在途返回仍可完成 |
 | F6 多探针 | 16 个不同函数地址与第 17 个同地址入口探针共存；逐 ID 核验；另验证 80 项同地址链 | [multiprobe_validation.c](../Proj40/multiprobe_validation.c) | 注册表上限 256；同地址叠加只支持入口模式，返回探针有互斥约束 |
 | F7 多线程 | 运行后创建四线程；附加已有四线程；主线程活跃/futex 阻塞；线程退出回收；64 次信号与暂停竞争 | [probe_abi_validation.c](../Proj40/probe_abi_validation.c)、[thread_signal_validation.c](../Proj40/thread_signal_validation.c) | 目标进程可多线程；同一 `ludp_ctx` 使用单控制线程和单事件消费者；全线程暂停不替代应用安全点 |
-| A1 多架构 | x86_64、ARM64 后端及对应 ABI/指令用例；需联合核对相同源码的两种原生结果 | [CI 矩阵](../.github/workflows/ci.yml)、[系统设计](architecture.md) | 交叉编译和模拟器仅作开发检查；两种原生 runner 的相同源码内容结果共同构成验收证据 |
+| A1 多架构 | x86_64、ARM64 后端及对应 ABI/指令用例；需联合核对相同源码的两种原生结果 | [原生复测工作流](../.github/workflows/ci.yml)、[系统设计](architecture.md) | 交叉编译和模拟器仅作开发检查；两种原生架构须使用同一份源码完成验收 |
 | A2 条件探针 | EQ、NE、MASK_EQ、LT、LE、GT、GE 与第六个参数过滤；按预期参数集合核对事件 | [probe_extensions_validation.c](../Proj40/probe_extensions_validation.c) | 单参数、单条件、无符号 64 位比较；不自动解引用字符串或指针 |
-| A3 事件格式与合流 | TSC/CNTVCT 换算到 `CLOCK_MONOTONIC`；真实用户态事件与 ftrace getpid 事件合流检查计数、TID、CPU 和时间关系 | [event_merge_demo.py](../scripts/event_merge_demo.py)、[merge_events.py](../scripts/merge_events.py) | 使用独立 tracefs instance 和单 CPU 短会话；真实采集与离线解析检查分开，不覆盖长期漂移及所有 perf/kprobe 格式 |
+| A3 事件格式与合流 | TSC/CNTVCT 换算到 `CLOCK_MONOTONIC`；真实用户态事件与 ftrace getpid 事件合流检查计数、TID、CPU 和时间关系 | [event_merge_demo.py](../scripts/event_merge_demo.py)、[merge_events.py](../scripts/merge_events.py) | 使用独立 tracefs instance 和单 CPU 短会话；离线复核使用同一轮真实事件，不覆盖长期漂移及所有 perf/kprobe 格式 |
 | A4 目标进程内调用 | 回调上下文、过滤、热更新、非法地址拒绝并保持旧状态、活跃回调 `EBUSY`；主动破坏 GPR/浮点状态后核对业务结果；x86_64 检查 AVX 高半区，ARM64 检查 Q0–Q31 高半区及 FPCR/FPSR | [callback_validation.c](../Proj40/callback_validation.c)、[avx_state_sentinel.S](../Proj40/avx_state_sentinel.S)、[simd_state_aarch64.S](../Proj40/simd_state_aarch64.S) | 回调须短小、非阻塞、正常返回；不保存 AMX/SVE/SME；AVX 子用例受硬件条件限制，ARM64 固定宽度 SIMD 子用例为必测 |
-| A5 热更新 | 保持 probe ID；模式/过滤/启停/回调更新；版本号递增与幂等；非法配置不改变旧配置 | [probe_extensions_validation.c](../Proj40/probe_extensions_validation.c)、[callback_validation.c](../Proj40/callback_validation.c) | 应用安全点更新；用例覆盖配置拒绝与状态保持，不等价全部系统调用失败位置的故障注入 |
+| A5 热更新 | 保持 probe ID；模式/过滤/启停/回调更新；版本号递增与幂等；非法配置不改变旧配置 | [probe_extensions_validation.c](../Proj40/probe_extensions_validation.c)、[callback_validation.c](../Proj40/callback_validation.c) | 应用安全点更新；用例覆盖配置拒绝与状态保持，未覆盖所有系统调用失败位置的故障注入 |
 
 ## 2. 正确性检查
 
-默认 `make check` 运行以下 9 个 C 验证程序及 `probe_demo`、`event_stream_demo --standalone`，任一程序返回非零即停止验收。Python 报告门禁与事件合流工具的离线检查另列于第 5 节；它们不能替代原生 C/汇编执行或真实内核事件采集。
+默认 `make check` 运行以下 9 个 C 验证程序及 `probe_demo`、`event_stream_demo --standalone`，任一程序返回非零即停止验收。第 5.5 节说明真实内核事件采集，归档复核见第 6 节。
 
 | 程序 | 核心检查 | 可观测判据 |
 |---|---|---|
@@ -34,18 +102,18 @@
 | `thread_signal_validation` | 已有线程附加、futex 阻塞、退出清理和信号转发 | 两种线程状态及信号竞争检查均通过 |
 | `api_contract_validation` | 公共 API 空指针/非法参数/`errno` 契约；主程序符号解析 | `public API/ELF contract: PASS` |
 | `aslr_pie_validation` | 8 次独立 exec，校验 PIE/动态库符号、实参、返回和入口恢复 | 两种映射地址均变化，全部调用通过 |
-| `probe_demo` | 动态库入口、六参数、整数与浮点返回的可读演示 | 演示程序退出码为 0，输出对应数值 |
+| `probe_demo` | 展示动态库入口、六参数及整数与浮点返回值 | 演示程序退出码为 0，输出对应数值 |
 | `event_stream_demo --standalone` | 固定 CPU 的真实 getpid 用户态事件导出，8 次调用 | 16 条入口/返回事件，调用配对、TID、返回值正确且无丢失；不代表已采集内核事件 |
 
 ABI 哨兵按架构选择：[abi_state_sentinel.S](../Proj40/abi_state_sentinel.S) 对比 x86_64 通用寄存器、RFLAGS、x87/SSE 及 red zone；[abi_state_aarch64.S](../Proj40/abi_state_aarch64.S) 对比 ARM64 X0–X30、SP、NZCV、FPCR/FPSR 与 Q0–Q31 共 800 字节快照。十参数函数同时覆盖 ARM64 的 X6/X7 和第 9、10 个栈参数。A4 另验证回调扰动后的向量现场。AVX-512 没有独立的寄存器哨兵回归，不能由 AVX 子用例推导其全部状态已实测。`probe_abi_validation` 中的 `tiny_target` 为负向入口用例：x86_64 使用过短 RET，ARM64 使用不支持的 SVC；拒绝信息应结合套件最终退出码判断。ARM64 普通 RET 本身可搬迁。
 
-`callback_validation` 单独打印 AVX 子项的 PASS/FAIL，CPU/OS 不支持 AVX 时明确打印 SKIP。套件成功不消除该硬件条件下的跳过项。ARM64 分支使用固定宽度 SIMD 验证，必须打印对应 PASS，不能用 AVX 不可用代替 ARM64 的现场恢复检查。本次 x86_64 两组均记录 AVX PASS，ARM64 两组均记录 SIMD PASS。
+`callback_validation` 分架构验证向量寄存器恢复。x86_64 在 CPU 和操作系统支持 AVX 时执行专项检查，否则该子项标记为 `SKIP`，不计入 AVX 覆盖范围。ARM64 的固定宽度 SIMD 检查为必测项。各配置的执行结果见 `10-callback.log`。
 
-ASLR/PIE 由 [aslr_pie_validation.c](../Proj40/aslr_pie_validation.c) 验证：8 次独立 `exec`，分别按目标的实际布局解析主程序和动态库符号，并检查两个映射的装载地址确实发生变化；每轮核验参数、返回和入口恢复。当前四个作业均通过 8 轮检查，未覆盖所有 ELF 变体或会话中途 exec 迁移。UBSan 使用 `-fsanitize=undefined -fno-sanitize-recover=all`，本次两架构全部正确性步骤通过，未出现 sanitizer 诊断；它只检查已执行的 C 路径，不覆盖汇编语义或所有并发时序。
+ASLR/PIE 由 [aslr_pie_validation.c](../Proj40/aslr_pie_validation.c) 验证：8 次独立 `exec`，分别按目标的实际布局解析主程序和动态库符号，并检查两个映射的装载地址确实发生变化；每轮核验参数、返回和入口恢复。该用例不覆盖所有 ELF 变体或会话中途 exec 迁移。UBSan 使用 `-fsanitize=undefined -fno-sanitize-recover=all`，只检查已执行的 C 路径，不覆盖汇编语义或所有并发时序。
 
 ## 3. 量化指标与统计口径
 
-基准实现为 [getpid_benchmark.c](../Proj40/getpid_benchmark.c)，汇总与门禁实现为 [benchmark.py](../Proj40/benchmark.py)。标准配置为每种模式 5 轮、每轮 1,000,000 次 `getpid`；每个子进程计时前预热 10,000 次，各轮轮换模式顺序。基准用 `CLOCK_MONOTONIC` 记录整段循环总耗时，计时后读取事件。
+[getpid_benchmark.c](../Proj40/getpid_benchmark.c) 采集基准样本，[benchmark.py](../Proj40/benchmark.py) 计算统计量并核对验收阈值。标准配置为每种模式 5 轮、每轮 1,000,000 次 `getpid`；每个子进程计时前预热 10,000 次，各轮轮换模式顺序。基准用 `CLOCK_MONOTONIC` 记录整段循环总耗时，计时后读取事件。
 
 | 模式 | 目标进程状态 | 每轮预期事件数 |
 |---|---|---:|
@@ -55,7 +123,7 @@ ASLR/PIE 由 [aslr_pie_validation.c](../Proj40/aslr_pie_validation.c) 验证：8
 | `return` | 用户态入口与返回探针 | 2,000,000 |
 | `uprobe` | 内核 uprobe PMU，采样 IP/TID 并读取命中计数 | 命中计数 1,000,000 |
 
-单轮单位成本与成对增量按下式计算：
+单次调用成本与同轮增量的计算公式如下。
 
 ```text
 ns_per_call(mode, round) = total_ns(mode, round) / iterations
@@ -63,34 +131,34 @@ overhead(mode, round) = ns_per_call(mode, round) - ns_per_call(baseline, round)
 paired_overhead_ns(mode) = median(overhead(mode, round))
 ```
 
-报告中的增量是“同轮相减后取中位数”，不必等于两个模式中位数之差。`return` 的成本对应一次函数调用包含入口和返回两个事件，不能直接标成单条事件成本。
+报告先计算各轮相对基线的差值，再取差值中位数。该统计量可能与两组中位数之差不同。`return` 模式按一次函数调用统计，开销包含入口和返回两条事件。
 
 | 赛题指标 | 当前量化方式 | 判定与解释 |
 |---|---|---|
-| 单次探针开销 `<1000 ns` | `entry`、`return` 的 `paired_overhead_ns` | 两者分别严格小于 1000；未量化带 A2 过滤、A4 任意回调或大量同地址链的开销 |
-| 插入延迟 `<10 ms` | 每次 `ludp_probe_add_ex` 的 `insert_ms` | 所有 `entry`、`return` 样本的最大值严格小于 10；不含 `attach_ms` |
-| 清理延迟 `<10 ms` | `cleanup_ms` 从开始 remove 到 detach 完成，含入口恢复校验 | 所有 entry / return 样本完整清理最大值严格小于 10；同时保留 `remove_ms` 与 `detach_ms`，不把会话释放排除在门禁外 |
-| 无探针触发时零开销 | `inert` 检查入口字节不变并报告与基线的差值；F5 检查禁用后恢复原字节 | 证明没有探针跳转路径；不能要求含调度噪声的实测差值恰好为 0，也不表示控制进程和已分配内存无资源占用 |
+| 单次探针开销 `< 1,000 ns` | `entry`、`return` 的 `paired_overhead_ns` | 两种模式均须低于 1,000 ns。该指标不涵盖 A2 过滤、任意 A4 回调及长同地址链 |
+| 插入延迟 `< 10 ms` | 每次 `ludp_probe_add_ex` 的 `insert_ms` | 两种用户态模式的最大值须低于 10 ms，附加耗时 `attach_ms` 单独统计 |
+| 清理延迟 `< 10 ms` | `cleanup_ms` 覆盖移除、入口恢复校验及会话分离 | 两种用户态模式的最大值须低于 10 ms。另列 `remove_ms` 和 `detach_ms` |
+| 无探针触发时零开销 | `inert` 核验入口字节并测量相对基线的差值。F5 核验禁用后原始指令的恢复情况 | 目标入口无新增探针跳转。计时差可能包含调度噪声，控制进程和会话仍占用资源 |
 | 运行结果正确 | 返回值累计和、事件数、返回值、入口恢复、退出状态 | 样本 `status=PASS`；用户态模式要求 `drops=0`、`missed=0`、`stops=0` |
-| F4 无远程映射残留 | 独立 `probe_lifecycle_validation` 检查会话拥有的地址区间 | 不以移除耗时替代映射检查，也不据此宣称所有错误路径或无限时长运行均无泄漏 |
+| F4 无远程映射残留 | `probe_lifecycle_validation` 核对会话分配的映射区间 | 会话分离后，受测区间内无该会话分配的残留映射。结论限于实际执行的生命周期用例 |
 
-性能通过要求 `getpid` 入口与入口加返回的增量，以及插入、移除和完整清理延迟分别达到阈值。`cleanup_ms` 为从移除开始，经过原始入口字节核验，至 `ludp_detach` 返回的连续计时。附加会话和等待应用安全点的时间另计。
+各轮样本须完整，`entry` 和 `return` 两种模式的额外开销均须低于规定上限。插入、移除和完整清理延迟分别检查。附加会话和等待应用安全点的时间单独统计。
 
-事件环默认容量为 `2^22` 条，远程布局为每槽 128 字节事件与 8 字节就绪标记，合计约 544 MiB 虚拟地址空间，另有头部和代码区；按需触页决定实际驻留内存。百万次返回基准计时结束后才消费事件，至少需容纳 2,000,000 条事件。不要沿用短演示的低容量 `LUDP_RING_CAP` 配置，否则应按溢出失败处理。事件区首次触页成本包含在本基准时间中。
+事件环默认容量为 `2^22` 条，远程布局为每槽 128 字节事件与 8 字节就绪标记，合计约 544 MiB 虚拟地址空间，另有头部和代码区；按需触页决定实际驻留内存。百万次返回基准计时结束后才消费事件，至少需容纳 2,000,000 条事件。正式基准采用默认容量。若 `LUDP_RING_CAP` 设置过低导致溢出，该轮样本判定为失败。事件区首次触页成本包含在本基准时间中。
 
-当前实现在所有暂停线程均确认未启用 seccomp 时，对至少 2 MiB 的事件环请求 `MADV_HUGEPAGE`，以降低首次触页及最终页表回收成本。内核可忽略或拒绝该建议；事件容量与正确性要求保持不变。`LUDP_HUGEPAGES=0` 可关闭建议，便于在同机复测普通页路径。启用 seccomp 或无法读取策略时跳过建议；独立受控用例禁止 madvise 并核验目标正常退出。基准记录该环境变量和透明大页策略，不能仅凭配置推断实际使用了大页，也不能将不支持大页解释为允许放宽清理阈值。
+当前实现在所有暂停线程均确认未启用 seccomp 时，对至少 2 MiB 的事件环请求 `MADV_HUGEPAGE`，以降低首次触页及最终页表回收成本。内核可忽略或拒绝该建议；事件容量与正确性要求保持不变。`LUDP_HUGEPAGES=0` 可关闭建议，便于在同机复测普通页路径。启用 seccomp 或无法读取策略时跳过建议；独立受控用例禁止 madvise 并核验目标正常退出。基准记录环境变量和内核策略。实际大页分配由内核决定，普通页和大页配置采用相同的清理延迟阈值。
 
 ## 4. 标准三组对照与事件合流
 
-赛题要求的“无探针 / 内核 uprobe / 用户态探针”对应 `baseline`、`uprobe` 与 `entry`；`return` 是额外的入口加返回测量。当前程序已提供三组执行入口，但内核 PMU 设备、内核配置或权限不可用时会记录 `SKIP uprobe: ...`。
+无探针、内核 uprobe 和用户态探针三组标准对照分别对应 `baseline`、`uprobe` 和 `entry`。`return` 补充测量入口与返回的合计成本，`inert` 用于检查仅附加会话时的入口执行路径。
 
-普通运行允许内核组跳过，仍可判定用户态路径与基础阈值；只有加上 `--require-kernel` 且取得全部 5 轮内核样本，才完成本基准定义的三组对照。本次两架构各取得 5/5 轮内核样本。内核对照结果采用第 6 节的实际数据，赛题给出的 1500–3000 ns 参考范围不替代实测。
+普通模式下，若内核 PMU、系统配置或权限不满足采集条件，内核组标记为 `SKIP`。此时仅可评价已测的用户态路径。严格对照须启用 `--require-kernel` 并取得全部 5 轮内核样本。赛题给出的 1,500–3,000 ns 为内核 uprobe 的参考范围。
 
-两条采集路径的工作量仍有差异：用户态组保存参数/返回信息并核验全部事件；内核组采样 IP/TID，perf ring 可能溢出，但通过计数器核验命中总数。该对照展示当前实现配置的函数调用成本，不等价相同事件字段、相同输出吞吐和零丢包下的严格比较。正式报告应保留此差异及内核权限环境。
+用户态组保存参数或返回信息并核验全部事件。内核组采样 IP/TID，通过计数器核验命中总数，perf 环形缓冲区可能发生溢出。由于记录字段和消费方式不同，基准仅对比各配置的函数调用成本，未比较相同输出负载下的事件吞吐量。
 
-A3 分为三个层次：`probe_extensions_validation` 检查格式与约 ±1 秒的时间范围；`merge_events_validation.py` 使用离线样本检查解析、纳秒整数排序、配对和失败处理；`event_merge_demo.py` 才采集同一目标的真实用户态与 ftrace `sys_enter_getpid` 事件。第三项默认固定单 CPU、调用 100 次，要求 100 条入口、100 条返回和 100 条内核事件，核验 TID、CPU、唯一 call_id、时间单调性及两路无丢失。默认允许内核事件超出对应入口/返回区间最多 100,000 ns，保留实际最大偏差；这不是探针执行开销阈值。
+`probe_extensions_validation` 检查 A3 事件格式及约 ±1 秒的时间范围。`event_merge_demo.py` 在固定 CPU 上采集同一批 `getpid` 调用的用户态事件与 ftrace `sys_enter_getpid` 事件。严格模式执行 100 次调用，要求入口、返回及内核事件各 100 条，并核对 TID、CPU、`call_id` 配对、时间单调性和丢失计数。内核事件超出对应入口与返回区间的偏差上限为 100,000 ns。该容差用于事件时间对齐，探针执行开销另行测量。
 
-真实合流使用独立 tracefs instance 的 `mono` 时钟，结束后关闭并删除该实例。本次两架构均完成实际采集，原始用户态事件、内核事件、合流结果及内核缓冲统计一并归档。验证覆盖同机同次启动的短会话，不证明长期漂移上界、任意 CPU 迁移或所有 perf/kprobe 采集器兼容。输出是 perf-script 风格文本，不是 `perf.data` 二进制文件。
+合流测试使用独立 tracefs 实例的 `mono` 时钟，采集结束后关闭并删除实例。归档保留两路原始事件、perf-script 风格的合流文本及内核缓冲区统计。验证范围限于同一主机、同次系统启动下的单 CPU 短会话，不涵盖长期时钟漂移、跨 CPU 迁移或其他采集器的兼容性。
 
 ## 5. 复现命令
 
@@ -104,26 +172,35 @@ make -C Proj40 -j2 CFLAGS='-O2 -g -Wall -Wextra -Werror -fno-strict-aliasing -pt
 make -C Proj40 check CFLAGS='-O2 -g -Wall -Wextra -Werror -fno-strict-aliasing -pthread'
 ```
 
-Makefile 用 `$(CC) -dumpmachine` 选择架构。跨架构交叉编译只验证构建，不能直接在 x86_64 上执行 ARM64 产物作为原生验收；切换编译器架构或 sanitizer 配置前需清理产物。单项复核可在 `Proj40/` 中执行上述验证程序。演示使用较小事件环时，应与百万次基准配置分开；正式基准可用 `env -u LUDP_RING_CAP` 恢复默认容量。
+Makefile 根据 `$(CC) -dumpmachine` 选择目标架构。交叉编译用于检查构建过程，原生验收须在对应架构上执行。切换编译器目标或检测器选项前须清理已有产物。单项验证程序可在 `Proj40/` 下运行。百万次基准使用 `env -u LUDP_RING_CAP` 恢复默认事件环容量。
 
-需要完整分步日志但不测性能时：
+以下命令仅执行正确性验证并保存分步日志。
 
 ```bash
 python3 scripts/run_demo.py --correctness-only
 ```
 
-该模式运行全部 9 个 C 验证程序、两个演示程序和事件合流工具的离线检查，报告中的性能与真实合流项明确标为 SKIP。快速演示只运行部分功能，不能代替完整正确性回归。
+该模式运行 9 个 C 验证程序和 2 个演示程序。连同环境检查、构建和源码一致性检查，共 14 项。快速演示只运行部分功能，不能代替完整正确性回归。
 
-### 5.2 重新生成当前量化报告
+### 5.2 独立性能评测
 
 ```bash
 env -u LUDP_RING_CAP python3 Proj40/evaluate.py \
   --rounds 5 --iterations 1000000 --output artifacts/validation
 ```
 
-`evaluate.py` 使用 `make -B` 强制重建、运行完整 `make check`，再执行基准。`--output` 指定父目录，实际结果位于其 `<运行时间>/` 子目录，终端会打印完整路径；重复运行不会覆盖上一轮结果。构建参数和日志分别保存在 `build-environment.json`、`build.log`，失败结果同样保留。输出包括 `tests.log`、`benchmark.log`、`benchmark.json` 和 `benchmark.md`。`benchmark.json` 保留环境、每轮样本、跳过原因、成对增量、完整清理最大值和分项 `checks`；`kernel_comparison_complete` 表示内核对照样本完整，`passed` 表示当前运行配置的全部门禁通过。Markdown 用于阅读，日志用于复核原始输出。基准异常结束时应先阅读日志，不能将缺失样本视作 0。
+`evaluate.py` 通过 `make -B` 重新构建，依次执行 `make check` 和性能基准。每轮结果保存在 `--output` 指定的父目录下，子目录以运行时间命名。终端输出完整路径，失败记录同样保留。
 
-具备内核 uprobe 条件的正式三组验收：
+| 文件 | 复核内容 |
+| --- | --- |
+| `build-environment.json`、`build.log` | 构建参数、编译环境及构建日志 |
+| `tests.log`、`benchmark.log` | 正确性检查和基准程序的原始输出 |
+| `benchmark.json` | 测试环境、逐轮样本、跳过原因、配对增量、最大完整清理延迟和分项判定 |
+| `benchmark.md` | 独立性能评测的统计结果 |
+
+`kernel_comparison_complete` 表示内核对照样本是否完整，`passed` 表示当前配置的必测项是否全部通过。缺失样本按未测处理，不参与数值统计。
+
+在支持内核 uprobe 的环境中，通过以下命令执行严格三组对照。
 
 ```bash
 env -u LUDP_RING_CAP python3 Proj40/evaluate.py \
@@ -142,7 +219,7 @@ LDFLAGS='-pthread -fsanitize=undefined -fno-sanitize-recover=all' \
 python3 scripts/run_demo.py --correctness-only
 ```
 
-`run_demo.py`、`evaluate.py` 和 `auto_tune.py` 都强制重新构建并保留实际编译参数，避免复用旧 UBSan 产物。性能测量前应清除自行导出的 sanitizer 编译参数，或显式使用正常优化参数；强制重建不会擅自忽略用户的 `CFLAGS`。直接手工执行 Makefile 时，切换编译器或编译参数仍需先清理。
+`run_demo.py`、`evaluate.py` 和 `auto_tune.py` 按指定的编译选项重新构建并记录实际参数。性能测量前须移除环境变量中的检测器选项，或显式指定常规优化参数。直接使用 Makefile 时，切换编译器或编译参数前须清理构建产物。
 
 ### 5.4 版本对照与本机调优
 
@@ -159,108 +236,34 @@ env -u LUDP_RING_CAP python3 Proj40/auto_tune.py \
 
 版本对照生成 `version_comparison.md`。复制路径调优在独立运行目录生成 `memory_io_tuning.md` 和 `memory_io_tuning.json`，并保留 `bulk-0/`、`bulk-1/` 两组正确性日志和原始基准。每条候选路径通过正确性检查后才参与选择。缺少 `cleanup_ms` 的输入报告在对照表中显示为未测。
 
-### 5.5 报告门禁与 A3 专项验证
+### 5.5 A3 事件合流验证
 
-以下工具验证不访问 GitHub，也不需要内核追踪权限：
-
-```bash
-python3 Proj40/benchmark_validation.py
-python3 scripts/merge_events_validation.py
-python3 Proj40/evaluation_validation.py
-python3 scripts/source_identity_validation.py
-```
-
-四项分别检查性能门禁与样本、事件解析与合流、评测重建与失败证据、无 Git 历史源码包的版本读取与内容核验。真实 A3 采集需内核暴露 tracefs instance、`mono` 时钟和 `syscalls:sys_enter_getpid`，并具备相应访问权限：
+真实采集要求内核提供 tracefs 实例、`mono` 时钟和 `syscalls:sys_enter_getpid` 事件，并允许当前用户创建实例。先构建采集程序，再运行合流验证。
 
 ```bash
+make -C Proj40 event_stream_demo
 python3 scripts/event_merge_demo.py --require-kernel
 ```
 
-该命令读取真实采集数据，自动生成独立结果目录；权限或设施缺失时失败并记录原因。GitHub full 作业已准备权限和 tracefs，统一执行 `run_demo.py --full --require-kernel --require-merge`，同时要求三组性能对照和 A3 实测；本地无需为了离线检查修改系统追踪策略。
+该命令保存采集摘要 `summary.json`、两路原始事件、合流结果及内核缓冲统计。权限或设施缺失时返回非零退出码并记录原因。双架构流程将结论写入总报告的 A3 行。
 
-## 6. 当前实测结果与固定材料
+## 6. 双架构归档结果
 
-### 6.1 原生运行结果
+[赛题验收总报告](archive/current/report.md)第 1、2 节逐项列出功能、正确性与对应证据，第 3、4 节将性能实测与赛题阈值对照，第 5 节列出测试环境、基准样本与校验清单。原始数据和日志链接均采用相对于结果包根目录的路径。
 
-以下结果来自 2026-11-29 完成的原生验证，覆盖 `1.1.0-dev`、提交 `b3eb800`。四项作业使用相同的 42 个源码文件。完整源码摘要、运行编号和原始日志见 [双架构验证报告](archive/README.md)。
+| 执行模式 | 各架构的必测项 | 验收条件 |
+| --- | --- | --- |
+| 严格模式 | 14 项共同检查，加上五轮百万次基准、内核 uprobe 对照和真实 ftrace 合流，共 17 项 | 必测项全部通过，原始样本和合流事件可重算 |
+| UBSan | 启用未定义行为检测后重新执行 14 项共同检查 | 编译、链接参数符合配置，各步骤退出码及日志与摘要一致 |
 
-| 作业 | 通过步骤 | 失败步骤 | 跳过步骤 | 判定 |
-| --- | ---: | ---: | ---: | --- |
-| x86_64 / full | 20 | 0 | 0 | 完整流程通过 |
-| x86_64 / UBSan | 17 | 0 | 3 | 正确性通过；性能与内核采集由 full 覆盖 |
-| ARM64 / full | 20 | 0 | 0 | 完整流程通过 |
-| ARM64 / UBSan | 17 | 0 | 3 | 正确性通过；性能与内核采集由 full 覆盖 |
+各模式只统计适用项。必测项缺失、重复、失败或跳过都会导致双架构验收失败。A1 由相同版本、相同源码的四组结果联合判定。单架构报告不能独立证明 A1。
 
-两项 full 作业执行全部测试步骤，包括百万次 `getpid` 基准、内核 uprobe 对照和 A3 合流。UBSan 配置跳过这三个步骤，在已执行的 C 代码路径上检测未定义行为。A1 在单架构报告的功能表中标为 `SKIP`，最终判定由两套同源码的原生结果联合给出。
+离线复核在源码根目录执行，无需网络、编译器或内核追踪权限。
 
-| 功能 | x86_64 | ARM64 | 验证依据 |
-| --- | --- | --- | --- |
-| F1 动态库入口 | 通过 | 通过 | 核验入口跳转及拒绝不支持的入口指令 |
-| F2 六参数 | 通过 | 通过 | 核验六个整数类 ABI 参数寄存器 |
-| F3 返回值 | 通过 | 通过 | 正常返回、递归、ABI 哨兵通过 |
-| F4 清理 | 通过 | 通过 | 字节恢复、映射回收、槽位复用及完整清理延迟通过 |
-| F5 动态开关 | 通过 | 通过 | 核验安全点启停后的事件计数和原函数返回值 |
-| F6 多探针 | 通过 | 通过 | 16 地址、80 项同址链、重叠拒绝通过 |
-| F7 多线程 | 通过 | 通过 | 线程、信号和暂停竞争回归通过 |
-| A1 双架构 | 联合通过 | 联合通过 | 相同源码的两套原生 full / UBSan 共同确认 |
-| A2 条件过滤 | 通过 | 通过 | 比较实际采集的参数集合与过滤预期 |
-| A3 真实合流 | 通过 | 通过 | 实际采集两路事件，核验计数、时间及配对 |
-| A4 目标回调 | 通过 | 通过 | 非法地址拒绝、状态保持、回调与 AVX / SIMD 恢复通过 |
-| A5 热更新 | 通过 | 通过 | 模式、过滤、回调更新及活跃回调保护通过 |
+```bash
+python3 scripts/reproduce.py replay
+```
 
-各项结论适用于第 1 节列明的执行条件和测试范围。
+命令校验[文件清单](archive/current/SHA256SUMS)和被测源码，检查各架构的运行记录与构建参数，从 `benchmark.log` 重算各轮增量与延迟，从 `ludp.perf` 和 `kernel.ftrace` 重建事件流，再与[结构化结果](archive/current/summary.json)及总报告核对。复核结果写入 `artifacts/reproduction/replay-<时间>/`。离线复核不产生新的实测数据。
 
-### 6.2 ARM64 回调正确性
-
-ARM64 分别检查未对齐回调地址和已对齐的不可执行地址，预期返回 `EINVAL` 和 `EACCES`，且原有配置保持不变。完整验证与 UBSan 的回调套件均通过，覆盖固定宽度 SIMD 现场恢复、回调更新和忙时拒绝。见 [full 回调日志](archive/current/arm64/full/ci/20261129-173910-701645/10-callback.log)和 [UBSan 回调日志](archive/current/arm64/ubsan/ci/20261129-173910-027446/10-callback.log)。
-
-### 6.3 本次双架构量化结果
-
-每种模式 5 轮，每轮 1,000,000 次 `getpid`。增量按同轮相减再取中位数，延迟取所有对应样本最大值：
-
-| 指标 | x86_64 | ARM64 | 判定 |
-| --- | ---: | ---: | --- |
-| 无探针成本 | 213.739 ns/调用 | 199.002 ns/调用 | 基线 |
-| 仅附加增量 | 0.456 ns/调用 | 0.165 ns/调用 | 入口无补丁，差值含测量噪声 |
-| 入口探针增量 | 32.595 ns/调用 | 45.584 ns/调用 | 均 <1000 ns，通过 |
-| 入口加返回增量 | 68.438 ns/调用 | 112.505 ns/调用 | 均 <1000 ns，通过 |
-| 内核 uprobe 增量 | 2787.915 ns/调用 | 359.621 ns/调用 | 各 5/5 轮真实对照 |
-| 最大插入延迟 | 2.920 ms | 2.110 ms | 均 <10 ms，通过 |
-| 最大移除延迟 | 0.703 ms | 0.722 ms | 均通过项目内部 `<10 ms` 检查 |
-| 最大完整清理延迟 | 2.413 ms | 1.699 ms | 均 <10 ms，通过 |
-
-每架构的 25 个基准样本均通过；用户态模式无事件丢失、返回遗漏或运行期 ptrace 停止。性能原始报告：[x86_64](archive/current/x86_64/full/ci/20261129-173909-754576/benchmark/benchmark.md)、[ARM64](archive/current/arm64/full/ci/20261129-173910-701645/benchmark/benchmark.md)。
-
-两架构的 A3 各实际核验 100 次调用、200 条用户态事件和 100 条内核事件；计数、TID、CPU、配对、单调性及无丢失检查通过。内核时间戳超出入口/返回区间的最大距离为 x86_64 **110 ns**、ARM64 **4103 ns**，均低于 100,000 ns 容差。此值是跨来源对齐指标，不是探针开销。原始合流报告：[x86_64](archive/current/x86_64/full/ci/20261129-173909-754576/event-merge/report.md)、[ARM64](archive/current/arm64/full/ci/20261129-173910-701645/event-merge/report.md)。
-
-表中的调用增量是逐轮平均耗时差的中位数。插入、移除和完整清理分别报告样本最大值。仅附加模式的微小差值包含测量波动。两个架构各自使用本机基线，数据反映各自的测试环境和工作负载。
-
-归档报告保存软件版本、源码摘要、构建命令、内核和 CPU 信息、逐轮样本及日志。见 [双架构验证报告](archive/README.md)。
-
-## 7. 原生双架构 CI 环境
-
-工作流 [.github/workflows/ci.yml](../.github/workflows/ci.yml) 在 push、pull request 和手工触发时运行四个独立作业：
-
-| 架构 | Runner | full | ubsan |
-| --- | --- | --- | --- |
-| x86_64 | `ubuntu-24.04` | 全部正确性、演示、5 轮百万次基准及真实 A3 合流 | 全部正确性与演示，不测性能及真实合流 |
-| ARM64 | `ubuntu-24.04-arm` | 全部正确性、演示、5 轮百万次基准及真实 A3 合流 | 全部正确性与演示，不测性能及真实合流 |
-
-ARM64 标签对应原生 ARM64 虚拟机，工作流另外检查 `uname -m`，避免将交叉编译误记为原生运行。标签说明见 [GitHub 官方 runner 参考](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)。`fail-fast: false` 保留另一架构的诊断机会；每个作业无论成功与否均上传已有环境记录、分步报告和日志。只有两架构的相关用例均通过，才能对该提交作出对应的 A1 验收结论。
-
-CI full 通过 `--require-kernel --require-merge` 要求真实内核 uprobe 对照和 A3 合流，采集所需权限由临时运行器提供。共享运行器的调度和 CPU 频率可能影响延迟，评审环境实测可使用第 5 节的复现命令。
-
-## 8. 报告名称与阅读顺序
-
-报告按内容命名，路径保持稳定，便于同步和自动处理：
-
-| 路径 | 报告标题 | 内容 |
-|---|---|---|
-| `docs/archive/current/report.md` | LUDP 双架构 CI 验证汇总报告 | 随仓库交付的当前正式证据入口 |
-| `ci/<时间>/report.md` | LUDP 功能、正确性与性能验证报告 | F1–F7、A1–A5 覆盖表、执行日志、性能及合流结果 |
-| `benchmark/benchmark.md` | getpid 探针性能基准报告 | 五种模式的耗时、完整清理、计数和量化门禁 |
-| `event-merge/report.md` | A3 用户态与内核事件合流验证报告 | 真实采集配置、时间关系、合流文件与通过条件 |
-| `version_comparison.md` | getpid 探针性能版本对照报告 | 可选的跨版本指标对照，明确旧报告缺失项 |
-| `memory_io_tuning.md` | 远程内存复制路径调优报告 | 可选的本机复制策略对比与配置建议 |
-
-各报告的测试范围以其所载源码摘要、运行环境和用例为准。查看 F1–F7 和 A1–A5 的综合结论时，以第 6 节的双架构结果表为入口。
+仅更新报告排版时，归档保留实测时的源码清单和摘要，并在总报告的 `summary.json` 中用 `report_generator_sha256` 单独记录重新生成报告所用的脚本。离线复核逐项核对该脚本和其余被测文件，任何一项不符均返回失败。

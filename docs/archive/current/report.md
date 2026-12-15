@@ -1,34 +1,81 @@
-# LUDP 双架构 CI 验证汇总报告
+# proj40 轻量级用户态动态探针 · 赛题验收总报告
 
-项目版本：`1.1.0-dev`。
+被测版本 **1.1.1** · 实测完成时间 2026-12-15T13:32:14+08:00
 
-源码内容摘要（SHA-256）：`1faff5389e78f65eea2877dbe6382fd0af3fc82c70302e1361b5bc533ffd2815`。
+**双架构自动验收通过。** F1–F7、A1–A5 和四项正确性检查均有实测证据。两种架构的用户态增量与插入、清理延迟均低于赛题上限。结论限于下列环境和用例。
 
-运行：[46248446168 / attempt 1](https://github.com/qingyaozhuozhang/CaoZuoXiTong/actions/runs/46248446168)；GitHub 结论：**success**。
+| 原生架构 | 严格模式（通过 / 必测） | UBSan（通过 / 必测） |
+| --- | ---: | ---: |
+| x86_64 | [17 / 17](x86_64/full/summary.json) | [14 / 14](x86_64/ubsan/summary.json) |
+| ARM64 | [17 / 17](arm64/full/summary.json) | [14 / 14](arm64/ubsan/summary.json) |
 
-本目录整体替换上一次结果；缺失报告不会沿用旧文件。
+严格模式执行全部正确性检查、百万次基准、内核 uprobe 对照和真实 ftrace 合流。UBSan 使用未定义行为检测重新构建并复测正确性。每列按各自必测清单统计，任一必测项缺失或跳过均无法通过。
 
-| 作业 | 结果 |
-| --- | --- |
-| arm64 / full | success |
-| arm64 / ubsan | success |
-| x86_64 / full | success |
-| x86_64 / ubsan | success |
+## 1. 基础与进阶功能
 
-## 报告入口
+| 编号 | 赛题要求 | x86_64 | ARM64 | 验证范围 |
+| --- | --- | --- | --- | --- |
+| F1 | 动态库函数探针，命中时不触发 trap | [通过](x86_64/full/02-entry-return.log) | [通过](arm64/full/02-entry-return.log) | 入口使用用户态跳转，核对命中事件与停顿计数 |
+| F2 | 按目标 ABI 读取至少前 6 个参数 | [通过](x86_64/full/02-entry-return.log) | [通过](arm64/full/02-entry-return.log) | 逐项比对六个整数类参数 |
+| F3 | 捕获函数返回值 | [通过](x86_64/full/02-entry-return.log) | [通过](arm64/full/02-entry-return.log) | 核对正常返回值及入口与返回事件配对 |
+| F4 | 恢复原始指令，无内存泄漏 | [通过](x86_64/full/03-lifecycle.log) | [通过](arm64/full/03-lifecycle.log) | 比对入口字节，检查会话映射回收及反复装卸 |
+| F5 | 动态启用与禁用探针 | [通过](x86_64/full/03-lifecycle.log) | [通过](arm64/full/03-lifecycle.log) | 在安全点切换并核对事件与入口状态 |
+| F6 | 同一进程至少 16 个并发探针 | [通过](x86_64/full/04-multiprobe.log) | [通过](arm64/full/04-multiprobe.log) | 验证 16 个不同地址及同址多探针 |
+| F7 | 多线程运行无崩溃或死锁 | [通过](x86_64/full/05-threads.log) | [通过](arm64/full/05-threads.log) | 覆盖活动线程、阻塞线程及并发控制 |
+| A1 | 同时支持 x86_64 与 ARM64 | [通过](x86_64/full/summary.json) | [通过](arm64/full/summary.json) | 相同源码在两种原生架构完成严格模式和 UBSan |
+| A2 | 按参数条件过滤 | [通过](x86_64/full/09-advanced.log) | [通过](arm64/full/09-advanced.log) | 验证单参数条件的匹配与拒绝 |
+| A3 | 与 perf / ftrace 事件流合流 | [通过](x86_64/full/event-merge/summary.json) | [通过](arm64/full/event-merge/summary.json) | 使用 CLOCK_MONOTONIC，核对 perf-script 兼容输出与真实 ftrace 事件 |
+| A4 | 探针内调用目标进程函数 | [通过](x86_64/full/10-callback.log) | [通过](arm64/full/10-callback.log) | 核对受约束回调及上下文恢复 |
+| A5 | 热更新探针 | [通过](x86_64/full/09-advanced.log) | [通过](arm64/full/09-advanced.log) | 在安全点更新配置，检查新配置生效和失败时旧配置保留 |
 
-| 架构 | 验证配置 | 报告校验 | 功能、正确性与性能验证报告 |
-|---|---|---|---|
-| x86_64 | full | PASS | [查看报告](x86_64/full/ci/20261129-173909-754576/report.md) |
-| x86_64 | ubsan | PASS | [查看报告](x86_64/ubsan/ci/20261129-173915-015263/report.md) |
-| arm64 | full | PASS | [查看报告](arm64/full/ci/20261129-173910-701645/report.md) |
-| arm64 | ubsan | PASS | [查看报告](arm64/ubsan/ci/20261129-173910-027446/report.md) |
+## 2. 正确性
 
-各架构目录保留上传内容：`ci/<运行时间>/report.md`、`summary.json`、原始日志与 `runner/environment.log`。
+| 赛题要求 | x86_64 | ARM64 | 检查内容 |
+| --- | --- | --- | --- |
+| 上下文保存与恢复 | [通过](x86_64/full/07-abi.log) | [通过](arm64/full/07-abi.log) | 按架构检查通用寄存器、标志寄存器、浮点与向量状态 |
+| 多线程并发安全 | [通过](x86_64/full/05-threads.log) | [通过](arm64/full/05-threads.log) | 检查并发命中、线程暂停与恢复 |
+| ASLR / PIE 兼容 | [通过](x86_64/full/08-aslr.log) | [通过](arm64/full/08-aslr.log) | 独立启动 PIE 进程，验证随机布局下的符号定位 |
+| 信号安全 | [通过](x86_64/full/05-threads.log) | [通过](arm64/full/05-threads.log) | 检查控制期间的信号递送与恢复 |
 
-专项报告：`benchmark/benchmark.md` 为 getpid 探针性能基准；`event-merge/report.md` 为 A3 用户态与内核事件合流验证。F1–F7、A1–A5 的检查范围与跳过项见各作业主报告，不能仅凭基准报告判断全部功能完成。
+寄存器与信号检查覆盖已执行的 ABI 和线程场景。资源回收结论限于受测会话和映射。
 
-## 附录：采集来源
+## 3. 性能指标对照
 
-Git 提交：`b3eb800f6008a616c3b1c66cb9bc3ff93fe2649c`；分支：`main`。这些字段仅用于核对下载来源，不作为项目版本。
-版本与源码摘要取自下载的报告，不使用本机当前 VERSION 为历史结果补写版本。
+| 指标 | 赛题要求 | x86_64 | ARM64 | 判定 |
+| --- | --- | ---: | ---: | --- |
+| 单次入口探针增量 | < 1,000 ns | 59.777 ns | 46.022 ns | 通过 |
+| 单次入口与返回合计增量 | < 1,000 ns | 122.874 ns | 137.322 ns | 通过 |
+| 最大插入延迟 | < 10 ms | 1.584 ms | 2.184 ms | 通过 |
+| 最大完整清理延迟 | < 10 ms | 1.756 ms | 1.596 ms | 通过 |
+| 无探针触发时的开销 | 零额外执行路径 | 入口未改写，零事件 | 入口未改写，零事件 | 路径检查通过 |
+
+插入与完整清理取所有用户态有效样本的最大值。完整清理包括移除、入口校验和分离。零开销按仅附加、未安装探针时的入口字节与事件计数核验。计时差包含系统噪声，不据此断言测量值恒为零，也不外推到已安装且过滤拒绝的情况。
+
+## 4. 百万次 getpid 标准基准
+
+每种模式每轮调用 `getpid` 1,000,000 次，共 5 轮。总耗时和单次成本分别取中位数。额外开销先逐轮减去同轮无探针成本，再取差值中位数。
+
+| 架构 | 模式 | 百万次总耗时（ms） | 单次成本（ns） | 额外开销（ns/次） |
+| --- | --- | ---: | ---: | ---: |
+| x86_64 | 无探针 | 102.375 | 102.375 | — |
+| x86_64 | 内核 uprobe | 4320.181 | 4320.181 | +4217.695 |
+| x86_64 | 用户态入口 | 162.315 | 162.315 | +59.777 |
+| x86_64 | 用户态入口与返回 | 225.360 | 225.360 | +122.874 |
+| x86_64 | 仅附加，未安装探针 | 103.340 | 103.340 | +0.812 |
+| ARM64 | 无探针 | 199.010 | 199.010 | — |
+| ARM64 | 内核 uprobe | 559.310 | 559.310 | +360.301 |
+| ARM64 | 用户态入口 | 245.037 | 245.037 | +46.022 |
+| ARM64 | 用户态入口与返回 | 336.332 | 336.332 | +137.322 |
+| ARM64 | 仅附加，未安装探针 | 199.132 | 199.132 | +0.141 |
+
+赛题给出的内核 uprobe 开销约 1,500–3,000 ns，仅作为参考范围。表中使用本轮实测值。
+
+## 5. 测试环境与复核材料
+
+- x86_64 · Intel(R) Xeon(R) 6975P-C · `Linux-7.0.0-1018-aws-x86_64-with-glibc2.39` · [基准样本](x86_64/full/benchmark/benchmark.json)
+- ARM64 · 0xd49 · `Linux-7.0.0-1020-azure-aarch64-with-glibc2.39` · [基准样本](arm64/full/benchmark/benchmark.json)
+- [GitHub Actions 运行记录](https://github.com/qingyaozhuozhang/CaoZuoXiTong/actions/runs/49471662140) · 第 1 次执行
+
+被测源码 SHA-256 `a82d8c44c0e99e7de541ae266c87fdfe222dd04c3e611b78e3ff7a3180f87f12`
+
+[结构化结果](summary.json) · [文件校验清单](SHA256SUMS)

@@ -31,10 +31,7 @@ def identify_sources(root):
     root = Path(root)
     project = root / "Proj40"
     files = {root / "VERSION", project / "Makefile"}
-    # Build/validation configurations are part of the measured source snapshot.
-    for name in (".github/workflows/ci.yml", ".gitlab-ci.yml"):
-        if (root / name).is_file():
-            files.add(root / name)
+    # Hash the locally executable source bundle, independent of CI provider metadata.
     files.update((root / "scripts").glob("*.py"))
     for pattern in ("*.c", "*.h", "*.S", "*.py"):
         files.update(project.glob(pattern))

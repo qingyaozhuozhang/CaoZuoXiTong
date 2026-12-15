@@ -1,10 +1,10 @@
 # LUDP 源码目录
 
-项目介绍和功能状态见 [仓库 README](../README.md)，正式技术文档统一位于 [docs](../docs/README.md)。本目录保留 x86_64 / ARM64 核心实现、功能验证程序、演示与性能评测入口。
+本目录包含 x86_64 和 ARM64 后端、公共接口、功能验证程序、演示程序及性能评测工具。项目概述见[项目说明](../README.md)，设计与测试资料见[文档索引](../docs/README.md)。
 
 ## 构建与运行
 
-从仓库根目录执行：
+以下命令均在仓库根目录执行。
 
 ```bash
 make -C Proj40 -j4
@@ -13,9 +13,9 @@ python3 scripts/run_demo.py --correctness-only
 python3 scripts/run_demo.py --full
 ```
 
-上述命令在对应架构的原生 Linux 上执行。Makefile 根据 `$(CC) -dumpmachine` 选择 x86_64 或 AArch64 后端；交叉编译用于构建检查，不能代替原生运行。切换架构或手工改变编译选项前先运行 `make -C Proj40 clean`。
+上述命令在目标架构的原生 Linux 环境中执行。Makefile 根据 `$(CC) -dumpmachine` 选择 x86_64 或 AArch64 后端。交叉编译仅验证构建过程。切换架构或编译选项前应执行 `make -C Proj40 clean`。
 
-`make check` 运行专项验证；`run_demo.py` 强制重建并保存报告。`--correctness-only` 用于功能与正确性检查，`--full` 另包含五轮百万次基准和 A3 真实合流；普通本地模式的内核设施缺失会显式标记 `SKIP`，严格验收命令和权限条件见 [演示指南](../docs/demo.md)。
+`make check` 执行专项验证。`run_demo.py` 重新构建项目并保存运行报告。`--correctness-only` 执行功能与正确性检查，`--full` 增加五轮百万次基准及真实 ftrace 合流。普通模式下，缺少内核设施的项目标记为 `SKIP`。严格模式的验收条件见[演示指南](../docs/demo.md)。
 
 构建输出 `libludp.a`，公共头文件为 [ludp.h](ludp.h)。调用方需使用同一版本头文件重新编译；接口及安全点要求见 [API 文档](../docs/api.md)。
 
@@ -28,44 +28,31 @@ python3 scripts/run_demo.py --full
 | `elf.c` | ELF/ASLR 符号定位及目标架构检查 |
 | `x86dec.c`、`aarch64.c` | 对应架构的指令检查、分支编码与重定位 |
 | `trampoline.S`、`aarch64_trampoline.S` | 两套架构的参数采集、返回探针、现场保存与回调执行 |
-| `probe_demo.c`、`probe_targets.c` | 真实动态库函数探针演示及目标函数 |
-| `*_validation.c`、`validation_arch.h` | 功能、ABI、线程和错误路径验证；架构适配辅助函数 |
-| `*_sentinel.S`、`abi_state_aarch64.S`、`simd_state_aarch64.S` | 对应架构的寄存器状态哨兵 |
-| `getpid_benchmark.c`、`benchmark.py` | 百万次 getpid 标准基准及原始报告 |
-| `event_stream_demo.c` | 导出真实用户态事件，配合 `scripts/event_merge_demo.py` 验证 A3 内核事件合流 |
-| `benchmark_validation.py` | 离线检查性能门禁，拒绝缺失/重复样本、非法数值及不完整清理 |
-| `evaluate.py` | 正确性与性能统一验收、版本结果对照 |
-| `auto_tune.py` | tracer 侧批量内存复制路径对照调优 |
-| `evaluation_support.py`、`evaluation_validation.py` | 评测重建与独立结果目录、失败证据和配置保护回归 |
-
-使用 `make -C Proj40 clean` 清理构建产物。本机报告写入仓库根目录的 `artifacts/`。归档的原生验证结果见 [双架构验证报告](../docs/archive/README.md)。
-
-## 程序命名与职责
-
-程序按实际功能命名，验证程序统一使用 `_validation` 后缀，x86_64 汇编状态检查使用 `_sentinel` 后缀，ARM64 专用版本使用 `_aarch64` 后缀。赛题编号保留在需求矩阵和运行输出中，便于对应评审条目。
-
-| 源文件 / 可执行程序 | 内容 |
-| --- | --- |
-| `instruction_validation.c` / `instruction_validation` | x86_64 / ARM64 指令检查、重定位、位移边界及不支持编码拒绝 |
-| `probe_abi_validation.c` / `probe_abi_validation` | 入口/返回事件、参数与 ABI 现场、递归、信号和事件缓冲 |
-| `probe_lifecycle_validation.c` / `probe_lifecycle_validation` | 动态开关、移除、映射回收与在途返回保护 |
-| `multiprobe_validation.c` / `multiprobe_validation` | 16 个地址共存、同地址探针链和链重建 |
-| `probe_extensions_validation.c` / `probe_extensions_validation` | 条件过滤、事件格式与配置热更新 |
-| `callback_validation.c` / `callback_validation` | 目标进程内回调、现场恢复与忙时保护 |
-| `thread_signal_validation.c` / `thread_signal_validation` | 已有线程、阻塞状态、线程退出及信号交付 |
-| `api_contract_validation.c` / `api_contract_validation` | 公共 API 错误契约及主程序 ELF 符号解析 |
-| `aslr_pie_validation.c` / `aslr_pie_validation` | 独立 exec 后的 PIE/动态库地址验证，以及探针生效时主线程和工作线程 exec 后的分离与重新附加 |
-| `probe_demo.c` / `probe_demo` | 可读的动态库函数入口、六参数与返回值演示 |
-| `event_stream_demo.c` / `event_stream_demo` | 固定 CPU 采集 libc getpid，导出带单调时间的 perf-script 风格事件 |
-| `getpid_benchmark.c` / `getpid_benchmark` | 百万次 getpid 的无探针、用户态探针与内核 uprobe 基准 |
-| `probe_targets.c` / `libprobe_targets.so` | 整数、指针、浮点、递归、栈参数和信号等被探测函数 |
+| `validation_arch.h` | 验证程序共用的架构适配接口 |
+| `instruction_validation.c` | x86_64 / ARM64 指令检查、重定位、位移边界及不支持的编码处理 |
+| `probe_abi_validation.c` | 入口与返回事件、参数与 ABI 现场、递归、信号和事件缓冲 |
+| `probe_lifecycle_validation.c` | 动态开关、移除、映射回收与在途返回保护 |
+| `multiprobe_validation.c` | 16 个地址共存、同地址探针链和链重建 |
+| `probe_extensions_validation.c` | 条件过滤、事件格式与配置热更新 |
+| `callback_validation.c` | 目标进程内回调、现场恢复及在途调用保护 |
+| `thread_signal_validation.c` | 已有线程、阻塞状态、线程退出及信号交付 |
+| `api_contract_validation.c` | 公共 API 错误契约及主程序 ELF 符号解析 |
+| `aslr_pie_validation.c` | 独立 exec 后的 PIE/动态库地址验证，以及探针生效时主线程和工作线程 exec 后的分离与重新附加 |
+| `probe_demo.c` | 演示动态库函数的入口跳转、六参数采集及返回值捕获 |
+| `event_stream_demo.c` | 固定 CPU 采集 libc getpid，导出带单调时间的 perf-script 风格事件 |
+| `getpid_benchmark.c` | 百万次 getpid 的无探针、用户态探针与内核 uprobe 基准 |
+| `probe_targets.c` | 整数、指针、浮点、递归、栈参数和信号等被探测函数 |
 | `abi_state_sentinel.S` | 通用寄存器、RFLAGS、浮点状态及 red zone 哨兵 |
 | `avx_state_sentinel.S` | x86_64 AVX 高半区现场恢复哨兵 |
 | `abi_state_aarch64.S` | ARM64 X0–X30、SP、NZCV、FPCR/FPSR 与 Q0–Q31 状态哨兵 |
 | `simd_state_aarch64.S` | ARM64 回调后的 Q0–Q31 高半区恢复哨兵 |
+| `benchmark.py` | 统计基准样本，检查阈值并生成报告 |
+| `evaluate.py` | 独立运行正确性检查与性能评测，支持版本对照 |
+| `auto_tune.py` | 比较两种内存复制路径的实测性能 |
+| `evaluation_support.py` | 独立评测与调优共用的构建、输出目录和日志管理 |
 
-`make -C Proj40 test` 保留为 `check` 的兼容别名，不生成以 `test` 命名的程序。包含性能与真实合流的完整流程由 `run_demo.py --full` 提供。
+验证、演示及基准程序的可执行文件与源文件同名，省略 `.c` 后缀。`probe_targets.c` 构建为演示和验证使用的动态库 `libprobe_targets.so`。构建产物由 `make -C Proj40 clean` 清理。本机报告写入仓库根目录的 `artifacts/`。
 
 ## 原生双架构验证
 
-CI 在 x86_64 与 ARM64 原生运行器上分别执行严格 full 和 UBSan。结果与覆盖范围见 [测试规范](../docs/testing.md#6-当前实测结果与固定材料)。跨架构实现与适用条件见 [系统设计](../docs/architecture.md)和[支持范围与限制](../docs/limitations.md)。
+[双架构复测](../docs/testing.md#双架构复测与报告下载)在两种原生架构上分别执行严格模式和 UBSan 正确性检查。[赛题验收总报告](../docs/archive/current/report.md)记录被测版本、执行环境、逐项结论及原始样本。后端实现及适用条件见[系统设计](../docs/architecture.md)与[适用范围与限制](../docs/limitations.md)。

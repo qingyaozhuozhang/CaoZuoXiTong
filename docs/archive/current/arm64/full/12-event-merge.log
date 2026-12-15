@@ -1,0 +1,10 @@
+started: 2026-12-15T13:31:43+08:00
+cwd: /home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmp_fi_qk6o/Proj40
+command: /usr/bin/python3 /home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmp_fi_qk6o/scripts/event_merge_demo.py --output /home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/arm64/full/event-merge --require-kernel
+
+A3 real event merge: PASS
+Evidence: /home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/arm64/full/event-merge/summary.json
+
+exit_code: 0
+status: PASS
+elapsed_seconds: 0.238

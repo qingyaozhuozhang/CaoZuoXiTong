@@ -1,0 +1,9 @@
+started: 2026-12-15T13:31:45+08:00
+cwd: /home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpdx0ibbsj/Proj40
+command: ./instruction_validation
+
+AArch64 decoder/relocation PASS
+
+exit_code: 0
+status: PASS
+elapsed_seconds: 0.001

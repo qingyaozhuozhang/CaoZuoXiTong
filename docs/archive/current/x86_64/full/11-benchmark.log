@@ -1,0 +1,33 @@
+started: 2026-12-15T13:31:46+08:00
+cwd: /home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpnfil3gkd/Proj40
+command: /usr/bin/python3 benchmark.py --data-only --iterations 1000000 --rounds 5 --output /home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/x86_64/full/benchmark --require-kernel
+
+SAMPLE mode=baseline round=1 iterations=1000000 total_ns=102366166 ns_per_call=102.366 events=0 drops=0 missed=0 stops=0 attach_ms=0.000 insert_ms=0.000 remove_ms=0.000 detach_ms=0.000 cleanup_ms=0.000 status=PASS
+SAMPLE mode=inert round=1 iterations=1000000 total_ns=104025695 ns_per_call=104.026 events=0 drops=0 missed=0 stops=0 attach_ms=5.446 insert_ms=0.000 remove_ms=0.000 detach_ms=0.216 cleanup_ms=0.216 status=PASS
+SAMPLE mode=entry round=1 iterations=1000000 total_ns=162112317 ns_per_call=162.112 events=1000000 drops=0 missed=0 stops=0 attach_ms=5.785 insert_ms=0.410 remove_ms=0.106 detach_ms=1.098 cleanup_ms=1.204 status=PASS
+SAMPLE mode=return round=1 iterations=1000000 total_ns=225498051 ns_per_call=225.498 events=2000000 drops=0 missed=0 stops=0 attach_ms=5.403 insert_ms=1.105 remove_ms=0.564 detach_ms=0.970 cleanup_ms=1.535 status=PASS
+SAMPLE mode=uprobe round=1 iterations=1000000 total_ns=4340311348 ns_per_call=4340.311 events=1000000 drops=0 missed=0 stops=0 attach_ms=0.000 insert_ms=0.000 remove_ms=0.000 detach_ms=0.000 cleanup_ms=0.000 status=PASS
+SAMPLE mode=inert round=2 iterations=1000000 total_ns=102989893 ns_per_call=102.990 events=0 drops=0 missed=0 stops=0 attach_ms=5.482 insert_ms=0.000 remove_ms=0.000 detach_ms=0.209 cleanup_ms=0.209 status=PASS
+SAMPLE mode=entry round=2 iterations=1000000 total_ns=164283784 ns_per_call=164.284 events=1000000 drops=0 missed=0 stops=0 attach_ms=5.288 insert_ms=0.405 remove_ms=0.108 detach_ms=0.666 cleanup_ms=0.774 status=PASS
+SAMPLE mode=return round=2 iterations=1000000 total_ns=227158953 ns_per_call=227.159 events=2000000 drops=0 missed=0 stops=0 attach_ms=5.459 insert_ms=1.043 remove_ms=0.563 detach_ms=0.987 cleanup_ms=1.551 status=PASS
+SAMPLE mode=uprobe round=2 iterations=1000000 total_ns=4312817841 ns_per_call=4312.818 events=1000000 drops=0 missed=0 stops=0 attach_ms=0.000 insert_ms=0.000 remove_ms=0.000 detach_ms=0.000 cleanup_ms=0.000 status=PASS
+SAMPLE mode=baseline round=2 iterations=1000000 total_ns=102304960 ns_per_call=102.305 events=0 drops=0 missed=0 stops=0 attach_ms=0.000 insert_ms=0.000 remove_ms=0.000 detach_ms=0.000 cleanup_ms=0.000 status=PASS
+SAMPLE mode=entry round=3 iterations=1000000 total_ns=162152378 ns_per_call=162.152 events=1000000 drops=0 missed=0 stops=0 attach_ms=5.475 insert_ms=0.433 remove_ms=0.089 detach_ms=0.600 cleanup_ms=0.689 status=PASS
+SAMPLE mode=return round=3 iterations=1000000 total_ns=224885047 ns_per_call=224.885 events=2000000 drops=0 missed=0 stops=0 attach_ms=5.552 insert_ms=1.265 remove_ms=0.576 detach_ms=1.179 cleanup_ms=1.756 status=PASS
+SAMPLE mode=uprobe round=3 iterations=1000000 total_ns=4329218171 ns_per_call=4329.218 events=1000000 drops=0 missed=0 stops=0 attach_ms=0.000 insert_ms=0.000 remove_ms=0.000 detach_ms=0.000 cleanup_ms=0.000 status=PASS
+SAMPLE mode=baseline round=3 iterations=1000000 total_ns=102374538 ns_per_call=102.375 events=0 drops=0 missed=0 stops=0 attach_ms=0.000 insert_ms=0.000 remove_ms=0.000 detach_ms=0.000 cleanup_ms=0.000 status=PASS
+SAMPLE mode=inert round=3 iterations=1000000 total_ns=103470348 ns_per_call=103.470 events=0 drops=0 missed=0 stops=0 attach_ms=5.626 insert_ms=0.000 remove_ms=0.000 detach_ms=0.210 cleanup_ms=0.210 status=PASS
+SAMPLE mode=return round=4 iterations=1000000 total_ns=225360300 ns_per_call=225.360 events=2000000 drops=0 missed=0 stops=0 attach_ms=6.019 insert_ms=1.584 remove_ms=0.665 detach_ms=0.981 cleanup_ms=1.648 status=PASS
+SAMPLE mode=uprobe round=4 iterations=1000000 total_ns=4320181248 ns_per_call=4320.181 events=1000000 drops=0 missed=0 stops=0 attach_ms=0.000 insert_ms=0.000 remove_ms=0.000 detach_ms=0.000 cleanup_ms=0.000 status=PASS
+SAMPLE mode=baseline round=4 iterations=1000000 total_ns=102486023 ns_per_call=102.486 events=0 drops=0 missed=0 stops=0 attach_ms=0.000 insert_ms=0.000 remove_ms=0.000 detach_ms=0.000 cleanup_ms=0.000 status=PASS
+SAMPLE mode=inert round=4 iterations=1000000 total_ns=103298425 ns_per_call=103.298 events=0 drops=0 missed=0 stops=0 attach_ms=5.485 insert_ms=0.000 remove_ms=0.000 detach_ms=0.117 cleanup_ms=0.117 status=PASS
+SAMPLE mode=entry round=4 iterations=1000000 total_ns=163172348 ns_per_call=163.172 events=1000000 drops=0 missed=0 stops=0 attach_ms=5.287 insert_ms=0.400 remove_ms=0.103 detach_ms=0.650 cleanup_ms=0.754 status=PASS
+SAMPLE mode=uprobe round=5 iterations=1000000 total_ns=4314113769 ns_per_call=4314.114 events=1000000 drops=0 missed=0 stops=0 attach_ms=0.000 insert_ms=0.000 remove_ms=0.000 detach_ms=0.000 cleanup_ms=0.000 status=PASS
+SAMPLE mode=baseline round=5 iterations=1000000 total_ns=102683605 ns_per_call=102.684 events=0 drops=0 missed=0 stops=0 attach_ms=0.000 insert_ms=0.000 remove_ms=0.000 detach_ms=0.000 cleanup_ms=0.000 status=PASS
+SAMPLE mode=inert round=5 iterations=1000000 total_ns=103339804 ns_per_call=103.340 events=0 drops=0 missed=0 stops=0 attach_ms=5.526 insert_ms=0.000 remove_ms=0.000 detach_ms=0.346 cleanup_ms=0.346 status=PASS
+SAMPLE mode=entry round=5 iterations=1000000 total_ns=162314644 ns_per_call=162.315 events=1000000 drops=0 missed=0 stops=0 attach_ms=5.441 insert_ms=0.408 remove_ms=0.100 detach_ms=0.653 cleanup_ms=0.754 status=PASS
+SAMPLE mode=return round=5 iterations=1000000 total_ns=224043352 ns_per_call=224.043 events=2000000 drops=0 missed=0 stops=0 attach_ms=5.415 insert_ms=1.352 remove_ms=0.451 detach_ms=0.951 cleanup_ms=1.403 status=PASS
+
+exit_code: 0
+status: PASS
+elapsed_seconds: 25.531

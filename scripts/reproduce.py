@@ -175,7 +175,7 @@ def inspect_full(folder, arch, identity):
                 samples=len(samples), event_metrics=metrics)
 
 
-def inspect_arch(folder, arch, identity, archived):
+def inspect_arch(folder, arch, identity, legacy):
     reports = {}
     for profile, (cflags, ldflags, _) in PROFILES.items():
         summaries = list((folder / profile / "ci").glob("*/summary.json"))
@@ -193,7 +193,7 @@ def inspect_arch(folder, arch, identity, archived):
               and env["build_variables"]["CFLAGS"] == cflags and env["build_variables"]["LDFLAGS"] == ldflags
               and (path / "report.md").is_file(), f"{path} 架构、构建参数、报告或运行状态不符合要求")
         passing = COMMON.copy()
-        if archived:
+        if legacy:
             passing.update(("evaluation-validation", "source-identity-validation"))
         missing = set()
         if full:
@@ -221,11 +221,13 @@ def inspect_arch(folder, arch, identity, archived):
 
 def combine(inputs, pipeline=None):
     archived = not inputs
+    legacy = False
     sources = {}
     if archived:
         archive = ROOT / "docs/archive/current"
         verify_files(archive)
         sources = {a: archive / a for a in ("x86_64", "arm64")}
+        legacy = (archive / "latest.json").is_file() and not (archive / "summary.json").is_file()
         first = list(sources["x86_64"].glob("full/ci/*/summary.json"))
         check(len(first) == 1, "归档缺少唯一的 x86_64 完整报告")
         data = read_json(first[0])
@@ -245,7 +247,21 @@ def combine(inputs, pipeline=None):
             check(run["exit_codes"] == {"full": 0, "ubsan": 0}, f"{folder} 有失败或未执行的配置")
             sources[arch] = folder
 
-    results = {a: inspect_arch(sources[a], a, identity, archived) for a in ("x86_64", "arm64")}
+    results = {a: inspect_arch(sources[a], a, identity, legacy) for a in ("x86_64", "arm64")}
+    if archived and not legacy:
+        bundle = read_json(archive / "summary.json")
+        check_identity(bundle, identity, archive)
+        check(bundle["kind"] == "native-merge" and bundle["status"] == "PASS"
+              and bundle["architectures"] == results
+              and bundle["requirements"] == dict.fromkeys(REQUIREMENTS, "PASS"),
+              "归档汇总与原始记录不一致")
+        for arch, folder in sources.items():
+            verify_files(folder)
+            run = read_json(folder / "run.json")
+            check_identity(run, identity, folder)
+            check(run["architecture"] == arch and run["exit_codes"] == {"full": 0, "ubsan": 0}
+                  and read_json(folder / "pipeline.json") == bundle["pipeline"],
+                  f"{arch} 归档运行来源或状态不一致")
     kind = "归档数据离线复核" if archived else "原生复测汇总"
     dest = CI_RESULTS if pipeline else new_folder("replay" if archived else "combined")
     lines = [f"# LUDP 双架构{kind}", "",

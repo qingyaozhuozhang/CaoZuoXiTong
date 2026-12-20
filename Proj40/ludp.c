@@ -1889,8 +1889,12 @@ static u64 configured_ring_cap(void)
 
 static bool cpu_has_fsgsbase(void)
 {
+#if defined(__x86_64__)
     /* CPU support alone does not imply the kernel enabled CR4.FSGSBASE. */
     return (getauxval(AT_HWCAP2) & HWCAP2_FSGSBASE) != 0;
+#else
+    return false;
+#endif
 }
 
 static void configure_xsave(ludp_ctx *c)

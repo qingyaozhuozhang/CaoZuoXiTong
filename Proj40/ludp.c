@@ -25,6 +25,10 @@
 #if defined(__x86_64__)
 #include <asm/hwcap2.h>
 #include <cpuid.h>
+/* Older x86 UAPI headers may omit the kernel's FSGSBASE capability bit. */
+#ifndef HWCAP2_FSGSBASE
+#define HWCAP2_FSGSBASE (1UL << 1)
+#endif
 #elif defined(__aarch64__)
 #include <asm/ptrace.h>
 #else
@@ -1885,11 +1889,11 @@ static u64 configured_ring_cap(void)
 
 static bool cpu_has_fsgsbase(void)
 {
+#if defined(__x86_64__)
     /* CPU support alone does not imply the kernel enabled CR4.FSGSBASE. */
-#ifdef HWCAP2_FSGSBASE
     return (getauxval(AT_HWCAP2) & HWCAP2_FSGSBASE) != 0;
 #else
-    return false; /* Older Linux headers: use the existing TLS fallback. */
+    return false;
 #endif
 }
 

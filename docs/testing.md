@@ -56,13 +56,26 @@ python3 test/github_report.py --proxy http://127.0.0.1:7890
 
 ### 在两台原生 Linux 主机上复测
 
-无需 GitHub 写权限即可从同一份源码包复测。在原生 Linux x86_64 和 ARM64 上分别执行以下命令。依赖见[演示指南](demo.md#1-常用运行方式)，另需 UBSan 运行库、内核 uprobe 及独立 tracefs 实例访问权限。
+在 Linux x86_64 和 ARM64 主机上使用同一份源码，按[演示指南](demo.md#1-常用运行方式)安装依赖。每台主机在项目根目录执行一次 `run`，依次完成 17 项严格验收和 14 项 UBSan 正确性检查。此流程无需 GitHub 账号。
+
+**已有内核采集权限时**，以普通用户身份执行以下命令。
 
 ```bash
 python3 scripts/reproduce.py run
 ```
 
-将两台机器输出的完整结果目录复制到同一台机器，保留各自的 `run.json` 和 `SHA256SUMS`。在同版本源码根目录指定两个目录的实际路径，例如将它们分别放到 `/tmp/ludp/x86_64` 和 `/tmp/ludp/arm64` 后运行以下命令。
+**缺少 perf 的 uprobe 采集权限或 tracefs 实例创建权限时**，可在已获授权的测试环境中对可信源码改用以下命令。先以普通用户创建结果父目录，便于后续合并报告。
+
+```bash
+mkdir -p artifacts/reproduction
+sudo python3 scripts/reproduce.py run
+```
+
+本地使用 `sudo` 会以管理员身份执行严格验收和 UBSan 两轮测试。`--sudo-full` 仅供 GitHub 托管运行器使用。若内核缺少 uprobe 支持或未挂载 tracefs，提升权限后仍可能无法完成验收。
+
+**合并双架构结果**
+
+两台主机均通过后，将终端显示的两个完整结果目录复制到同一台机器，保留各自的 `run.json` 和 `SHA256SUMS`。以下示例将结果分别放在 `/tmp/ludp/x86_64` 和 `/tmp/ludp/arm64`，在同版本源码根目录以普通用户身份执行。
 
 ```bash
 python3 scripts/reproduce.py merge /tmp/ludp/x86_64 /tmp/ludp/arm64

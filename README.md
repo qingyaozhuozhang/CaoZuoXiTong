@@ -165,7 +165,7 @@ sudo python3 scripts/run_demo.py --full --require-kernel --require-merge
 
 每次演示在 `artifacts/demo/` 下生成独立目录，包含一份 `report.md`、运行摘要和原始日志。F1–F3 展示入口字节、六个参数 `[1,2,3,4,5,6]`、整数返回值 `183`、浮点返回值 `4.00` 及事件配对。完整模式另保存逐轮基准和两路事件原始数据。失败返回非零退出码。
 
-以上命令只验证本机架构。两种原生架构的测试方法、运行条件及报告获取方式见[双架构复测与报告下载](docs/testing.md#双架构复测与报告下载)。
+以上命令只验证本机架构。独立复测 A1 时，在 x86_64 和 ARM64 主机上分别执行 `python3 scripts/reproduce.py run`。若账号缺少内核采集权限，可在已获授权的测试环境中改用 `sudo python3 scripts/reproduce.py run`，以管理员身份执行严格验收和 UBSan 检查。结果合并步骤见[双机复测指南](docs/testing.md#在两台原生-linux-主机上复测)，云端复测见[双架构复测与报告下载](docs/testing.md#双架构复测与报告下载)。
 
 ### 6.3 独立评测与统计方法
 

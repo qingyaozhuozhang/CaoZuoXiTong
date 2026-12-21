@@ -23,6 +23,11 @@ BRANCH = "ludp-validation"
 REPO = "qingyaozhuozhang/CaoZuoXiTong"
 WORKFLOW = ".github/workflows/ci.yml"
 PREFIX = "LUDP validation snapshot "
+WORKFLOW_HINT = f"请同步同一版本的 {WORKFLOW} 和 test/github_report.py，复制时保留隐藏目录 .github"
+TRANSIENT_API_ERROR = re.compile(
+    r"\bEOF\b|connection (?:reset|refused|aborted)|timed? out|timeout|"
+    r"error connecting to api\.github\.com|temporary failure in name resolution|"
+    r"HTTP (?:408|429|500|502|503|504)\b", re.IGNORECASE)
 # Deliberate allowlist: an unrelated local helper must not be published by a glob.
 FILES = frozenset("""
 .github/workflows/ci.yml
@@ -76,7 +81,25 @@ def execute(cmd, cwd, env, timeout=60):
     return result.stdout.strip()
 
 
+def report_name(run_id, attempt):
+    return f"ludp-report-{run_id}-{attempt}"
+
+
+def check_workflow(path):
+    """Check the copied workflow's entry points and artifact contract before any network I/O."""
+    text = "\n".join(line.split("#", 1)[0] for line in path.read_text(encoding="utf-8").splitlines())
+    references = set(re.findall(r"\b(?:scripts|Proj40)/[\w./-]+\.py\b", text))
+    missing = sorted(references - FILES)
+    check(not missing, f"{WORKFLOW} 引用了快照中不存在的脚本 {', '.join(missing)}。{WORKFLOW_HINT}")
+    bundle = report_name("${{ github.run_id }}", "${{ github.run_attempt }}")
+    required = ("scripts/reproduce.py run --ci-arch", "scripts/reproduce.py ci-report",
+                "name: " + bundle)
+    check(all(item in text for item in required),
+          f"{WORKFLOW} 与双架构复测及汇总报告格式不兼容。{WORKFLOW_HINT}")
+
+
 def make_snapshot(work):
+    check((ROOT / WORKFLOW).is_file(), f"缺少工作流文件。{WORKFLOW_HINT}")
     identity = describe_sources(ROOT)
     names = set(identity["source_sha256"]) | {WORKFLOW, "LICENSE"}
     check(names == FILES, f"源码清单变化，请先核对上传范围 {sorted(names ^ FILES)}")
@@ -86,6 +109,7 @@ def make_snapshot(work):
         dst = work / name
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(src, dst)
+    check_workflow(work / WORKFLOW)
     check(describe_sources(work) == identity, "复制过程中源码发生变化，请重试")
     return identity
 
@@ -121,25 +145,39 @@ def prepare(work, repo, env, fresh, readonly):
     return head
 
 
+def github_get(query, work, env, deadline):
+    """Retry only read-only GitHub API calls, never a push or workflow submission."""
+    delay = 5
+    while True:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise TimeoutError("GitHub API 查询超时，请检查网络或使用 --proxy 指定代理")
+        try:
+            return json.loads(execute(["gh", "api", query], work, env, timeout=min(30, remaining)))
+        except (RuntimeError, subprocess.TimeoutExpired) as exc:
+            if isinstance(exc, RuntimeError) and not TRANSIENT_API_ERROR.search(str(exc)):
+                raise
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise TimeoutError(f"GitHub API 查询超时，请检查网络或 --proxy 设置。{exc}") from exc
+            pause = min(delay, remaining)
+            print(f"GitHub API 暂时不可用，{pause:g} 秒后重试本次查询。{exc}", flush=True)
+            time.sleep(pause)
+            delay = min(30, delay * 2)
+
+
 def wait_run(repo, sha, work, env, timeout):
     endpoint = f"repos/{repo}/actions/runs?branch={BRANCH}&event=push&head_sha={sha}&per_page=100"
     deadline = time.monotonic() + timeout
     previous = None
     run_id = None
-    errors = 0
     print(f"查询测试提交 {sha[:12]}，最长等待 {timeout} 秒。", flush=True)
     while time.monotonic() < deadline:
+        query = f"repos/{repo}/actions/runs/{run_id}" if run_id else endpoint
         try:
-            query = f"repos/{repo}/actions/runs/{run_id}" if run_id else endpoint
-            response = json.loads(execute(["gh", "api", query], work, env, timeout=30))
-            errors = 0
-        except (RuntimeError, subprocess.TimeoutExpired) as exc:
-            errors += 1
-            if errors >= 3:
-                raise
-            print(f"查询暂时失败，正在重试（{errors}/3） {exc}", flush=True)
-            time.sleep(5)
-            continue
+            response = github_get(query, work, env, deadline)
+        except TimeoutError:
+            break
         choices = [response] if run_id else response["workflow_runs"]
         runs = [r for r in choices if r["head_sha"] == sha and r["head_branch"] == BRANCH
                 and r["event"] == "push" and r["path"] == WORKFLOW]
@@ -156,7 +194,7 @@ def wait_run(repo, sha, work, env, timeout):
             print("正在等待 GitHub Actions 登记作业。如长时间无记录，请检查仓库 Actions 设置。", flush=True)
             previous = "pending"
         time.sleep(min(10, max(0, deadline - time.monotonic())))
-    raise TimeoutError("等待超时，重跑相同命令可继续查询该快照")
+    raise TimeoutError(f"等待提交 {sha[:12]} 超时。检查网络或 --proxy 设置后，用 --download-only 续查相同快照，勿加 --fresh")
 
 
 def validate_bundle(folder, repo, run, identity):
@@ -219,7 +257,7 @@ def main():
     parser.add_argument("--proxy", help="本次运行使用的 HTTP(S) 代理")
     parser.add_argument("--timeout", type=int, default=2700, help="等待 Actions 的时限（秒）")
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--dry-run", action="store_true", help="仅在本地预览上传清单")
+    mode.add_argument("--dry-run", action="store_true", help="离线检查工作流与快照并预览上传清单")
     mode.add_argument("--download-only", action="store_true", help="只下载相同快照，禁止提交")
     mode.add_argument("--fresh", action="store_true", help="相同快照也触发新一轮测试")
     args = parser.parse_args()
@@ -239,20 +277,22 @@ def main():
                 print("\n".join(sorted(FILES)))
                 return 0
             check(shutil.which("gh") and shutil.which("git"), "请先安装 Git 和 GitHub CLI")
-            metadata = json.loads(execute(["gh", "api", "repos/" + args.repo], work, env))
+            metadata = github_get("repos/" + args.repo, work, env, time.monotonic() + min(60, args.timeout))
             repo = metadata["full_name"]
             check(repo.casefold() == args.repo.casefold(), "执行仓库已重定向，请核实后指定 --repo")
             check(metadata["default_branch"] != BRANCH, "测试分支不能是仓库默认分支")
             readonly = args.download_only or not metadata.get("permissions", {}).get("push")
             sha = prepare(work, repo, env, args.fresh, readonly)
             run = wait_run(repo, sha, work, env, args.timeout)
-            name = f"ludp-report-{run['id']}-{run['run_attempt']}"
+            name = report_name(run["id"], run["run_attempt"])
             download = Path(tmp) / "download"
             print(f"下载并核验 {name} …", flush=True)
             execute(["gh", "run", "download", str(run["id"]), "--repo", repo,
                      "--name", name, "--dir", str(download)], work, env, timeout=180)
             status = validate_bundle(download, repo, run, identity)
-            check(describe_sources(ROOT) == identity, "等待期间源码已修改，保留旧报告，请重新执行")
+            check(describe_sources(ROOT) == identity and all(
+                (ROOT / path).read_bytes() == (work / path).read_bytes() for path in (WORKFLOW, "LICENSE")),
+                "等待期间测试快照已修改，保留旧报告，请重新执行")
             for target in install(download):
                 print(f"{status}  {target / 'report.md'}")
             return 0 if status == "PASS" else 1

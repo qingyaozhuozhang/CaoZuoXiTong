@@ -1,11 +1,11 @@
-started: 2026-12-15T13:32:14+08:00
-cwd: /home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpk4wy0gia/Proj40
+started: 2026-12-21T14:11:45+08:00
+cwd: /home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpx2maprbc/Proj40
 command: ./probe_demo
 
-F1：pid=2553 libprobe_targets.so!six 地址=0x7fa674bbb179 probe_id=1
-    原始入口=f3 0f 1e fa 90；探针入口=e9 82 4e 74 ff（JMP rel32）
-F1：pid=2553 libprobe_targets.so!floating 地址=0x7fa674bbb1fb probe_id=2
-    原始入口=f3 0f 1e fa 90；探针入口=e9 10 54 74 ff（JMP rel32）
+F1：pid=2486 libprobe_targets.so!six 地址=0x7fc36a8d6179 probe_id=1
+    原始入口=f3 0f 1e fa 90；探针入口=e9 82 0e 74 ff（JMP rel32）
+F1：pid=2486 libprobe_targets.so!floating 地址=0x7fc36a8d61fb probe_id=2
+    原始入口=f3 0f 1e fa 90；探针入口=e9 10 14 74 ff（JMP rel32）
 F2：six 六个整数参数 = [1, 2, 3, 4, 5, 6]，call_id=1
 F3：six 返回值（RAX）= 183，call_id=1
 入口：floating，call_id=2

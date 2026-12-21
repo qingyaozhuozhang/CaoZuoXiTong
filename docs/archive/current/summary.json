@@ -1,8 +1,8 @@
 {
   "pipeline": {
-    "GITHUB_SHA": "377593c83416cfaea434b1d1e6c7786c9d91e737",
+    "GITHUB_SHA": "d4594ffe2060b073bdd4e57d00f38ac804b94678",
     "GITHUB_REPOSITORY": "qingyaozhuozhang/CaoZuoXiTong",
-    "GITHUB_RUN_ID": "49471662140",
+    "GITHUB_RUN_ID": "50740876618",
     "GITHUB_RUN_ATTEMPT": "1"
   },
   "kind": "native-merge",
@@ -26,51 +26,51 @@
       "full": {
         "passed": 17,
         "total": 17,
-        "finished_at": "2026-12-15T13:32:12+08:00",
+        "finished_at": "2026-12-21T14:11:43+08:00",
         "path": "full/summary.json"
       },
       "cpu": "Intel(R) Xeon(R) 6975P-C",
       "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
       "total_ms": {
-        "baseline": 102.374538,
-        "inert": 103.339804,
-        "entry": 162.314644,
-        "return": 225.3603,
-        "uprobe": 4320.181248
+        "baseline": 103.330866,
+        "inert": 103.30556,
+        "entry": 163.068357,
+        "return": 225.64699,
+        "uprobe": 4359.982045
       },
       "median_ns": {
-        "baseline": 102.375,
-        "inert": 103.34,
-        "entry": 162.315,
-        "return": 225.36,
-        "uprobe": 4320.181
+        "baseline": 103.331,
+        "inert": 103.306,
+        "entry": 163.068,
+        "return": 225.647,
+        "uprobe": 4359.982
       },
       "overhead_ns": {
-        "inert": 0.8119999999999976,
-        "entry": 59.77699999999999,
-        "return": 122.87400000000001,
-        "uprobe": 4217.695
+        "inert": 0.021000000000000796,
+        "entry": 59.91000000000001,
+        "return": 122.08699999999999,
+        "uprobe": 4256.513
       },
       "max_latency_ms": {
-        "insert": 1.584,
-        "remove": 0.665,
-        "detach": 1.179,
-        "cleanup": 1.756
+        "insert": 1.344,
+        "remove": 0.559,
+        "detach": 1.679,
+        "cleanup": 1.789
       },
       "samples": 25,
       "event_metrics": {
         "calls_verified": 100,
         "ludp_events": 200,
         "kernel_events": 100,
-        "maximum_interval_skew_ns": 1558,
+        "maximum_interval_skew_ns": 1771,
         "clock_tolerance_ns": 100000,
         "kernel_text_precision_ns": 1000,
-        "capture_duration_ns": 108115683
+        "capture_duration_ns": 106603665
       },
       "ubsan": {
         "passed": 14,
         "total": 14,
-        "finished_at": "2026-12-15T13:32:14+08:00",
+        "finished_at": "2026-12-21T14:11:45+08:00",
         "path": "ubsan/summary.json"
       }
     },
@@ -78,57 +78,57 @@
       "full": {
         "passed": 17,
         "total": 17,
-        "finished_at": "2026-12-15T13:31:43+08:00",
+        "finished_at": "2026-12-21T14:11:11+08:00",
         "path": "full/summary.json"
       },
-      "cpu": "0xd49",
+      "cpu": "0xd84",
       "platform": "Linux-7.0.0-1020-azure-aarch64-with-glibc2.39",
       "total_ms": {
-        "baseline": 199.010368,
-        "inert": 199.131635,
-        "entry": 245.037223,
-        "return": 336.332329,
-        "uprobe": 559.310034
+        "baseline": 120.163871,
+        "inert": 128.978816,
+        "entry": 173.365814,
+        "return": 260.284941,
+        "uprobe": 359.544562
       },
       "median_ns": {
-        "baseline": 199.01,
-        "inert": 199.132,
-        "entry": 245.037,
-        "return": 336.332,
-        "uprobe": 559.31
+        "baseline": 120.164,
+        "inert": 128.979,
+        "entry": 173.366,
+        "return": 260.285,
+        "uprobe": 359.545
       },
       "overhead_ns": {
-        "inert": 0.14099999999999113,
-        "entry": 46.02200000000002,
-        "return": 137.322,
-        "uprobe": 360.30099999999993
+        "inert": 0.08700000000001751,
+        "entry": 53.39800000000001,
+        "return": 133.67399999999998,
+        "uprobe": 239.20499999999998
       },
       "max_latency_ms": {
-        "insert": 2.184,
-        "remove": 0.764,
-        "detach": 0.831,
-        "cleanup": 1.596
+        "insert": 1.534,
+        "remove": 0.619,
+        "detach": 1.013,
+        "cleanup": 1.597
       },
       "samples": 25,
       "event_metrics": {
         "calls_verified": 100,
         "ludp_events": 200,
         "kernel_events": 100,
-        "maximum_interval_skew_ns": 3610,
+        "maximum_interval_skew_ns": 498,
         "clock_tolerance_ns": 100000,
         "kernel_text_precision_ns": 1000,
-        "capture_duration_ns": 105828090
+        "capture_duration_ns": 105765003
       },
       "ubsan": {
         "passed": 14,
         "total": 14,
-        "finished_at": "2026-12-15T13:31:45+08:00",
+        "finished_at": "2026-12-21T14:11:13+08:00",
         "path": "ubsan/summary.json"
       }
     }
   },
-  "project_version": "1.1.1",
-  "source_digest": "a82d8c44c0e99e7de541ae266c87fdfe222dd04c3e611b78e3ff7a3180f87f12",
+  "project_version": "1.1.2",
+  "source_digest": "6377d35103e8b586ab500f04d27e132f2490c0f7aed9da21f75b119412072a53",
   "source_sha256": {
     "Proj40/Makefile": "bd2059b7e39239677e752e5235b2f7d9531ba9683344b57407274dac012a00c3",
     "Proj40/aarch64.c": "369b7daf8261effdcdc99f4cff3eebeb1e700ef2cbbc57cda9773e8f9932c605",
@@ -147,7 +147,7 @@
     "Proj40/event_stream_demo.c": "97f219eb3937d36da4ce550a2099394c0bb3cc3d7ca2aa24a92d2edf2a7a77d8",
     "Proj40/getpid_benchmark.c": "864d2ddf38214ad8efb3deadd9ea0d6a2a153994ecaa4464f833394020b50af1",
     "Proj40/instruction_validation.c": "0c76dad960defc90c677652884e42bc662a2d992196e0d10a386532a7180a758",
-    "Proj40/ludp.c": "378c293edb132418b198ac38af7966e673b761be7f89c5d37b9fcb08bb41f200",
+    "Proj40/ludp.c": "3729493446d4750f7c08a158768de44dbcb21a2971fe0dd95989a5bd6b2e4bbb",
     "Proj40/ludp.h": "86dacca295127c98d14dc20d330d97304fd1c34a473d216a19b1b9c1e3f96052",
     "Proj40/ludp_internal.h": "b6b2daedcb9f396719859c8c95daa1dbe7388edc1b6ca73a7d03d8f5a01b0179",
     "Proj40/multiprobe_validation.c": "ab6f8fbeaad5a97b8de986f522353a9a7ea6261312535d2bbb542eadbfbd2066",
@@ -162,12 +162,11 @@
     "Proj40/trampoline.S": "75dd65bdba592ea13f88b74fc7bc13f3e66f66aef3ba897f8e9758abeac141b3",
     "Proj40/validation_arch.h": "ffccb487a72fc8d684ac231fbe95e564292e66e375d1dfe9edd5128d61d8abd1",
     "Proj40/x86dec.c": "1171be58924275851fab57eab64ff89bac4941e11dbb566eb95142af06574603",
-    "VERSION": "cc52f678848b814373757b460383bf61960e4943c203735adde0a350b3e50989",
+    "VERSION": "77123b8e4bdbd54505bf6e8021527ac60281602a06fe307564532c4dba39dbca",
     "scripts/event_merge_demo.py": "2527d6084dfa65725ffa99d9c6273261b295b5ba960a00d8646dd9769ab0e296",
     "scripts/merge_events.py": "296730db83fc55127d6cd1e2ad2c11a4dbb46d1c07b98f18027fc0a8ffa9cbd6",
-    "scripts/reproduce.py": "cedbf1c1d99c8383b470063aa05204a8501598c1f5e4beb135b376e6a3ea032c",
+    "scripts/reproduce.py": "ad5d6ad80f0dd8710f699c35b1a05d0ca10add5a4a33c281efc110d65a6d8b23",
     "scripts/run_demo.py": "75f7d563122a466f937a69343fe0fd2c3104d10785e0eaedd1dcd21281f08d4c",
     "scripts/source_identity.py": "2a4b7fa7ca9518e8c9595c9d183ac9aa217996c53b8d95b40cbe2cf9b538dcb6"
-  },
-  "report_generator_sha256": "ad5d6ad80f0dd8710f699c35b1a05d0ca10add5a4a33c281efc110d65a6d8b23"
+  }
 }

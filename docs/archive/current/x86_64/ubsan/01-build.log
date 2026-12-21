@@ -1,5 +1,5 @@
-started: 2026-12-15T13:32:12+08:00
-cwd: /home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpk4wy0gia/Proj40
+started: 2026-12-21T14:11:43+08:00
+cwd: /home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpx2maprbc/Proj40
 command: make -B -j2 all CC=cc AR=ar 'CFLAGS=-O1 -g -Wall -Wextra -Werror -fno-strict-aliasing -fno-omit-frame-pointer -fsanitize=undefined -fno-sanitize-recover=all -pthread' 'LDFLAGS=-pthread -fsanitize=undefined -fno-sanitize-recover=all'
 
 cc -O1 -g -Wall -Wextra -Werror -fno-strict-aliasing -fno-omit-frame-pointer -fsanitize=undefined -fno-sanitize-recover=all -pthread -c -o ludp.o ludp.c
@@ -25,4 +25,4 @@ cc -O1 -g -Wall -Wextra -Werror -fno-strict-aliasing -fno-omit-frame-pointer -fs
 
 exit_code: 0
 status: PASS
-elapsed_seconds: 1.606
+elapsed_seconds: 1.608

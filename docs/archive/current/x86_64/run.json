@@ -4,8 +4,8 @@
     "full": 0,
     "ubsan": 0
   },
-  "project_version": "1.1.1",
-  "source_digest": "a82d8c44c0e99e7de541ae266c87fdfe222dd04c3e611b78e3ff7a3180f87f12",
+  "project_version": "1.1.2",
+  "source_digest": "6377d35103e8b586ab500f04d27e132f2490c0f7aed9da21f75b119412072a53",
   "source_sha256": {
     "Proj40/Makefile": "bd2059b7e39239677e752e5235b2f7d9531ba9683344b57407274dac012a00c3",
     "Proj40/aarch64.c": "369b7daf8261effdcdc99f4cff3eebeb1e700ef2cbbc57cda9773e8f9932c605",
@@ -24,7 +24,7 @@
     "Proj40/event_stream_demo.c": "97f219eb3937d36da4ce550a2099394c0bb3cc3d7ca2aa24a92d2edf2a7a77d8",
     "Proj40/getpid_benchmark.c": "864d2ddf38214ad8efb3deadd9ea0d6a2a153994ecaa4464f833394020b50af1",
     "Proj40/instruction_validation.c": "0c76dad960defc90c677652884e42bc662a2d992196e0d10a386532a7180a758",
-    "Proj40/ludp.c": "378c293edb132418b198ac38af7966e673b761be7f89c5d37b9fcb08bb41f200",
+    "Proj40/ludp.c": "3729493446d4750f7c08a158768de44dbcb21a2971fe0dd95989a5bd6b2e4bbb",
     "Proj40/ludp.h": "86dacca295127c98d14dc20d330d97304fd1c34a473d216a19b1b9c1e3f96052",
     "Proj40/ludp_internal.h": "b6b2daedcb9f396719859c8c95daa1dbe7388edc1b6ca73a7d03d8f5a01b0179",
     "Proj40/multiprobe_validation.c": "ab6f8fbeaad5a97b8de986f522353a9a7ea6261312535d2bbb542eadbfbd2066",
@@ -39,10 +39,10 @@
     "Proj40/trampoline.S": "75dd65bdba592ea13f88b74fc7bc13f3e66f66aef3ba897f8e9758abeac141b3",
     "Proj40/validation_arch.h": "ffccb487a72fc8d684ac231fbe95e564292e66e375d1dfe9edd5128d61d8abd1",
     "Proj40/x86dec.c": "1171be58924275851fab57eab64ff89bac4941e11dbb566eb95142af06574603",
-    "VERSION": "cc52f678848b814373757b460383bf61960e4943c203735adde0a350b3e50989",
+    "VERSION": "77123b8e4bdbd54505bf6e8021527ac60281602a06fe307564532c4dba39dbca",
     "scripts/event_merge_demo.py": "2527d6084dfa65725ffa99d9c6273261b295b5ba960a00d8646dd9769ab0e296",
     "scripts/merge_events.py": "296730db83fc55127d6cd1e2ad2c11a4dbb46d1c07b98f18027fc0a8ffa9cbd6",
-    "scripts/reproduce.py": "cedbf1c1d99c8383b470063aa05204a8501598c1f5e4beb135b376e6a3ea032c",
+    "scripts/reproduce.py": "ad5d6ad80f0dd8710f699c35b1a05d0ca10add5a4a33c281efc110d65a6d8b23",
     "scripts/run_demo.py": "75f7d563122a466f937a69343fe0fd2c3104d10785e0eaedd1dcd21281f08d4c",
     "scripts/source_identity.py": "2a4b7fa7ca9518e8c9595c9d183ac9aa217996c53b8d95b40cbe2cf9b538dcb6"
   }

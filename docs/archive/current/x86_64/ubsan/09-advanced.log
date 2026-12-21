@@ -1,5 +1,5 @@
-started: 2026-12-15T13:32:14+08:00
-cwd: /home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpk4wy0gia/Proj40
+started: 2026-12-21T14:11:45+08:00
+cwd: /home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpx2maprbc/Proj40
 command: ./probe_extensions_validation
 
 A5 failed rollback blocks resume and the original config repairs it: PASS

@@ -1,8 +1,8 @@
 {
   "schema_version": 4,
-  "project_version": "1.1.1",
-  "source_digest": "a82d8c44c0e99e7de541ae266c87fdfe222dd04c3e611b78e3ff7a3180f87f12",
-  "started_at": "2026-12-15T13:32:12+08:00",
+  "project_version": "1.1.2",
+  "source_digest": "6377d35103e8b586ab500f04d27e132f2490c0f7aed9da21f75b119412072a53",
+  "started_at": "2026-12-21T14:11:43+08:00",
   "mode": "correctness-only",
   "status": "PASS",
   "steps": [
@@ -27,9 +27,9 @@
         "CFLAGS=-O1 -g -Wall -Wextra -Werror -fno-strict-aliasing -fno-omit-frame-pointer -fsanitize=undefined -fno-sanitize-recover=all -pthread",
         "LDFLAGS=-pthread -fsanitize=undefined -fno-sanitize-recover=all"
       ],
-      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpk4wy0gia/Proj40",
-      "started_at": "2026-12-15T13:32:12+08:00",
-      "elapsed_seconds": 1.606,
+      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpx2maprbc/Proj40",
+      "started_at": "2026-12-21T14:11:43+08:00",
+      "elapsed_seconds": 1.608,
       "log": "01-build.log"
     },
     {
@@ -46,8 +46,8 @@
       "command": [
         "./probe_demo"
       ],
-      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpk4wy0gia/Proj40",
-      "started_at": "2026-12-15T13:32:14+08:00",
+      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpx2maprbc/Proj40",
+      "started_at": "2026-12-21T14:11:45+08:00",
       "elapsed_seconds": 0.011,
       "log": "02-entry-return.log"
     },
@@ -59,9 +59,9 @@
       "command": [
         "./probe_lifecycle_validation"
       ],
-      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpk4wy0gia/Proj40",
-      "started_at": "2026-12-15T13:32:14+08:00",
-      "elapsed_seconds": 0.133,
+      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpx2maprbc/Proj40",
+      "started_at": "2026-12-21T14:11:45+08:00",
+      "elapsed_seconds": 0.13,
       "log": "03-lifecycle.log"
     },
     {
@@ -72,8 +72,8 @@
       "command": [
         "./multiprobe_validation"
       ],
-      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpk4wy0gia/Proj40",
-      "started_at": "2026-12-15T13:32:14+08:00",
+      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpx2maprbc/Proj40",
+      "started_at": "2026-12-21T14:11:45+08:00",
       "elapsed_seconds": 0.016,
       "log": "04-multiprobe.log"
     },
@@ -85,9 +85,9 @@
       "command": [
         "./thread_signal_validation"
       ],
-      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpk4wy0gia/Proj40",
-      "started_at": "2026-12-15T13:32:14+08:00",
-      "elapsed_seconds": 0.052,
+      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpx2maprbc/Proj40",
+      "started_at": "2026-12-21T14:11:45+08:00",
+      "elapsed_seconds": 0.053,
       "log": "05-threads.log"
     },
     {
@@ -98,8 +98,8 @@
       "command": [
         "./instruction_validation"
       ],
-      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpk4wy0gia/Proj40",
-      "started_at": "2026-12-15T13:32:14+08:00",
+      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpx2maprbc/Proj40",
+      "started_at": "2026-12-21T14:11:45+08:00",
       "elapsed_seconds": 0.001,
       "log": "06-decoder.log"
     },
@@ -111,8 +111,8 @@
       "command": [
         "./probe_abi_validation"
       ],
-      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpk4wy0gia/Proj40",
-      "started_at": "2026-12-15T13:32:14+08:00",
+      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpx2maprbc/Proj40",
+      "started_at": "2026-12-21T14:11:45+08:00",
       "elapsed_seconds": 0.128,
       "log": "07-abi.log"
     },
@@ -124,8 +124,8 @@
       "command": [
         "./api_contract_validation"
       ],
-      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpk4wy0gia/Proj40",
-      "started_at": "2026-12-15T13:32:14+08:00",
+      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpx2maprbc/Proj40",
+      "started_at": "2026-12-21T14:11:45+08:00",
       "elapsed_seconds": 0.007,
       "log": "08-api.log"
     },
@@ -137,9 +137,9 @@
       "command": [
         "./aslr_pie_validation"
       ],
-      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpk4wy0gia/Proj40",
-      "started_at": "2026-12-15T13:32:14+08:00",
-      "elapsed_seconds": 0.095,
+      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpx2maprbc/Proj40",
+      "started_at": "2026-12-21T14:11:45+08:00",
+      "elapsed_seconds": 0.097,
       "log": "08-aslr.log"
     },
     {
@@ -150,8 +150,8 @@
       "command": [
         "./probe_extensions_validation"
       ],
-      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpk4wy0gia/Proj40",
-      "started_at": "2026-12-15T13:32:14+08:00",
+      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpx2maprbc/Proj40",
+      "started_at": "2026-12-21T14:11:45+08:00",
       "elapsed_seconds": 0.01,
       "log": "09-advanced.log"
     },
@@ -163,8 +163,8 @@
       "command": [
         "./callback_validation"
       ],
-      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpk4wy0gia/Proj40",
-      "started_at": "2026-12-15T13:32:14+08:00",
+      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpx2maprbc/Proj40",
+      "started_at": "2026-12-21T14:11:45+08:00",
       "elapsed_seconds": 0.009,
       "log": "10-callback.log"
     },
@@ -177,9 +177,9 @@
         "./event_stream_demo",
         "--standalone"
       ],
-      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpk4wy0gia/Proj40",
-      "started_at": "2026-12-15T13:32:14+08:00",
-      "elapsed_seconds": 0.017,
+      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpx2maprbc/Proj40",
+      "started_at": "2026-12-21T14:11:45+08:00",
+      "elapsed_seconds": 0.018,
       "log": "10-event-stream.log"
     }
   ],
@@ -233,7 +233,7 @@
     "Proj40/event_stream_demo.c": "97f219eb3937d36da4ce550a2099394c0bb3cc3d7ca2aa24a92d2edf2a7a77d8",
     "Proj40/getpid_benchmark.c": "864d2ddf38214ad8efb3deadd9ea0d6a2a153994ecaa4464f833394020b50af1",
     "Proj40/instruction_validation.c": "0c76dad960defc90c677652884e42bc662a2d992196e0d10a386532a7180a758",
-    "Proj40/ludp.c": "378c293edb132418b198ac38af7966e673b761be7f89c5d37b9fcb08bb41f200",
+    "Proj40/ludp.c": "3729493446d4750f7c08a158768de44dbcb21a2971fe0dd95989a5bd6b2e4bbb",
     "Proj40/ludp.h": "86dacca295127c98d14dc20d330d97304fd1c34a473d216a19b1b9c1e3f96052",
     "Proj40/ludp_internal.h": "b6b2daedcb9f396719859c8c95daa1dbe7388edc1b6ca73a7d03d8f5a01b0179",
     "Proj40/multiprobe_validation.c": "ab6f8fbeaad5a97b8de986f522353a9a7ea6261312535d2bbb542eadbfbd2066",
@@ -248,10 +248,10 @@
     "Proj40/trampoline.S": "75dd65bdba592ea13f88b74fc7bc13f3e66f66aef3ba897f8e9758abeac141b3",
     "Proj40/validation_arch.h": "ffccb487a72fc8d684ac231fbe95e564292e66e375d1dfe9edd5128d61d8abd1",
     "Proj40/x86dec.c": "1171be58924275851fab57eab64ff89bac4941e11dbb566eb95142af06574603",
-    "VERSION": "cc52f678848b814373757b460383bf61960e4943c203735adde0a350b3e50989",
+    "VERSION": "77123b8e4bdbd54505bf6e8021527ac60281602a06fe307564532c4dba39dbca",
     "scripts/event_merge_demo.py": "2527d6084dfa65725ffa99d9c6273261b295b5ba960a00d8646dd9769ab0e296",
     "scripts/merge_events.py": "296730db83fc55127d6cd1e2ad2c11a4dbb46d1c07b98f18027fc0a8ffa9cbd6",
-    "scripts/reproduce.py": "cedbf1c1d99c8383b470063aa05204a8501598c1f5e4beb135b376e6a3ea032c",
+    "scripts/reproduce.py": "ad5d6ad80f0dd8710f699c35b1a05d0ca10add5a4a33c281efc110d65a6d8b23",
     "scripts/run_demo.py": "75f7d563122a466f937a69343fe0fd2c3104d10785e0eaedd1dcd21281f08d4c",
     "scripts/source_identity.py": "2a4b7fa7ca9518e8c9595c9d183ac9aa217996c53b8d95b40cbe2cf9b538dcb6"
   },
@@ -273,7 +273,7 @@
     "Proj40/event_stream_demo.c": "97f219eb3937d36da4ce550a2099394c0bb3cc3d7ca2aa24a92d2edf2a7a77d8",
     "Proj40/getpid_benchmark.c": "864d2ddf38214ad8efb3deadd9ea0d6a2a153994ecaa4464f833394020b50af1",
     "Proj40/instruction_validation.c": "0c76dad960defc90c677652884e42bc662a2d992196e0d10a386532a7180a758",
-    "Proj40/ludp.c": "378c293edb132418b198ac38af7966e673b761be7f89c5d37b9fcb08bb41f200",
+    "Proj40/ludp.c": "3729493446d4750f7c08a158768de44dbcb21a2971fe0dd95989a5bd6b2e4bbb",
     "Proj40/ludp.h": "86dacca295127c98d14dc20d330d97304fd1c34a473d216a19b1b9c1e3f96052",
     "Proj40/ludp_internal.h": "b6b2daedcb9f396719859c8c95daa1dbe7388edc1b6ca73a7d03d8f5a01b0179",
     "Proj40/multiprobe_validation.c": "ab6f8fbeaad5a97b8de986f522353a9a7ea6261312535d2bbb542eadbfbd2066",
@@ -288,15 +288,15 @@
     "Proj40/trampoline.S": "75dd65bdba592ea13f88b74fc7bc13f3e66f66aef3ba897f8e9758abeac141b3",
     "Proj40/validation_arch.h": "ffccb487a72fc8d684ac231fbe95e564292e66e375d1dfe9edd5128d61d8abd1",
     "Proj40/x86dec.c": "1171be58924275851fab57eab64ff89bac4941e11dbb566eb95142af06574603",
-    "VERSION": "cc52f678848b814373757b460383bf61960e4943c203735adde0a350b3e50989",
+    "VERSION": "77123b8e4bdbd54505bf6e8021527ac60281602a06fe307564532c4dba39dbca",
     "scripts/event_merge_demo.py": "2527d6084dfa65725ffa99d9c6273261b295b5ba960a00d8646dd9769ab0e296",
     "scripts/merge_events.py": "296730db83fc55127d6cd1e2ad2c11a4dbb46d1c07b98f18027fc0a8ffa9cbd6",
-    "scripts/reproduce.py": "cedbf1c1d99c8383b470063aa05204a8501598c1f5e4beb135b376e6a3ea032c",
+    "scripts/reproduce.py": "ad5d6ad80f0dd8710f699c35b1a05d0ca10add5a4a33c281efc110d65a6d8b23",
     "scripts/run_demo.py": "75f7d563122a466f937a69343fe0fd2c3104d10785e0eaedd1dcd21281f08d4c",
     "scripts/source_identity.py": "2a4b7fa7ca9518e8c9595c9d183ac9aa217996c53b8d95b40cbe2cf9b538dcb6"
   },
-  "source_digest_after_build": "a82d8c44c0e99e7de541ae266c87fdfe222dd04c3e611b78e3ff7a3180f87f12",
-  "finished_at": "2026-12-15T13:32:14+08:00",
+  "source_digest_after_build": "6377d35103e8b586ab500f04d27e132f2490c0f7aed9da21f75b119412072a53",
+  "finished_at": "2026-12-21T14:11:45+08:00",
   "requirements": [
     {
       "id": "F1",

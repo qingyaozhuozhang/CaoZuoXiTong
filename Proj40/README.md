@@ -15,7 +15,7 @@ python3 scripts/run_demo.py --full
 
 上述命令在目标架构的原生 Linux 环境中执行。Makefile 根据 `$(CC) -dumpmachine` 选择 x86_64 或 AArch64 后端。交叉编译仅验证构建过程。切换架构或编译选项前应执行 `make -C Proj40 clean`。
 
-`make check` 执行专项验证。`run_demo.py` 重新构建项目并保存运行报告。`--correctness-only` 执行功能与正确性检查，`--full` 增加五轮百万次基准及真实 ftrace 合流。普通模式下，缺少内核设施的项目标记为 `SKIP`。严格模式的验收条件见[演示指南](../docs/demo.md)。
+`make check` 执行专项验证。`run_demo.py` 重新构建项目并保存运行报告。`--correctness-only` 执行功能与正确性检查，`--full` 增加五轮百万次基准及真实 ftrace 合流。以上命令可由普通用户运行。内核设施或采集权限不足时，完整演示允许将相关项标记为 `SKIP`。严格验收要求两项内核采集均通过，所需权限和 `sudo` 命令见[演示指南](../docs/demo.md#1-常用运行方式)。
 
 构建输出 `libludp.a`，公共头文件为 [ludp.h](ludp.h)。调用方需使用同一版本头文件重新编译；接口及安全点要求见 [API 文档](../docs/api.md)。
 

@@ -164,6 +164,8 @@ paired_overhead_ns(mode) = median(overhead(mode, round))
 
 以下命令从仓库根目录执行。环境和权限要求见 [演示指南](demo.md#1-常用运行方式)。先执行正确性检查，再采集性能样本。每份本地结果保存在 `artifacts/` 的独立运行目录。
 
+第 5.2 节的严格对照和第 5.5 节的真实合流涉及内核采集。仅在已获授权的测试环境中对可信源码使用 `sudo`。若当前账号已有相应权限，可省略 `sudo`。
+
 ### 5.1 构建与正确性回归
 
 ```bash
@@ -200,10 +202,10 @@ env -u LUDP_RING_CAP python3 Proj40/evaluate.py \
 
 `kernel_comparison_complete` 表示内核对照样本是否完整，`passed` 表示当前配置的必测项是否全部通过。缺失样本按未测处理，不参与数值统计。
 
-在支持内核 uprobe 的环境中，通过以下命令执行严格三组对照。
+在支持内核 uprobe 的环境中，执行无探针、内核 uprobe 与用户态探针的严格对照。该步骤需要通过 perf 采集 uprobe 事件的权限。
 
 ```bash
-env -u LUDP_RING_CAP python3 Proj40/evaluate.py \
+sudo env -u LUDP_RING_CAP python3 Proj40/evaluate.py \
   --rounds 5 --iterations 1000000 --require-kernel \
   --output artifacts/submission
 ```
@@ -238,11 +240,11 @@ env -u LUDP_RING_CAP python3 Proj40/auto_tune.py \
 
 ### 5.5 A3 事件合流验证
 
-真实采集要求内核提供 tracefs 实例、`mono` 时钟和 `syscalls:sys_enter_getpid` 事件，并允许当前用户创建实例。先构建采集程序，再运行合流验证。
+真实采集要求已挂载 tracefs，且内核提供 `mono` 时钟和 `syscalls:sys_enter_getpid` 事件。先以普通用户身份构建采集程序。若当前账号已有创建和管理 tracefs 实例的权限，第二条命令可省略 `sudo`。
 
 ```bash
 make -C Proj40 event_stream_demo
-python3 scripts/event_merge_demo.py --require-kernel
+sudo python3 scripts/event_merge_demo.py --require-kernel
 ```
 
 该命令保存采集摘要 `summary.json`、两路原始事件、合流结果及内核缓冲统计。权限或设施缺失时返回非零退出码并记录原因。双架构流程将结论写入总报告的 A3 行。

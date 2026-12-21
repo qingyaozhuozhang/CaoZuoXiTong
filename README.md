@@ -133,20 +133,35 @@ x86_64 入口使用 5 字节 `JMP rel32`，ARM64 使用 4 字节 `B`；被覆盖
 
 ### 6.2 构建与演示
 
-演示需要 Linux x86_64 或 ARM64、GCC、GNU make、glibc、binutils 和 Python 3.9+，并要求运行环境允许父进程使用 `ptrace` 跟踪子进程。默认事件环约占 544 MiB 虚拟地址空间。完整验收的内核条件和内存需求见 [演示指南](docs/demo.md)与[测试规范](docs/testing.md)。
+**安装依赖**
 
-在仓库根目录按验证范围选择以下命令。
+项目支持 Linux x86_64 和 ARM64。以 Ubuntu 22.04 或 24.04 为例，首次运行前安装构建工具、Python 和 UBSan 运行库。
+
+```bash
+sudo apt update
+sudo apt install -y git build-essential python3 binutils libubsan1
+```
+
+本地演示和复测仅使用 Python 3.9+ 标准库，无需创建虚拟环境、安装第三方 Python 包或配置 GitHub CLI。[演示指南](docs/demo.md#1-常用运行方式)提供从克隆源码到查看报告的完整步骤。
+
+**运行演示**
+
+运行环境须允许父进程通过 `ptrace` 跟踪子进程。默认事件环约占 544 MiB 虚拟地址空间。脚本根据本机编译器的目标架构自动构建项目，无需手动选择后端。
+
+在仓库根目录按验证范围选择一条命令。基础演示和完整演示可由普通用户运行。严格验收需要采集内核 uprobe 事件并创建 tracefs 实例。当前账号缺少这些权限时，在已获授权的测试环境中使用下方的 `sudo` 命令。
 
 ```bash
 # 基础演示：自动构建，展示 F1–F3，并验证 F4–F7
 python3 scripts/run_demo.py
 
-# 完整演示：正确性、进阶功能、五轮百万次 getpid 基准
+# 完整演示：正确性、进阶功能、五轮百万次 getpid 基准，允许跳过不可用的内核采集
 python3 scripts/run_demo.py --full
 
-# 严格验收：内核 uprobe 对照、A3 真实合流均不可缺失
-python3 scripts/run_demo.py --full --require-kernel --require-merge
+# 严格验收：必须取得五轮内核 uprobe 对照数据并完成 A3 真实合流
+sudo python3 scripts/run_demo.py --full --require-kernel --require-merge
 ```
+
+若账号已具备两项采集权限，可省略 `sudo`。使用 `sudo` 时，构建和测试均以管理员身份执行，建议在独立的可信源码副本中运行，避免构建产物影响日常开发。
 
 每次演示在 `artifacts/demo/` 下生成独立目录，包含一份 `report.md`、运行摘要和原始日志。F1–F3 展示入口字节、六个参数 `[1,2,3,4,5,6]`、整数返回值 `183`、浮点返回值 `4.00` 及事件配对。完整模式另保存逐轮基准和两路事件原始数据。失败返回非零退出码。
 

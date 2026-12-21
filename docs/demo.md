@@ -4,23 +4,64 @@
 
 [双架构复测与报告下载](testing.md#双架构复测与报告下载) · [赛题验收总报告](archive/current/report.md)
 
-本地演示验证当前主机架构。使用源码包时，可通过 `python3 scripts/reproduce.py replay` 离线复核随附的双架构结果。在线复测的环境配置、上传范围和运行命令见[测试规范](testing.md#双架构复测与报告下载)。
-
 ## 1. 常用运行方式
 
-以下命令从仓库根目录执行。运行环境需要 Linux x86_64 或 ARM64、GCC、GNU make、glibc、binutils 和 Python 3.9+，并允许父进程通过 `ptrace` 跟踪子进程。
+### 1.1 安装运行环境
+
+项目支持 Linux x86_64 和 ARM64，构建需要 GCC、GNU make、glibc 开发文件和 binutils。以 Ubuntu 22.04 或 24.04 为例，两种架构使用相同的安装命令。
 
 ```bash
-# 查看参数、返回值及 F4–F7 功能输出
-python3 scripts/run_demo.py
-
-# 完整验收：功能回归、五轮百万次基准和真实 A3 合流
-python3 scripts/run_demo.py --full --require-kernel --require-merge
+sudo apt update
+sudo apt install -y git build-essential python3 binutils libubsan1
 ```
 
-完整验收还需要 perf uprobe 采集权限和创建 tracefs 实例的权限。严格模式将内核对照和真实合流列为必测项，缺少任一结果时返回失败。
+`build-essential` 提供编译所需的工具和开发文件，`libubsan1` 用于未定义行为检测（UBSan）。本地脚本仅依赖 Python 3.9+ 标准库，无需创建虚拟环境或执行 `pip install`。仅通过 [GitHub Actions 在线复测](testing.md#双架构复测与报告下载)时需要 GitHub CLI。
 
-每次演示在 `artifacts/demo/<运行时间>/` 下生成独立的 `report.md`、运行摘要和分步日志。执行器强制重新构建，记录软件版本、源码摘要、编译选项和运行环境，并在终端输出报告路径。
+### 1.2 获取源码并检查环境
+
+首次从赛事 GitLab 获取源码时执行以下命令。已克隆仓库或解压源码包的用户可直接进入包含 `Proj40/` 和 `scripts/` 的项目根目录。
+
+```bash
+git clone https://gitlab.eduxiji.net/T2026107559913262/project3328627-426505.git proj40
+cd proj40
+```
+
+在项目根目录检查主机架构、编译器目标和 Python 版本。
+
+```bash
+uname -m
+cc -dumpmachine
+python3 --version
+```
+
+原生构建时，主机架构和编译器目标应对应同一架构。例如，ARM64 主机通常显示 `aarch64` 和 `aarch64-linux-gnu`。演示脚本会自动重新编译，无需手动执行 `make`。
+
+### 1.3 运行演示
+
+运行环境须允许父进程通过 `ptrace` 跟踪子进程。首次运行建议先执行基础演示，确认 F1–F7 通过后，再按需选择完整演示或严格验收。
+
+基础演示和完整演示可由普通用户运行。严格验收需要 perf 的 uprobe 采集权限和 tracefs 实例创建权限。若账号已具备两项权限，可省略下方的 `sudo`。
+
+```bash
+# 基础演示：自动构建，展示 F1–F3，并验证 F4–F7
+python3 scripts/run_demo.py
+
+# 完整演示：正确性、进阶功能、五轮百万次 getpid 基准，允许跳过不可用的内核采集
+python3 scripts/run_demo.py --full
+
+# 严格验收：必须取得五轮内核 uprobe 对照数据并完成 A3 真实合流
+sudo python3 scripts/run_demo.py --full --require-kernel --require-merge
+```
+
+仅在已获授权的测试环境中对可信源码使用 `sudo`。该命令以管理员身份重新构建项目并执行测试。建议使用独立副本，避免普通用户后续无法覆盖由 root 创建的文件。
+
+严格验收还要求内核支持 uprobe、已挂载 tracefs 且提供 `syscalls:sys_enter_getpid` 事件。缺少任一必测结果时，即使用户态性能达标，整体验收仍为 `FAIL`。
+
+### 1.4 查看本次报告
+
+打开终端末尾显示的 `artifacts/demo/<运行时间>/report.md`，逐项查看结果。普通完整演示即使显示 `PASS`，仍可能有内核采集项标记为 `SKIP`。单机严格验收要求 17 项全部通过，包括五轮内核 uprobe 对照和 A3 真实合流。环境、编译选项和源码摘要保存在同目录的 `summary.json` 中。
+
+单机运行只验证当前架构。验证 A1 时，按[双机复测步骤](testing.md#在两台原生-linux-主机上复测)在两种架构上分别采样并合并结果。若只需核对随附报告，可执行 `python3 scripts/reproduce.py replay` 离线重算已有数据。该操作要求归档与源码匹配，不会重新采样。
 
 ## 2. 运行范围与结果含义
 

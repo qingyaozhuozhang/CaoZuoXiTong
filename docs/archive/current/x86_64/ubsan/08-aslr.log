@@ -1,19 +1,19 @@
-started: 2026-12-21T14:11:45+08:00
-cwd: /home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpx2maprbc/Proj40
+started: 2026-12-22T15:05:26+08:00
+cwd: /home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmp5utjhiqs/Proj40
 command: ./aslr_pie_validation
 
-exec round 1: PIE=0x5631aa0575e9 shared=0x7f0f29b1d179, arguments/returns/restoration PASS
-exec round 2: PIE=0x5618fbc0b5e9 shared=0x7f17b8e81179, arguments/returns/restoration PASS
-exec round 3: PIE=0x55b9c8b045e9 shared=0x7eff726a9179, arguments/returns/restoration PASS
-exec round 4: PIE=0x560be5d265e9 shared=0x7f640f682179, arguments/returns/restoration PASS
-exec round 5: PIE=0x5619fd4035e9 shared=0x7fdc41e23179, arguments/returns/restoration PASS
-exec round 6: PIE=0x563731ae85e9 shared=0x7f12b0af0179, arguments/returns/restoration PASS
-exec round 7: PIE=0x5560c1f7b5e9 shared=0x7f0005126179, arguments/returns/restoration PASS
-exec round 8: PIE=0x55db46e475e9 shared=0x7f55aa0e0179, arguments/returns/restoration PASS
+exec round 1: PIE=0x55837ff7c5e9 shared=0x7f06e328d179, arguments/returns/restoration PASS
+exec round 2: PIE=0x55c25ed725e9 shared=0x7fbc777a5179, arguments/returns/restoration PASS
+exec round 3: PIE=0x55acdefca5e9 shared=0x7f93afb03179, arguments/returns/restoration PASS
+exec round 4: PIE=0x55b822c425e9 shared=0x7f2c19472179, arguments/returns/restoration PASS
+exec round 5: PIE=0x5602d432c5e9 shared=0x7fc2c7355179, arguments/returns/restoration PASS
+exec round 6: PIE=0x56280ede35e9 shared=0x7f9ab6aae179, arguments/returns/restoration PASS
+exec round 7: PIE=0x563ca44025e9 shared=0x7f0f58570179, arguments/returns/restoration PASS
+exec round 8: PIE=0x56362285b5e9 shared=0x7f58a3b93179, arguments/returns/restoration PASS
 independent exec / ASLR / PIE: PASS (8 fresh images, both mappings varied)
 active probe across leader exec, detach and reattach: PASS
 active probe across worker exec, detach and reattach: PASS
 
 exit_code: 0
 status: PASS
-elapsed_seconds: 0.097
+elapsed_seconds: 0.108

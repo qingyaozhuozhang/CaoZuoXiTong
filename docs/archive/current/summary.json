@@ -1,8 +1,8 @@
 {
   "pipeline": {
-    "GITHUB_SHA": "d4594ffe2060b073bdd4e57d00f38ac804b94678",
+    "GITHUB_SHA": "b9566ffac78844fbbd7159566092db82fad2d910",
     "GITHUB_REPOSITORY": "qingyaozhuozhang/CaoZuoXiTong",
-    "GITHUB_RUN_ID": "50740876618",
+    "GITHUB_RUN_ID": "50996492662",
     "GITHUB_RUN_ATTEMPT": "1"
   },
   "kind": "native-merge",
@@ -26,51 +26,51 @@
       "full": {
         "passed": 17,
         "total": 17,
-        "finished_at": "2026-12-21T14:11:43+08:00",
+        "finished_at": "2026-12-22T15:05:23+08:00",
         "path": "full/summary.json"
       },
-      "cpu": "Intel(R) Xeon(R) 6975P-C",
-      "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+      "cpu": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+      "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
       "total_ms": {
-        "baseline": 103.330866,
-        "inert": 103.30556,
-        "entry": 163.068357,
-        "return": 225.64699,
-        "uprobe": 4359.982045
+        "baseline": 105.98602,
+        "inert": 107.471553,
+        "entry": 160.280165,
+        "return": 231.619006,
+        "uprobe": 2194.850764
       },
       "median_ns": {
-        "baseline": 103.331,
-        "inert": 103.306,
-        "entry": 163.068,
-        "return": 225.647,
-        "uprobe": 4359.982
+        "baseline": 105.986,
+        "inert": 107.472,
+        "entry": 160.28,
+        "return": 231.619,
+        "uprobe": 2194.851
       },
       "overhead_ns": {
-        "inert": 0.021000000000000796,
-        "entry": 59.91000000000001,
-        "return": 122.08699999999999,
-        "uprobe": 4256.513
+        "inert": 1.2199999999999989,
+        "entry": 54.45,
+        "return": 125.31599999999999,
+        "uprobe": 2088.8650000000002
       },
       "max_latency_ms": {
-        "insert": 1.344,
-        "remove": 0.559,
-        "detach": 1.679,
-        "cleanup": 1.789
+        "insert": 2.145,
+        "remove": 0.487,
+        "detach": 1.257,
+        "cleanup": 1.737
       },
       "samples": 25,
       "event_metrics": {
         "calls_verified": 100,
         "ludp_events": 200,
         "kernel_events": 100,
-        "maximum_interval_skew_ns": 1771,
+        "maximum_interval_skew_ns": 787,
         "clock_tolerance_ns": 100000,
         "kernel_text_precision_ns": 1000,
-        "capture_duration_ns": 106603665
+        "capture_duration_ns": 106529549
       },
       "ubsan": {
         "passed": 14,
         "total": 14,
-        "finished_at": "2026-12-21T14:11:45+08:00",
+        "finished_at": "2026-12-22T15:05:26+08:00",
         "path": "ubsan/summary.json"
       }
     },
@@ -78,57 +78,57 @@
       "full": {
         "passed": 17,
         "total": 17,
-        "finished_at": "2026-12-21T14:11:11+08:00",
+        "finished_at": "2026-12-22T15:05:23+08:00",
         "path": "full/summary.json"
       },
-      "cpu": "0xd84",
+      "cpu": "0xd49",
       "platform": "Linux-7.0.0-1020-azure-aarch64-with-glibc2.39",
       "total_ms": {
-        "baseline": 120.163871,
-        "inert": 128.978816,
-        "entry": 173.365814,
-        "return": 260.284941,
-        "uprobe": 359.544562
+        "baseline": 198.916618,
+        "inert": 198.992212,
+        "entry": 259.003902,
+        "return": 316.500427,
+        "uprobe": 559.382133
       },
       "median_ns": {
-        "baseline": 120.164,
-        "inert": 128.979,
-        "entry": 173.366,
-        "return": 260.285,
-        "uprobe": 359.545
+        "baseline": 198.917,
+        "inert": 198.992,
+        "entry": 259.004,
+        "return": 316.5,
+        "uprobe": 559.382
       },
       "overhead_ns": {
-        "inert": 0.08700000000001751,
-        "entry": 53.39800000000001,
-        "return": 133.67399999999998,
-        "uprobe": 239.20499999999998
+        "inert": 0.08799999999999386,
+        "entry": 60.019000000000005,
+        "return": 117.583,
+        "uprobe": 360.4649999999999
       },
       "max_latency_ms": {
-        "insert": 1.534,
-        "remove": 0.619,
-        "detach": 1.013,
-        "cleanup": 1.597
+        "insert": 2.237,
+        "remove": 0.763,
+        "detach": 1.048,
+        "cleanup": 1.806
       },
       "samples": 25,
       "event_metrics": {
         "calls_verified": 100,
         "ludp_events": 200,
         "kernel_events": 100,
-        "maximum_interval_skew_ns": 498,
+        "maximum_interval_skew_ns": 7277,
         "clock_tolerance_ns": 100000,
         "kernel_text_precision_ns": 1000,
-        "capture_duration_ns": 105765003
+        "capture_duration_ns": 105837361
       },
       "ubsan": {
         "passed": 14,
         "total": 14,
-        "finished_at": "2026-12-21T14:11:13+08:00",
+        "finished_at": "2026-12-22T15:05:25+08:00",
         "path": "ubsan/summary.json"
       }
     }
   },
-  "project_version": "1.1.2",
-  "source_digest": "6377d35103e8b586ab500f04d27e132f2490c0f7aed9da21f75b119412072a53",
+  "project_version": "1.1.3",
+  "source_digest": "07a74522216dad0218de410b737f448c875f2366cea8b901db80dbcfb676864c",
   "source_sha256": {
     "Proj40/Makefile": "bd2059b7e39239677e752e5235b2f7d9531ba9683344b57407274dac012a00c3",
     "Proj40/aarch64.c": "369b7daf8261effdcdc99f4cff3eebeb1e700ef2cbbc57cda9773e8f9932c605",
@@ -162,7 +162,7 @@
     "Proj40/trampoline.S": "75dd65bdba592ea13f88b74fc7bc13f3e66f66aef3ba897f8e9758abeac141b3",
     "Proj40/validation_arch.h": "ffccb487a72fc8d684ac231fbe95e564292e66e375d1dfe9edd5128d61d8abd1",
     "Proj40/x86dec.c": "1171be58924275851fab57eab64ff89bac4941e11dbb566eb95142af06574603",
-    "VERSION": "77123b8e4bdbd54505bf6e8021527ac60281602a06fe307564532c4dba39dbca",
+    "VERSION": "5dae0c0a5ed3cdaa78704e25bb38d72c31018311e933283d06ed4f93360bfc6c",
     "scripts/event_merge_demo.py": "2527d6084dfa65725ffa99d9c6273261b295b5ba960a00d8646dd9769ab0e296",
     "scripts/merge_events.py": "296730db83fc55127d6cd1e2ad2c11a4dbb46d1c07b98f18027fc0a8ffa9cbd6",
     "scripts/reproduce.py": "ad5d6ad80f0dd8710f699c35b1a05d0ca10add5a4a33c281efc110d65a6d8b23",

@@ -1,8 +1,8 @@
 {
   "schema_version": 4,
-  "project_version": "1.1.2",
-  "source_digest": "6377d35103e8b586ab500f04d27e132f2490c0f7aed9da21f75b119412072a53",
-  "started_at": "2026-12-21T14:11:03+08:00",
+  "project_version": "1.1.3",
+  "source_digest": "07a74522216dad0218de410b737f448c875f2366cea8b901db80dbcfb676864c",
+  "started_at": "2026-12-22T15:05:08+08:00",
   "mode": "full",
   "status": "PASS",
   "steps": [
@@ -27,9 +27,9 @@
         "CFLAGS=-O2 -g -Wall -Wextra -Werror -fno-strict-aliasing -pthread",
         "LDFLAGS=-pthread"
       ],
-      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmp4x3n547e/Proj40",
-      "started_at": "2026-12-21T14:11:03+08:00",
-      "elapsed_seconds": 1.628,
+      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpyxfyzdns/Proj40",
+      "started_at": "2026-12-22T15:05:08+08:00",
+      "elapsed_seconds": 5.616,
       "log": "01-build.log"
     },
     {
@@ -46,9 +46,9 @@
       "command": [
         "./probe_demo"
       ],
-      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmp4x3n547e/Proj40",
-      "started_at": "2026-12-21T14:11:04+08:00",
-      "elapsed_seconds": 0.003,
+      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpyxfyzdns/Proj40",
+      "started_at": "2026-12-22T15:05:14+08:00",
+      "elapsed_seconds": 0.004,
       "log": "02-entry-return.log"
     },
     {
@@ -59,9 +59,9 @@
       "command": [
         "./probe_lifecycle_validation"
       ],
-      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmp4x3n547e/Proj40",
-      "started_at": "2026-12-21T14:11:04+08:00",
-      "elapsed_seconds": 0.106,
+      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpyxfyzdns/Proj40",
+      "started_at": "2026-12-22T15:05:14+08:00",
+      "elapsed_seconds": 0.18,
       "log": "03-lifecycle.log"
     },
     {
@@ -72,9 +72,9 @@
       "command": [
         "./multiprobe_validation"
       ],
-      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmp4x3n547e/Proj40",
-      "started_at": "2026-12-21T14:11:04+08:00",
-      "elapsed_seconds": 0.013,
+      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpyxfyzdns/Proj40",
+      "started_at": "2026-12-22T15:05:14+08:00",
+      "elapsed_seconds": 0.019,
       "log": "04-multiprobe.log"
     },
     {
@@ -85,9 +85,9 @@
       "command": [
         "./thread_signal_validation"
       ],
-      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmp4x3n547e/Proj40",
-      "started_at": "2026-12-21T14:11:05+08:00",
-      "elapsed_seconds": 0.034,
+      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpyxfyzdns/Proj40",
+      "started_at": "2026-12-22T15:05:14+08:00",
+      "elapsed_seconds": 0.037,
       "log": "05-threads.log"
     },
     {
@@ -98,9 +98,9 @@
       "command": [
         "./instruction_validation"
       ],
-      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmp4x3n547e/Proj40",
-      "started_at": "2026-12-21T14:11:05+08:00",
-      "elapsed_seconds": 0.001,
+      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpyxfyzdns/Proj40",
+      "started_at": "2026-12-22T15:05:14+08:00",
+      "elapsed_seconds": 0.002,
       "log": "06-decoder.log"
     },
     {
@@ -111,9 +111,9 @@
       "command": [
         "./probe_abi_validation"
       ],
-      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmp4x3n547e/Proj40",
-      "started_at": "2026-12-21T14:11:05+08:00",
-      "elapsed_seconds": 0.02,
+      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpyxfyzdns/Proj40",
+      "started_at": "2026-12-22T15:05:14+08:00",
+      "elapsed_seconds": 0.03,
       "log": "07-abi.log"
     },
     {
@@ -124,9 +124,9 @@
       "command": [
         "./api_contract_validation"
       ],
-      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmp4x3n547e/Proj40",
-      "started_at": "2026-12-21T14:11:05+08:00",
-      "elapsed_seconds": 0.001,
+      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpyxfyzdns/Proj40",
+      "started_at": "2026-12-22T15:05:14+08:00",
+      "elapsed_seconds": 0.002,
       "log": "08-api.log"
     },
     {
@@ -137,9 +137,9 @@
       "command": [
         "./aslr_pie_validation"
       ],
-      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmp4x3n547e/Proj40",
-      "started_at": "2026-12-21T14:11:05+08:00",
-      "elapsed_seconds": 0.023,
+      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpyxfyzdns/Proj40",
+      "started_at": "2026-12-22T15:05:14+08:00",
+      "elapsed_seconds": 0.034,
       "log": "08-aslr.log"
     },
     {
@@ -150,9 +150,9 @@
       "command": [
         "./probe_extensions_validation"
       ],
-      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmp4x3n547e/Proj40",
-      "started_at": "2026-12-21T14:11:05+08:00",
-      "elapsed_seconds": 0.004,
+      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpyxfyzdns/Proj40",
+      "started_at": "2026-12-22T15:05:14+08:00",
+      "elapsed_seconds": 0.008,
       "log": "09-advanced.log"
     },
     {
@@ -163,9 +163,9 @@
       "command": [
         "./callback_validation"
       ],
-      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmp4x3n547e/Proj40",
-      "started_at": "2026-12-21T14:11:05+08:00",
-      "elapsed_seconds": 0.003,
+      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpyxfyzdns/Proj40",
+      "started_at": "2026-12-22T15:05:14+08:00",
+      "elapsed_seconds": 0.005,
       "log": "10-callback.log"
     },
     {
@@ -177,9 +177,9 @@
         "./event_stream_demo",
         "--standalone"
       ],
-      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmp4x3n547e/Proj40",
-      "started_at": "2026-12-21T14:11:05+08:00",
-      "elapsed_seconds": 0.011,
+      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpyxfyzdns/Proj40",
+      "started_at": "2026-12-22T15:05:14+08:00",
+      "elapsed_seconds": 0.013,
       "log": "10-event-stream.log"
     },
     {
@@ -199,9 +199,9 @@
         "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/arm64/full/benchmark",
         "--require-kernel"
       ],
-      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmp4x3n547e/Proj40",
-      "started_at": "2026-12-21T14:11:05+08:00",
-      "elapsed_seconds": 6.059,
+      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpyxfyzdns/Proj40",
+      "started_at": "2026-12-22T15:05:14+08:00",
+      "elapsed_seconds": 8.669,
       "log": "11-benchmark.log"
     },
     {
@@ -218,14 +218,14 @@
       "exit_code": 0,
       "command": [
         "/usr/bin/python3",
-        "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmp4x3n547e/scripts/event_merge_demo.py",
+        "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpyxfyzdns/scripts/event_merge_demo.py",
         "--output",
         "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/arm64/full/event-merge",
         "--require-kernel"
       ],
-      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmp4x3n547e/Proj40",
-      "started_at": "2026-12-21T14:11:11+08:00",
-      "elapsed_seconds": 0.213,
+      "cwd": "/home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpyxfyzdns/Proj40",
+      "started_at": "2026-12-22T15:05:23+08:00",
+      "elapsed_seconds": 0.236,
       "log": "12-event-merge.log",
       "reason": ""
     }
@@ -246,7 +246,7 @@
       "LDFLAGS": "-pthread"
     },
     "ignored_make_control_variables": [],
-    "cpu": "0xd84",
+    "cpu": "0xd49",
     "affinity": [
       0,
       1,
@@ -293,7 +293,7 @@
     "Proj40/trampoline.S": "75dd65bdba592ea13f88b74fc7bc13f3e66f66aef3ba897f8e9758abeac141b3",
     "Proj40/validation_arch.h": "ffccb487a72fc8d684ac231fbe95e564292e66e375d1dfe9edd5128d61d8abd1",
     "Proj40/x86dec.c": "1171be58924275851fab57eab64ff89bac4941e11dbb566eb95142af06574603",
-    "VERSION": "77123b8e4bdbd54505bf6e8021527ac60281602a06fe307564532c4dba39dbca",
+    "VERSION": "5dae0c0a5ed3cdaa78704e25bb38d72c31018311e933283d06ed4f93360bfc6c",
     "scripts/event_merge_demo.py": "2527d6084dfa65725ffa99d9c6273261b295b5ba960a00d8646dd9769ab0e296",
     "scripts/merge_events.py": "296730db83fc55127d6cd1e2ad2c11a4dbb46d1c07b98f18027fc0a8ffa9cbd6",
     "scripts/reproduce.py": "ad5d6ad80f0dd8710f699c35b1a05d0ca10add5a4a33c281efc110d65a6d8b23",
@@ -333,15 +333,15 @@
     "Proj40/trampoline.S": "75dd65bdba592ea13f88b74fc7bc13f3e66f66aef3ba897f8e9758abeac141b3",
     "Proj40/validation_arch.h": "ffccb487a72fc8d684ac231fbe95e564292e66e375d1dfe9edd5128d61d8abd1",
     "Proj40/x86dec.c": "1171be58924275851fab57eab64ff89bac4941e11dbb566eb95142af06574603",
-    "VERSION": "77123b8e4bdbd54505bf6e8021527ac60281602a06fe307564532c4dba39dbca",
+    "VERSION": "5dae0c0a5ed3cdaa78704e25bb38d72c31018311e933283d06ed4f93360bfc6c",
     "scripts/event_merge_demo.py": "2527d6084dfa65725ffa99d9c6273261b295b5ba960a00d8646dd9769ab0e296",
     "scripts/merge_events.py": "296730db83fc55127d6cd1e2ad2c11a4dbb46d1c07b98f18027fc0a8ffa9cbd6",
     "scripts/reproduce.py": "ad5d6ad80f0dd8710f699c35b1a05d0ca10add5a4a33c281efc110d65a6d8b23",
     "scripts/run_demo.py": "75f7d563122a466f937a69343fe0fd2c3104d10785e0eaedd1dcd21281f08d4c",
     "scripts/source_identity.py": "2a4b7fa7ca9518e8c9595c9d183ac9aa217996c53b8d95b40cbe2cf9b538dcb6"
   },
-  "source_digest_after_build": "6377d35103e8b586ab500f04d27e132f2490c0f7aed9da21f75b119412072a53",
-  "finished_at": "2026-12-21T14:11:11+08:00",
+  "source_digest_after_build": "07a74522216dad0218de410b737f448c875f2366cea8b901db80dbcfb676864c",
+  "finished_at": "2026-12-22T15:05:23+08:00",
   "requirements": [
     {
       "id": "F1",

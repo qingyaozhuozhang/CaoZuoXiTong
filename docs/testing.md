@@ -264,6 +264,8 @@ sudo python3 scripts/event_merge_demo.py --require-kernel
 
 ## 6. 双架构归档结果
 
+各平台的功能验证结果见 [README 第 6.4 节](../README.md#64-本地与云端测试结果)。本节归档来自同一轮 GitHub Actions 双架构测试。
+
 [赛题验收总报告](archive/current/report.md)第 1、2 节逐项列出功能、正确性与对应证据，第 3、4 节将性能实测与赛题阈值对照，第 5 节列出测试环境、基准样本与校验清单。原始数据和日志链接均采用相对于结果包根目录的路径。
 
 | 执行模式 | 各架构的必测项 | 验收条件 |

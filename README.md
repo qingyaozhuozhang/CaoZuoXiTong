@@ -8,7 +8,7 @@
 | --- | --- |
 | 赛题编号 | `proj40` |
 | 软件名称 | LUDP：轻量级用户态动态探针 |
-| 软件版本 | [1.1.2](VERSION) · [版本沿革](#5-比赛过程中的重要进展) |
+| 软件版本 | [1.1.3](VERSION) · [版本沿革](#5-比赛过程中的重要进展) |
 | 源代码许可 | [MIT License](LICENSE) |
 | 文档许可 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans) |
 | 学校 | 新疆大学 |
@@ -108,8 +108,10 @@ x86_64 入口使用 5 字节 `JMP rel32`，ARM64 使用 4 字节 `B`；被覆盖
 | 2026-11-29 | `1.1.0-dev` 引入版本记录，完善重定位、补丁区间和 ARM64 回调对齐检查，修正负向用例 | 双架构功能与回调回归 |
 | 2026-12-15 | `1.1.0` 支持从工作区自动复测、下载和离线复核，补充许可及 AI 使用说明 | [双架构实测记录](https://github.com/qingyaozhuozhang/CaoZuoXiTong/actions/runs/49468438955) |
 | 2026-12-15 | `1.1.1` 合并验收报告，按模式校验必测项，自动同步最新归档。探针核心实现沿用 `1.1.0` | [赛题验收总报告](docs/archive/current/report.md) |
-| 2026-12-20 | `1.1.2` 修复 x86_64 旧版 Linux 头文件缺少 `HWCAP2_FSGSBASE` 时误判运行环境、导致 A3 事件线程 ID 为 0 的问题 | [能力检测](Proj40/ludp.c#L1890) · [虚拟机对照测试](#65-a3-用户态事件导出对照测试) |
-| 2026-12-20 | 补充项目成果演示视频，供评审结合演示指南查看运行过程 | [成果演示视频.mp4（百度网盘）](https://pan.baidu.com/s/1GRlUxQwhiWnLLin_7jWwHw?pwd=pxqa) · 提取码 `pxqa` · [演示指南](docs/demo.md) |
+| 2026-12-20 | `1.1.2` 修复 x86_64 旧版 Linux 头文件缺少 `HWCAP2_FSGSBASE` 时误判运行环境、导致 A3 事件线程 ID 为 0 的问题 | [能力检测](Proj40/ludp.c#L1890) · [虚拟机验证结果](#64-本地与云端测试结果) |
+| 2026-12-21 | `1.1.2` 在 GitHub Actions 的 x86_64 和 ARM64 原生环境中通过双架构验收 | [测试记录](https://github.com/qingyaozhuozhang/CaoZuoXiTong/actions/runs/50740876618) |
+| 2026-12-22 | `1.1.3` 完成双架构复测，汇总本地与云端功能验证结果，补充内核兼容性说明 | [功能验证结果](#64-本地与云端测试结果) · [双架构验收报告](docs/archive/current/report.md) |
+| 2026-12-22 | 整理项目成果演示视频与配套演示指南 | [成果演示视频.mp4（百度网盘）](https://pan.baidu.com/s/1GRlUxQwhiWnLLin_7jWwHw?pwd=pxqa) · 提取码 `pxqa` · [演示指南](docs/demo.md) |
 
 [VERSION](VERSION) 标识功能和交付变更，测试报告另用源码内容摘要确认受测文件一致。更早的开发进展按日期记录。
 
@@ -117,7 +119,7 @@ x86_64 入口使用 5 字节 `JMP rel32`，ARM64 使用 4 字节 `B`；被覆盖
 
 ### 6.1 功能与正确性
 
-下表列出各赛题条目的验证入口，双架构结果见第 6.4 节。
+下表列出各赛题条目的验证入口，各环境的实测结果见[第 6.4 节](#64-本地与云端测试结果)。
 
 | 赛题项 | 当前能力 | 验证程序 |
 | --- | --- | --- |
@@ -182,30 +184,21 @@ python3 Proj40/evaluate.py --rounds 5 --iterations 1000000 \
 
 普通模式在内核对照不可用时记录 `SKIP`。严格模式要求完成内核 uprobe 对照和真实 ftrace 合流，任一缺失均判定失败。完整清理从移除探针开始，持续到入口字节校验完成且会话分离成功为止，耗时须低于 10 ms。测试配置及适用范围见[测试与量化验收规范](docs/testing.md)和[双架构测试工作流](.github/workflows/ci.yml)。
 
-### 6.4 双架构验收结果
+### 6.4 本地与云端测试结果
 
-[赛题验收总报告](docs/archive/current/report.md)集中列出各架构的功能与正确性判定、量化指标对照、百万次 `getpid` 实测及对应日志。严格模式完成性能和内核对照，UBSan 独立检查未定义行为。A1 由两种架构同一份源码的四组结果联合判定。
-
-每次同步均更新[结构化结果](docs/archive/current/summary.json)和[文件校验清单](docs/archive/current/SHA256SUMS)。归档保留最近一次来源和完整性校验通过的运行记录，包含验收失败时的诊断数据。离线复核方法见[测试规范](docs/testing.md#6-双架构归档结果)。
-
-### 6.5 A3 用户态事件导出对照测试
-
-在 VirtualBox 的 Ubuntu 20.04 x86_64 虚拟机中（Linux 5.15.0-139-generic、GCC 9.4.0、glibc 2.31），原程序完整采集了 8 次 `getpid` 调用的 16 条事件，但首条事件的 `kernel_tid` 为 0，未通过子进程线程 ID 校验。
-
-在同一虚拟机中，分别以原始配置和补充宏定义的配置重新编译，执行 `./event_stream_demo --standalone`。
-
-| 编译配置 | 通过次数 | 观测结果 |
+| 测试环境 | 架构 | 验证结果 |
 | --- | --- | --- |
-| 原始配置 | 0/3 | 三次均以状态码 1 退出 |
-| 增加 `-DHWCAP2_FSGSBASE=2` | 3/3 | 每轮均导出 8 对入口与返回事件，共 16 条 |
-
-`1.1.2` 将上述兼容定义纳入源码。此次对照测试覆盖 A3 用户态事件导出与配对。第 6.4 节所链接的双架构报告对应 `1.1.1`，`1.1.2` 的内核 uprobe 对照、真实 ftrace 合流及双架构完整验收待复测。
+| 本地 Ubuntu 22.04.5 LTS | x86_64 | ✅ 严格验收 17/17 通过 |
+| VirtualBox 虚拟机（Ubuntu 20.04） | x86_64 | ✅ 严格验收 17/17 通过 |
+| 本地树莓派 4B（Debian 13） | ARM64 | ✅ 功能验证通过 |
+| GitHub Actions（`ubuntu-24.04`） | x86_64 | ✅ [严格验收 17/17](docs/archive/current/x86_64/full/summary.json) 和 [UBSan 14/14](docs/archive/current/x86_64/ubsan/summary.json) 全部通过 |
+| GitHub Actions（`ubuntu-24.04-arm`） | ARM64 | ✅ [严格验收 17/17](docs/archive/current/arm64/full/summary.json) 和 [UBSan 14/14](docs/archive/current/arm64/ubsan/summary.json) 全部通过 |
 
 ## 7. 遇到的主要问题和解决方法
 
 | 问题 | 处理方法 | 验证依据与适用范围 |
 | --- | --- | --- |
-| 旧版头文件缺少 FSGSBASE 能力位定义，A3 无法匹配线程 ID | 仅在 x86_64 头文件缺少该宏时补充定义，运行时仍通过 `getauxval(AT_HWCAP2)` 判断内核是否允许使用该指令 | Ubuntu 20.04 虚拟机实测 `AT_HWCAP2 = 0x2`，详见第 6.5 节 |
+| 旧版头文件缺少 FSGSBASE 能力位定义，A3 无法匹配线程 ID | 仅在 x86_64 头文件缺少该宏时补充定义，运行时仍通过 `getauxval(AT_HWCAP2)` 判断内核是否允许使用该指令 | [Ubuntu 20.04 虚拟机验证结果](#64-本地与云端测试结果) |
 | 覆盖入口可能拆分或改变原指令语义 | 完整解码与重定位；拒绝不支持的编码 | 解码负向用例及真实函数探测 |
 | 重定位指令访问被入口补丁覆盖的数据 | 检查完整访问区间；拒绝 x86 SYSCALL、未建模 RIP 数据访问及重叠 ARM64 literal load | 指令边界回归；检查发生于安装阶段 |
 | 不同探针覆盖同一恢复区间 | 预留完整区间，禁用后仍保留所有权；重叠返回 `EADDRINUSE` | API、生命周期、多探针回归，同址入口链仍可使用 |

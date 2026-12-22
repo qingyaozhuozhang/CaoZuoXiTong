@@ -36,6 +36,13 @@ python3 --version
 
 原生构建时，主机架构和编译器目标应对应同一架构。例如，ARM64 主机通常显示 `aarch64` 和 `aarch64-linux-gnu`。演示脚本会自动重新编译，无需手动执行 `make`。
 
+同为 ARM64 的设备可能采用不同的 Linux 内核配置。基础演示和用户态正确性检查均不依赖以下两项功能。
+
+| 内核配置 | 对演示与验收的影响 |
+| --- | --- |
+| `CONFIG_UPROBE_EVENTS` | 内核 uprobe 性能对照需要 perf 提供 uprobe 事件源。严格验收前可执行 `cat /sys/bus/event_source/devices/uprobe/type` 检查事件源编号。若内核未提供该接口，`sudo` 无法补齐，应在支持该接口的环境中完成对照。 |
+| `CONFIG_TRANSPARENT_HUGEPAGE` | 透明大页可用于优化事件缓冲区的内存访问与回收。未启用时使用普通页，完整清理延迟仍须小于 10 ms。 |
+
 ### 1.3 运行演示
 
 运行环境须允许父进程通过 `ptrace` 跟踪子进程。首次运行建议先执行基础演示，确认 F1–F7 通过后，再按需选择完整演示或严格验收。

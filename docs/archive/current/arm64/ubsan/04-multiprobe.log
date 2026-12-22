@@ -1,9 +1,9 @@
-started: 2026-12-21T14:11:12+08:00
-cwd: /home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmp4k3vb2ws/Proj40
+started: 2026-12-22T15:05:25+08:00
+cwd: /home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmphbhnocbc/Proj40
 command: ./multiprobe_validation
 
 F6 multi-probe: PASS (16 addresses + same-address chain)
 
 exit_code: 0
 status: PASS
-elapsed_seconds: 0.013
+elapsed_seconds: 0.02

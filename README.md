@@ -135,7 +135,18 @@ x86_64 入口使用 5 字节 `JMP rel32`，ARM64 使用 4 字节 `B`；被覆盖
 
 ### 6.2 构建与演示
 
-**安装依赖**
+**Docker 构建与离线复核（Ubuntu 22.04，x86_64）**
+
+首次使用请先阅读 [Docker 安装与运行步骤](docs/testing.md#docker-构建与离线复核)。已安装 Docker 的用户可在仓库根目录执行以下命令。
+
+```bash
+sudo docker build -t proj40:local .
+sudo docker run --rm --network none proj40:local
+```
+
+[Dockerfile](Dockerfile) 从源码编译本机架构的程序。默认启动时运行指令解码测试，并按当前源码复核随附的双架构报告。若要重新采集探针事件和性能数据，请使用下方的原生 Linux 演示流程。
+
+**原生 Linux 环境安装依赖**
 
 项目支持 Linux x86_64 和 ARM64。以 Ubuntu 22.04 或 24.04 为例，首次运行前安装构建工具、Python 和 UBSan 运行库。
 
@@ -228,6 +239,8 @@ python3 Proj40/evaluate.py --rounds 5 --iterations 1000000 \
 .
 ├── README.md                 # 项目说明、评审材料及复现入口
 ├── VERSION                   # 跨平台软件版本标识
+├── Dockerfile                # Ubuntu 22.04 构建环境与离线复核入口
+├── .dockerignore             # 限定 Docker 构建所需文件
 ├── Proj40/                   # C/汇编核心库、示例、测试与评测程序
 │   ├── ludp.h                # 公共 API
 │   ├── Makefile              # 构建、测试与演示目标

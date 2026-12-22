@@ -1,0 +1,11 @@
+# Only include build inputs and the complete evidence bundle for offline replay.
+**
+!VERSION
+!LICENSE
+!Proj40/Makefile
+!Proj40/*.c
+!Proj40/*.h
+!Proj40/*.S
+!Proj40/*.py
+!scripts/*.py
+!docs/archive/current/**

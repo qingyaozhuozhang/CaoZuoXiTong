@@ -179,6 +179,57 @@ paired_overhead_ns(mode) = median(overhead(mode, round))
 
 第 5.2 节的严格对照和第 5.5 节的真实合流涉及内核采集。仅在已获授权的测试环境中对可信源码使用 `sudo`。若当前账号已有相应权限，可省略 `sudo`。
 
+### Docker 构建与离线复核
+
+以下步骤适用于 Ubuntu 22.04 LTS 的 x86_64 主机。[Dockerfile](../Dockerfile) 定义编译环境，`docker build` 将工具链和编译好的程序打包为本地镜像，`docker run` 从该镜像启动一次独立运行。此流程无需安装宿主机编译器、配置 Python 虚拟环境或登录 GitHub。
+
+**1. 首次安装 Docker**
+
+已安装且能正常使用 Docker 的主机可跳过本步。以下命令通过 Ubuntu 软件源安装 Docker 服务和构建插件。
+
+```bash
+sudo apt update
+sudo apt install -y docker.io docker-buildx
+sudo systemctl start docker
+sudo docker version
+```
+
+终端同时显示 `Client` 和 `Server` 的版本信息，表示客户端已连接到 Docker 服务。若重启电脑后提示无法连接服务，可再次执行 `sudo systemctl start docker`。
+
+**2. 在仓库根目录构建镜像**
+
+进入同时包含 `Dockerfile`、`Proj40/` 和 `scripts/` 的目录。保留命令末尾的点，表示以当前目录作为构建上下文。
+
+```bash
+sudo docker build -t proj40:local .
+```
+
+首次构建需要联网获取 Ubuntu 22.04 基础镜像和软件包。镜像使用该发行版的 GCC、GNU Make、binutils、Python 3 和 UBSan 运行库，执行 `make -C Proj40 -j2 all`。[.dockerignore](../.dockerignore) 仅保留源码、构建脚本、版本、许可证和随附归档，排除宿主机编译产物、Git 历史和本地测试结果。修改源码、构建配置或更新归档后，重新执行构建命令。
+
+**3. 运行检查并查看结果**
+
+```bash
+sudo docker run --rm --network none proj40:local
+```
+
+| 终端输出 | 含义 |
+| --- | --- |
+| `decoder PASS` | 刚编译的 x86_64 指令解码测试在容器内通过 |
+| `离线复核通过` | 随附报告与源码匹配，双架构归档数据通过[第 6 节](#6-双架构归档结果)所述校验和重算 |
+
+`--network none` 关闭容器的外部网络，`--rm` 在程序退出后删除本次容器，保留镜像。需要在本机查看重算报告时，用以下命令替代上面的运行命令，将输出目录挂载到容器中。
+
+```bash
+mkdir -p artifacts/docker
+sudo docker run --rm --network none --user "$(id -u):$(id -g)" \
+  --mount type=bind,src="$PWD/artifacts/docker",dst=/opt/proj40/artifacts \
+  proj40:local
+```
+
+在本机打开 `artifacts/docker/reproduction/replay-<时间>/report.md`。报告由当前用户持有，仓库内的原始归档保持不变。
+
+**验证范围**　容器共享宿主机内核。默认检查只在本机运行解码测试并复核历史数据，不产生新的探针性能样本。实际功能演示、内核 uprobe 对照及 ftrace 合流请按[原生 Linux 演示步骤](demo.md#13-运行演示)执行。无需为离线复核开启特权容器。
+
 ### 5.1 构建与正确性回归
 
 ```bash

@@ -15,7 +15,9 @@
 | 队伍编号 | `T2026107559913262` |
 | 队伍名称 | 在线求偶等她入队 |
 | 成员 | 刘志钰（队长）、迮泳瑞、张向前 |
+| 指导教师 | 李莉 |
 | 成果演示视频 | [成果演示视频.mp4（百度网盘）](https://pan.baidu.com/s/1GRlUxQwhiWnLLin_7jWwHw?pwd=pxqa) · 提取码 `pxqa` |
+| 项目展示 | [项目演示 PPT](./proj40-轻量级用户态动态探针.pptx) |
 
 [演示指南](docs/demo.md) · [双架构复测与报告下载](docs/testing.md#双架构复测与报告下载) · [归档实测数据](docs/archive/current/report.md) · [AI使用说明](docs/AI使用说明.md) · [技术文档索引](docs/README.md)
 

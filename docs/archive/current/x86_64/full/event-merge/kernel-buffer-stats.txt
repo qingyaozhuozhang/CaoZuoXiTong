@@ -2,7 +2,7 @@ entries: 100
 overrun: 0
 commit overrun: 0
 bytes: 2000
-oldest event ts:   349.762164
-now ts:   349.870349
+oldest event ts:    61.425815
+now ts:    61.534311
 dropped events: 0
 read events: 0

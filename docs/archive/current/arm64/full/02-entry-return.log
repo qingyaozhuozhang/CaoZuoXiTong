@@ -1,10 +1,10 @@
-started: 2026-12-22T15:05:14+08:00
-cwd: /home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpyxfyzdns/Proj40
+started: 2026-12-24T15:48:06+08:00
+cwd: /home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpm0z1n2lv/Proj40
 command: ./probe_demo
 
-F1：pid=2865 libprobe_targets.so!six 地址=0xff4045d507c0 probe_id=1
+F1：pid=2993 libprobe_targets.so!six 地址=0xff72cd8f07c0 probe_id=1
     原始入口=1f 20 03 d5 1f 20 03 d5；探针入口=10 02 04 14 1f 20 03 d5（B imm26）
-F1：pid=2865 libprobe_targets.so!floating 地址=0xff4045d50874 probe_id=2
+F1：pid=2993 libprobe_targets.so!floating 地址=0xff72cd8f0874 probe_id=2
     原始入口=1f 20 03 d5 1f 20 03 d5；探针入口=5f 03 04 14 1f 20 03 d5（B imm26）
 F2：six 六个整数参数 = [1, 2, 3, 4, 5, 6]，call_id=1
 F3：six 返回值（X0）= 183，call_id=1

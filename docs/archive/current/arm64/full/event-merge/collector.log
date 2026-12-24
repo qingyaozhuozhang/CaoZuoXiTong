@@ -1,202 +1,202 @@
-READY pid=2974 cpu=0 calls=100
-ludp-getpid      2974/2974 [000] 220.589324317: ludp:getpid_entry: probe_id=1 call_id=1 arg0=0xff9abb050004 arg1=0x1
-ludp-getpid      2974/2974 [000] 220.589388405: ludp:getpid_return: probe_id=1 call_id=1 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.590449669: ludp:getpid_entry: probe_id=1 call_id=2 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.590450533: ludp:getpid_return: probe_id=1 call_id=2 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.591506413: ludp:getpid_entry: probe_id=1 call_id=3 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.591507173: ludp:getpid_return: probe_id=1 call_id=3 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.592563101: ludp:getpid_entry: probe_id=1 call_id=4 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.592563677: ludp:getpid_return: probe_id=1 call_id=4 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.593619189: ludp:getpid_entry: probe_id=1 call_id=5 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.593619757: ludp:getpid_return: probe_id=1 call_id=5 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.594675645: ludp:getpid_entry: probe_id=1 call_id=6 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.594676277: ludp:getpid_return: probe_id=1 call_id=6 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.595732085: ludp:getpid_entry: probe_id=1 call_id=7 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.595732621: ludp:getpid_return: probe_id=1 call_id=7 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.596788149: ludp:getpid_entry: probe_id=1 call_id=8 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.596788797: ludp:getpid_return: probe_id=1 call_id=8 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.597844477: ludp:getpid_entry: probe_id=1 call_id=9 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.597845021: ludp:getpid_return: probe_id=1 call_id=9 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.598900637: ludp:getpid_entry: probe_id=1 call_id=10 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.598901189: ludp:getpid_return: probe_id=1 call_id=10 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.599956453: ludp:getpid_entry: probe_id=1 call_id=11 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.599956997: ludp:getpid_return: probe_id=1 call_id=11 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.601013245: ludp:getpid_entry: probe_id=1 call_id=12 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.601013973: ludp:getpid_return: probe_id=1 call_id=12 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.602068917: ludp:getpid_entry: probe_id=1 call_id=13 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.602069485: ludp:getpid_return: probe_id=1 call_id=13 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.603124813: ludp:getpid_entry: probe_id=1 call_id=14 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.603125357: ludp:getpid_return: probe_id=1 call_id=14 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.604181101: ludp:getpid_entry: probe_id=1 call_id=15 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.604181653: ludp:getpid_return: probe_id=1 call_id=15 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.605237293: ludp:getpid_entry: probe_id=1 call_id=16 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.605237949: ludp:getpid_return: probe_id=1 call_id=16 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.606293845: ludp:getpid_entry: probe_id=1 call_id=17 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.606294541: ludp:getpid_return: probe_id=1 call_id=17 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.607351077: ludp:getpid_entry: probe_id=1 call_id=18 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.607351621: ludp:getpid_return: probe_id=1 call_id=18 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.608407349: ludp:getpid_entry: probe_id=1 call_id=19 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.608407893: ludp:getpid_return: probe_id=1 call_id=19 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.609463037: ludp:getpid_entry: probe_id=1 call_id=20 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.609463573: ludp:getpid_return: probe_id=1 call_id=20 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.610519229: ludp:getpid_entry: probe_id=1 call_id=21 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.610519757: ludp:getpid_return: probe_id=1 call_id=21 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.611575013: ludp:getpid_entry: probe_id=1 call_id=22 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.611575541: ludp:getpid_return: probe_id=1 call_id=22 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.612631061: ludp:getpid_entry: probe_id=1 call_id=23 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.612631597: ludp:getpid_return: probe_id=1 call_id=23 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.613686989: ludp:getpid_entry: probe_id=1 call_id=24 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.613687517: ludp:getpid_return: probe_id=1 call_id=24 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.614743053: ludp:getpid_entry: probe_id=1 call_id=25 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.614743589: ludp:getpid_return: probe_id=1 call_id=25 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.615804117: ludp:getpid_entry: probe_id=1 call_id=26 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.615805157: ludp:getpid_return: probe_id=1 call_id=26 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.616866565: ludp:getpid_entry: probe_id=1 call_id=27 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.616867605: ludp:getpid_return: probe_id=1 call_id=27 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.617926581: ludp:getpid_entry: probe_id=1 call_id=28 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.617927557: ludp:getpid_return: probe_id=1 call_id=28 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.618985597: ludp:getpid_entry: probe_id=1 call_id=29 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.618986581: ludp:getpid_return: probe_id=1 call_id=29 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.620042941: ludp:getpid_entry: probe_id=1 call_id=30 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.620043757: ludp:getpid_return: probe_id=1 call_id=30 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.621099173: ludp:getpid_entry: probe_id=1 call_id=31 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.621099901: ludp:getpid_return: probe_id=1 call_id=31 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.622155597: ludp:getpid_entry: probe_id=1 call_id=32 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.622156253: ludp:getpid_return: probe_id=1 call_id=32 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.623211613: ludp:getpid_entry: probe_id=1 call_id=33 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.623212149: ludp:getpid_return: probe_id=1 call_id=33 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.624267557: ludp:getpid_entry: probe_id=1 call_id=34 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.624268189: ludp:getpid_return: probe_id=1 call_id=34 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.625323869: ludp:getpid_entry: probe_id=1 call_id=35 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.625324509: ludp:getpid_return: probe_id=1 call_id=35 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.626379997: ludp:getpid_entry: probe_id=1 call_id=36 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.626380573: ludp:getpid_return: probe_id=1 call_id=36 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.627435677: ludp:getpid_entry: probe_id=1 call_id=37 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.627436261: ludp:getpid_return: probe_id=1 call_id=37 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.628491741: ludp:getpid_entry: probe_id=1 call_id=38 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.628492317: ludp:getpid_return: probe_id=1 call_id=38 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.629547765: ludp:getpid_entry: probe_id=1 call_id=39 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.629548389: ludp:getpid_return: probe_id=1 call_id=39 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.630604005: ludp:getpid_entry: probe_id=1 call_id=40 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.630604629: ludp:getpid_return: probe_id=1 call_id=40 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.631659637: ludp:getpid_entry: probe_id=1 call_id=41 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.631660277: ludp:getpid_return: probe_id=1 call_id=41 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.632715397: ludp:getpid_entry: probe_id=1 call_id=42 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.632716013: ludp:getpid_return: probe_id=1 call_id=42 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.633771205: ludp:getpid_entry: probe_id=1 call_id=43 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.633771717: ludp:getpid_return: probe_id=1 call_id=43 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.634827101: ludp:getpid_entry: probe_id=1 call_id=44 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.634827749: ludp:getpid_return: probe_id=1 call_id=44 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.635883045: ludp:getpid_entry: probe_id=1 call_id=45 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.635883677: ludp:getpid_return: probe_id=1 call_id=45 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.636939029: ludp:getpid_entry: probe_id=1 call_id=46 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.636939685: ludp:getpid_return: probe_id=1 call_id=46 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.637994853: ludp:getpid_entry: probe_id=1 call_id=47 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.637995429: ludp:getpid_return: probe_id=1 call_id=47 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.639051893: ludp:getpid_entry: probe_id=1 call_id=48 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.639052541: ludp:getpid_return: probe_id=1 call_id=48 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.640108029: ludp:getpid_entry: probe_id=1 call_id=49 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.640108661: ludp:getpid_return: probe_id=1 call_id=49 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.641163837: ludp:getpid_entry: probe_id=1 call_id=50 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.641164453: ludp:getpid_return: probe_id=1 call_id=50 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.642220005: ludp:getpid_entry: probe_id=1 call_id=51 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.642220677: ludp:getpid_return: probe_id=1 call_id=51 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.643275885: ludp:getpid_entry: probe_id=1 call_id=52 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.643276525: ludp:getpid_return: probe_id=1 call_id=52 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.644331949: ludp:getpid_entry: probe_id=1 call_id=53 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.644332565: ludp:getpid_return: probe_id=1 call_id=53 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.645387597: ludp:getpid_entry: probe_id=1 call_id=54 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.645388189: ludp:getpid_return: probe_id=1 call_id=54 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.646443725: ludp:getpid_entry: probe_id=1 call_id=55 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.646444365: ludp:getpid_return: probe_id=1 call_id=55 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.647499461: ludp:getpid_entry: probe_id=1 call_id=56 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.647500045: ludp:getpid_return: probe_id=1 call_id=56 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.648555469: ludp:getpid_entry: probe_id=1 call_id=57 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.648556029: ludp:getpid_return: probe_id=1 call_id=57 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.649611373: ludp:getpid_entry: probe_id=1 call_id=58 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.649612013: ludp:getpid_return: probe_id=1 call_id=58 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.650667589: ludp:getpid_entry: probe_id=1 call_id=59 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.650668221: ludp:getpid_return: probe_id=1 call_id=59 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.651723205: ludp:getpid_entry: probe_id=1 call_id=60 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.651723773: ludp:getpid_return: probe_id=1 call_id=60 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.652779085: ludp:getpid_entry: probe_id=1 call_id=61 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.652779605: ludp:getpid_return: probe_id=1 call_id=61 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.653834733: ludp:getpid_entry: probe_id=1 call_id=62 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.653835373: ludp:getpid_return: probe_id=1 call_id=62 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.654890789: ludp:getpid_entry: probe_id=1 call_id=63 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.654891429: ludp:getpid_return: probe_id=1 call_id=63 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.655946509: ludp:getpid_entry: probe_id=1 call_id=64 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.655947085: ludp:getpid_return: probe_id=1 call_id=64 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.657002581: ludp:getpid_entry: probe_id=1 call_id=65 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.657003165: ludp:getpid_return: probe_id=1 call_id=65 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.658059253: ludp:getpid_entry: probe_id=1 call_id=66 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.658059909: ludp:getpid_return: probe_id=1 call_id=66 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.659115077: ludp:getpid_entry: probe_id=1 call_id=67 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.659115741: ludp:getpid_return: probe_id=1 call_id=67 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.660171197: ludp:getpid_entry: probe_id=1 call_id=68 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.660171789: ludp:getpid_return: probe_id=1 call_id=68 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.661226893: ludp:getpid_entry: probe_id=1 call_id=69 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.661227469: ludp:getpid_return: probe_id=1 call_id=69 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.662283061: ludp:getpid_entry: probe_id=1 call_id=70 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.662283693: ludp:getpid_return: probe_id=1 call_id=70 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.663338837: ludp:getpid_entry: probe_id=1 call_id=71 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.663339485: ludp:getpid_return: probe_id=1 call_id=71 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.664394917: ludp:getpid_entry: probe_id=1 call_id=72 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.664395557: ludp:getpid_return: probe_id=1 call_id=72 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.665450557: ludp:getpid_entry: probe_id=1 call_id=73 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.665451237: ludp:getpid_return: probe_id=1 call_id=73 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.666506765: ludp:getpid_entry: probe_id=1 call_id=74 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.666507389: ludp:getpid_return: probe_id=1 call_id=74 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.667562389: ludp:getpid_entry: probe_id=1 call_id=75 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.667563005: ludp:getpid_return: probe_id=1 call_id=75 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.668618165: ludp:getpid_entry: probe_id=1 call_id=76 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.668618661: ludp:getpid_return: probe_id=1 call_id=76 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.669673829: ludp:getpid_entry: probe_id=1 call_id=77 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.669674317: ludp:getpid_return: probe_id=1 call_id=77 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.670729573: ludp:getpid_entry: probe_id=1 call_id=78 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.670730149: ludp:getpid_return: probe_id=1 call_id=78 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.671785093: ludp:getpid_entry: probe_id=1 call_id=79 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.671785669: ludp:getpid_return: probe_id=1 call_id=79 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.672841037: ludp:getpid_entry: probe_id=1 call_id=80 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.672841717: ludp:getpid_return: probe_id=1 call_id=80 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.673896869: ludp:getpid_entry: probe_id=1 call_id=81 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.673897485: ludp:getpid_return: probe_id=1 call_id=81 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.674954813: ludp:getpid_entry: probe_id=1 call_id=82 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.674964621: ludp:getpid_return: probe_id=1 call_id=82 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.676022597: ludp:getpid_entry: probe_id=1 call_id=83 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.676023469: ludp:getpid_return: probe_id=1 call_id=83 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.677078821: ludp:getpid_entry: probe_id=1 call_id=84 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.677079501: ludp:getpid_return: probe_id=1 call_id=84 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.678134797: ludp:getpid_entry: probe_id=1 call_id=85 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.678135477: ludp:getpid_return: probe_id=1 call_id=85 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.679190917: ludp:getpid_entry: probe_id=1 call_id=86 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.679191645: ludp:getpid_return: probe_id=1 call_id=86 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.680246933: ludp:getpid_entry: probe_id=1 call_id=87 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.680247477: ludp:getpid_return: probe_id=1 call_id=87 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.681302629: ludp:getpid_entry: probe_id=1 call_id=88 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.681303253: ludp:getpid_return: probe_id=1 call_id=88 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.682358509: ludp:getpid_entry: probe_id=1 call_id=89 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.682359157: ludp:getpid_return: probe_id=1 call_id=89 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.683414077: ludp:getpid_entry: probe_id=1 call_id=90 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.683414581: ludp:getpid_return: probe_id=1 call_id=90 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.684469973: ludp:getpid_entry: probe_id=1 call_id=91 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.684470461: ludp:getpid_return: probe_id=1 call_id=91 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.685525485: ludp:getpid_entry: probe_id=1 call_id=92 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.685526093: ludp:getpid_return: probe_id=1 call_id=92 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.686581757: ludp:getpid_entry: probe_id=1 call_id=93 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.686582461: ludp:getpid_return: probe_id=1 call_id=93 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.687637597: ludp:getpid_entry: probe_id=1 call_id=94 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.687638229: ludp:getpid_return: probe_id=1 call_id=94 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.688693669: ludp:getpid_entry: probe_id=1 call_id=95 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.688694309: ludp:getpid_return: probe_id=1 call_id=95 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.689749261: ludp:getpid_entry: probe_id=1 call_id=96 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.689749909: ludp:getpid_return: probe_id=1 call_id=96 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.690805277: ludp:getpid_entry: probe_id=1 call_id=97 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.690805925: ludp:getpid_return: probe_id=1 call_id=97 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.691861061: ludp:getpid_entry: probe_id=1 call_id=98 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.691861653: ludp:getpid_return: probe_id=1 call_id=98 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.692917253: ludp:getpid_entry: probe_id=1 call_id=99 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.692917909: ludp:getpid_return: probe_id=1 call_id=99 retval=0xb9e
-ludp-getpid      2974/2974 [000] 220.693973029: ludp:getpid_entry: probe_id=1 call_id=100 arg0=0x0 arg1=0xff9abb05ab50
-ludp-getpid      2974/2974 [000] 220.693973653: ludp:getpid_return: probe_id=1 call_id=100 retval=0xb9e
-SUMMARY {"pid":2974,"cpu":0,"calls":100,"events":200,"begin_ns":220589323303,"end_ns":220695160664,"overflow":0,"return_missed":0,"runtime_stops":0}
+READY pid=3099 cpu=0 calls=100
+ludp-getpid      3099/3099 [000] 595.017790113: ludp:getpid_entry: probe_id=1 call_id=1 arg0=0xff5a0b4d5004 arg1=0x1
+ludp-getpid      3099/3099 [000] 595.017856457: ludp:getpid_return: probe_id=1 call_id=1 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.018919921: ludp:getpid_entry: probe_id=1 call_id=2 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.018920817: ludp:getpid_return: probe_id=1 call_id=2 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.019976377: ludp:getpid_entry: probe_id=1 call_id=3 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.019977337: ludp:getpid_return: probe_id=1 call_id=3 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.021034033: ludp:getpid_entry: probe_id=1 call_id=4 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.021034625: ludp:getpid_return: probe_id=1 call_id=4 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.022089889: ludp:getpid_entry: probe_id=1 call_id=5 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.022090569: ludp:getpid_return: probe_id=1 call_id=5 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.023147217: ludp:getpid_entry: probe_id=1 call_id=6 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.023148473: ludp:getpid_return: probe_id=1 call_id=6 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.024204017: ludp:getpid_entry: probe_id=1 call_id=7 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.024204785: ludp:getpid_return: probe_id=1 call_id=7 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.025260369: ludp:getpid_entry: probe_id=1 call_id=8 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.025261665: ludp:getpid_return: probe_id=1 call_id=8 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.026295025: ludp:getpid_entry: probe_id=1 call_id=9 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.026295905: ludp:getpid_return: probe_id=1 call_id=9 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.027353081: ludp:getpid_entry: probe_id=1 call_id=10 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.027353801: ludp:getpid_return: probe_id=1 call_id=10 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.028410417: ludp:getpid_entry: probe_id=1 call_id=11 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.028411193: ludp:getpid_return: probe_id=1 call_id=11 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.029467041: ludp:getpid_entry: probe_id=1 call_id=12 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.029467985: ludp:getpid_return: probe_id=1 call_id=12 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.030523305: ludp:getpid_entry: probe_id=1 call_id=13 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.030523937: ludp:getpid_return: probe_id=1 call_id=13 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.031579321: ludp:getpid_entry: probe_id=1 call_id=14 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.031579881: ludp:getpid_return: probe_id=1 call_id=14 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.032635417: ludp:getpid_entry: probe_id=1 call_id=15 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.032636001: ludp:getpid_return: probe_id=1 call_id=15 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.033691505: ludp:getpid_entry: probe_id=1 call_id=16 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.033692225: ludp:getpid_return: probe_id=1 call_id=16 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.034747609: ludp:getpid_entry: probe_id=1 call_id=17 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.034748169: ludp:getpid_return: probe_id=1 call_id=17 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.035803457: ludp:getpid_entry: probe_id=1 call_id=18 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.035804009: ludp:getpid_return: probe_id=1 call_id=18 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.036859321: ludp:getpid_entry: probe_id=1 call_id=19 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.036859881: ludp:getpid_return: probe_id=1 call_id=19 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.037915353: ludp:getpid_entry: probe_id=1 call_id=20 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.037915905: ludp:getpid_return: probe_id=1 call_id=20 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.038971457: ludp:getpid_entry: probe_id=1 call_id=21 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.038972009: ludp:getpid_return: probe_id=1 call_id=21 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.040027833: ludp:getpid_entry: probe_id=1 call_id=22 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.040028393: ludp:getpid_return: probe_id=1 call_id=22 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.041083689: ludp:getpid_entry: probe_id=1 call_id=23 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.041084257: ludp:getpid_return: probe_id=1 call_id=23 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.042139457: ludp:getpid_entry: probe_id=1 call_id=24 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.042140017: ludp:getpid_return: probe_id=1 call_id=24 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.043195585: ludp:getpid_entry: probe_id=1 call_id=25 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.043196145: ludp:getpid_return: probe_id=1 call_id=25 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.044251505: ludp:getpid_entry: probe_id=1 call_id=26 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.044252057: ludp:getpid_return: probe_id=1 call_id=26 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.045307313: ludp:getpid_entry: probe_id=1 call_id=27 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.045307873: ludp:getpid_return: probe_id=1 call_id=27 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.046363601: ludp:getpid_entry: probe_id=1 call_id=28 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.046364169: ludp:getpid_return: probe_id=1 call_id=28 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.047419417: ludp:getpid_entry: probe_id=1 call_id=29 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.047419985: ludp:getpid_return: probe_id=1 call_id=29 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.048475729: ludp:getpid_entry: probe_id=1 call_id=30 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.048476305: ludp:getpid_return: probe_id=1 call_id=30 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.049531417: ludp:getpid_entry: probe_id=1 call_id=31 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.049531985: ludp:getpid_return: probe_id=1 call_id=31 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.050587657: ludp:getpid_entry: probe_id=1 call_id=32 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.050588329: ludp:getpid_return: probe_id=1 call_id=32 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.051643529: ludp:getpid_entry: probe_id=1 call_id=33 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.051644089: ludp:getpid_return: probe_id=1 call_id=33 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.052699505: ludp:getpid_entry: probe_id=1 call_id=34 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.052700073: ludp:getpid_return: probe_id=1 call_id=34 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.053755217: ludp:getpid_entry: probe_id=1 call_id=35 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.053755777: ludp:getpid_return: probe_id=1 call_id=35 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.054811193: ludp:getpid_entry: probe_id=1 call_id=36 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.054811745: ludp:getpid_return: probe_id=1 call_id=36 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.055866881: ludp:getpid_entry: probe_id=1 call_id=37 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.055867441: ludp:getpid_return: probe_id=1 call_id=37 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.056923129: ludp:getpid_entry: probe_id=1 call_id=38 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.056923689: ludp:getpid_return: probe_id=1 call_id=38 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.057979057: ludp:getpid_entry: probe_id=1 call_id=39 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.057979617: ludp:getpid_return: probe_id=1 call_id=39 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.059035369: ludp:getpid_entry: probe_id=1 call_id=40 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.059035937: ludp:getpid_return: probe_id=1 call_id=40 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.060091337: ludp:getpid_entry: probe_id=1 call_id=41 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.060091865: ludp:getpid_return: probe_id=1 call_id=41 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.061146897: ludp:getpid_entry: probe_id=1 call_id=42 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.061147449: ludp:getpid_return: probe_id=1 call_id=42 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.062203001: ludp:getpid_entry: probe_id=1 call_id=43 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.062203561: ludp:getpid_return: probe_id=1 call_id=43 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.063258681: ludp:getpid_entry: probe_id=1 call_id=44 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.063259177: ludp:getpid_return: probe_id=1 call_id=44 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.064314473: ludp:getpid_entry: probe_id=1 call_id=45 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.064315033: ludp:getpid_return: probe_id=1 call_id=45 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.065370257: ludp:getpid_entry: probe_id=1 call_id=46 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.065370817: ludp:getpid_return: probe_id=1 call_id=46 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.066426553: ludp:getpid_entry: probe_id=1 call_id=47 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.066427113: ludp:getpid_return: probe_id=1 call_id=47 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.067482265: ludp:getpid_entry: probe_id=1 call_id=48 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.067482849: ludp:getpid_return: probe_id=1 call_id=48 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.068544073: ludp:getpid_entry: probe_id=1 call_id=49 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.068545681: ludp:getpid_return: probe_id=1 call_id=49 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.069604793: ludp:getpid_entry: probe_id=1 call_id=50 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.069605745: ludp:getpid_return: probe_id=1 call_id=50 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.070663097: ludp:getpid_entry: probe_id=1 call_id=51 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.070663929: ludp:getpid_return: probe_id=1 call_id=51 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.071719649: ludp:getpid_entry: probe_id=1 call_id=52 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.071720329: ludp:getpid_return: probe_id=1 call_id=52 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.072776017: ludp:getpid_entry: probe_id=1 call_id=53 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.072776609: ludp:getpid_return: probe_id=1 call_id=53 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.073832257: ludp:getpid_entry: probe_id=1 call_id=54 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.073832801: ludp:getpid_return: probe_id=1 call_id=54 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.074889385: ludp:getpid_entry: probe_id=1 call_id=55 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.074889897: ludp:getpid_return: probe_id=1 call_id=55 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.075945321: ludp:getpid_entry: probe_id=1 call_id=56 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.075945881: ludp:getpid_return: probe_id=1 call_id=56 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.077001953: ludp:getpid_entry: probe_id=1 call_id=57 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.077002441: ludp:getpid_return: probe_id=1 call_id=57 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.078057873: ludp:getpid_entry: probe_id=1 call_id=58 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.078058433: ludp:getpid_return: probe_id=1 call_id=58 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.079113625: ludp:getpid_entry: probe_id=1 call_id=59 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.079114177: ludp:getpid_return: probe_id=1 call_id=59 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.080169753: ludp:getpid_entry: probe_id=1 call_id=60 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.080170321: ludp:getpid_return: probe_id=1 call_id=60 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.081225721: ludp:getpid_entry: probe_id=1 call_id=61 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.081226217: ludp:getpid_return: probe_id=1 call_id=61 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.082281769: ludp:getpid_entry: probe_id=1 call_id=62 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.082282329: ludp:getpid_return: probe_id=1 call_id=62 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.083337417: ludp:getpid_entry: probe_id=1 call_id=63 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.083337905: ludp:getpid_return: probe_id=1 call_id=63 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.084393265: ludp:getpid_entry: probe_id=1 call_id=64 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.084393977: ludp:getpid_return: probe_id=1 call_id=64 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.085449113: ludp:getpid_entry: probe_id=1 call_id=65 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.085449601: ludp:getpid_return: probe_id=1 call_id=65 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.086505185: ludp:getpid_entry: probe_id=1 call_id=66 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.086505745: ludp:getpid_return: probe_id=1 call_id=66 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.087560905: ludp:getpid_entry: probe_id=1 call_id=67 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.087561457: ludp:getpid_return: probe_id=1 call_id=67 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.088616929: ludp:getpid_entry: probe_id=1 call_id=68 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.088617481: ludp:getpid_return: probe_id=1 call_id=68 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.089672913: ludp:getpid_entry: probe_id=1 call_id=69 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.089673481: ludp:getpid_return: probe_id=1 call_id=69 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.090729017: ludp:getpid_entry: probe_id=1 call_id=70 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.090729585: ludp:getpid_return: probe_id=1 call_id=70 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.091784785: ludp:getpid_entry: probe_id=1 call_id=71 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.091785345: ludp:getpid_return: probe_id=1 call_id=71 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.092840985: ludp:getpid_entry: probe_id=1 call_id=72 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.092841537: ludp:getpid_return: probe_id=1 call_id=72 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.093897489: ludp:getpid_entry: probe_id=1 call_id=73 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.093898033: ludp:getpid_return: probe_id=1 call_id=73 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.094953481: ludp:getpid_entry: probe_id=1 call_id=74 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.094954041: ludp:getpid_return: probe_id=1 call_id=74 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.096437961: ludp:getpid_entry: probe_id=1 call_id=75 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.096441241: ludp:getpid_return: probe_id=1 call_id=75 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.097509137: ludp:getpid_entry: probe_id=1 call_id=76 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.097512545: ludp:getpid_return: probe_id=1 call_id=76 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.098571185: ludp:getpid_entry: probe_id=1 call_id=77 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.098572265: ludp:getpid_return: probe_id=1 call_id=77 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.099628825: ludp:getpid_entry: probe_id=1 call_id=78 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.099629545: ludp:getpid_return: probe_id=1 call_id=78 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.100685009: ludp:getpid_entry: probe_id=1 call_id=79 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.100685601: ludp:getpid_return: probe_id=1 call_id=79 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.101741265: ludp:getpid_entry: probe_id=1 call_id=80 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.101741929: ludp:getpid_return: probe_id=1 call_id=80 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.102797457: ludp:getpid_entry: probe_id=1 call_id=81 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.102798001: ludp:getpid_return: probe_id=1 call_id=81 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.103853577: ludp:getpid_entry: probe_id=1 call_id=82 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.103854105: ludp:getpid_return: probe_id=1 call_id=82 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.104909681: ludp:getpid_entry: probe_id=1 call_id=83 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.104910201: ludp:getpid_return: probe_id=1 call_id=83 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.105965777: ludp:getpid_entry: probe_id=1 call_id=84 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.105966289: ludp:getpid_return: probe_id=1 call_id=84 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.107022633: ludp:getpid_entry: probe_id=1 call_id=85 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.107023161: ludp:getpid_return: probe_id=1 call_id=85 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.108078625: ludp:getpid_entry: probe_id=1 call_id=86 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.108079185: ludp:getpid_return: probe_id=1 call_id=86 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.109134545: ludp:getpid_entry: probe_id=1 call_id=87 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.109135081: ludp:getpid_return: probe_id=1 call_id=87 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.110190313: ludp:getpid_entry: probe_id=1 call_id=88 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.110190849: ludp:getpid_return: probe_id=1 call_id=88 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.111246041: ludp:getpid_entry: probe_id=1 call_id=89 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.111246537: ludp:getpid_return: probe_id=1 call_id=89 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.112301905: ludp:getpid_entry: probe_id=1 call_id=90 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.112302449: ludp:getpid_return: probe_id=1 call_id=90 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.113357793: ludp:getpid_entry: probe_id=1 call_id=91 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.113358305: ludp:getpid_return: probe_id=1 call_id=91 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.114413697: ludp:getpid_entry: probe_id=1 call_id=92 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.114414217: ludp:getpid_return: probe_id=1 call_id=92 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.115469745: ludp:getpid_entry: probe_id=1 call_id=93 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.115470305: ludp:getpid_return: probe_id=1 call_id=93 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.116526537: ludp:getpid_entry: probe_id=1 call_id=94 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.116527217: ludp:getpid_return: probe_id=1 call_id=94 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.117582913: ludp:getpid_entry: probe_id=1 call_id=95 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.117583897: ludp:getpid_return: probe_id=1 call_id=95 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.118639073: ludp:getpid_entry: probe_id=1 call_id=96 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.118639681: ludp:getpid_return: probe_id=1 call_id=96 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.119695329: ludp:getpid_entry: probe_id=1 call_id=97 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.119695809: ludp:getpid_return: probe_id=1 call_id=97 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.120751041: ludp:getpid_entry: probe_id=1 call_id=98 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.120751521: ludp:getpid_return: probe_id=1 call_id=98 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.121807185: ludp:getpid_entry: probe_id=1 call_id=99 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.121807737: ludp:getpid_return: probe_id=1 call_id=99 retval=0xc1b
+ludp-getpid      3099/3099 [000] 595.122862849: ludp:getpid_entry: probe_id=1 call_id=100 arg0=0x0 arg1=0xff5a0b4dfb50
+ludp-getpid      3099/3099 [000] 595.122863385: ludp:getpid_return: probe_id=1 call_id=100 retval=0xc1b
+SUMMARY {"pid":3099,"cpu":0,"calls":100,"events":200,"begin_ns":595017789398,"end_ns":595124005181,"overflow":0,"return_missed":0,"runtime_stops":0}

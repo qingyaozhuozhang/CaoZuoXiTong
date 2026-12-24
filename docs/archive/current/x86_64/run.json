@@ -4,8 +4,8 @@
     "full": 0,
     "ubsan": 0
   },
-  "project_version": "1.1.3",
-  "source_digest": "07a74522216dad0218de410b737f448c875f2366cea8b901db80dbcfb676864c",
+  "project_version": "1.1.4",
+  "source_digest": "cdca4f8e2bd6909d54e8871ca22111819f6e32f2aae9321e5ea5bff6d061b7a3",
   "source_sha256": {
     "Proj40/Makefile": "bd2059b7e39239677e752e5235b2f7d9531ba9683344b57407274dac012a00c3",
     "Proj40/aarch64.c": "369b7daf8261effdcdc99f4cff3eebeb1e700ef2cbbc57cda9773e8f9932c605",
@@ -39,7 +39,7 @@
     "Proj40/trampoline.S": "75dd65bdba592ea13f88b74fc7bc13f3e66f66aef3ba897f8e9758abeac141b3",
     "Proj40/validation_arch.h": "ffccb487a72fc8d684ac231fbe95e564292e66e375d1dfe9edd5128d61d8abd1",
     "Proj40/x86dec.c": "1171be58924275851fab57eab64ff89bac4941e11dbb566eb95142af06574603",
-    "VERSION": "5dae0c0a5ed3cdaa78704e25bb38d72c31018311e933283d06ed4f93360bfc6c",
+    "VERSION": "2bde3ae39f59ee21201f87089cf7d215cf58ea437711e3d8e3e65fbc3078c798",
     "scripts/event_merge_demo.py": "2527d6084dfa65725ffa99d9c6273261b295b5ba960a00d8646dd9769ab0e296",
     "scripts/merge_events.py": "296730db83fc55127d6cd1e2ad2c11a4dbb46d1c07b98f18027fc0a8ffa9cbd6",
     "scripts/reproduce.py": "ad5d6ad80f0dd8710f699c35b1a05d0ca10add5a4a33c281efc110d65a6d8b23",

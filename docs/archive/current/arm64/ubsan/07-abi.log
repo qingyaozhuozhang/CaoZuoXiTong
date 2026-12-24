@@ -1,5 +1,5 @@
-started: 2026-12-22T15:05:25+08:00
-cwd: /home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmphbhnocbc/Proj40
+started: 2026-12-24T15:48:17+08:00
+cwd: /home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpeuw312g4/Proj40
 command: ./probe_abi_validation
 
 F1-F3 flags=1 PASS
@@ -10,4 +10,4 @@ attach/detach churn PASS
 
 exit_code: 0
 status: PASS
-elapsed_seconds: 0.035
+elapsed_seconds: 0.036

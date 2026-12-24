@@ -1,5 +1,5 @@
-started: 2026-12-22T15:05:04+08:00
-cwd: /home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpum8m75gn/Proj40
+started: 2026-12-24T15:48:01+08:00
+cwd: /home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpf8wvzc_e/Proj40
 command: make -B -j2 all CC=cc AR=ar 'CFLAGS=-O2 -g -Wall -Wextra -Werror -fno-strict-aliasing -pthread' LDFLAGS=-pthread
 
 cc -O2 -g -Wall -Wextra -Werror -fno-strict-aliasing -pthread -c -o ludp.o ludp.c
@@ -25,4 +25,4 @@ cc -O2 -g -Wall -Wextra -Werror -fno-strict-aliasing -pthread -fno-builtin -o ge
 
 exit_code: 0
 status: PASS
-elapsed_seconds: 2.7
+elapsed_seconds: 9.0

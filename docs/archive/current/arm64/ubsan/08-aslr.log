@@ -1,19 +1,19 @@
-started: 2026-12-22T15:05:25+08:00
-cwd: /home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmphbhnocbc/Proj40
+started: 2026-12-24T15:48:18+08:00
+cwd: /home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpeuw312g4/Proj40
 command: ./aslr_pie_validation
 
-exec round 1: PIE=0xaae1643b2998 shared=0xffdc867b0c18, arguments/returns/restoration PASS
-exec round 2: PIE=0xab5b71012998 shared=0xff7a8f830c18, arguments/returns/restoration PASS
-exec round 3: PIE=0xaabb0a242998 shared=0xff269aab0c18, arguments/returns/restoration PASS
-exec round 4: PIE=0xaab8f31c2998 shared=0xff6ba2f60c18, arguments/returns/restoration PASS
-exec round 5: PIE=0xab6f98452998 shared=0xffe13aa30c18, arguments/returns/restoration PASS
-exec round 6: PIE=0xab0d4a312998 shared=0xffd873fc0c18, arguments/returns/restoration PASS
-exec round 7: PIE=0xab5785752998 shared=0xffda68dc0c18, arguments/returns/restoration PASS
-exec round 8: PIE=0xab2843422998 shared=0xff8d9fba0c18, arguments/returns/restoration PASS
+exec round 1: PIE=0xaae2cfa02998 shared=0xff0240380c18, arguments/returns/restoration PASS
+exec round 2: PIE=0xab33781e2998 shared=0xff4c0efb0c18, arguments/returns/restoration PASS
+exec round 3: PIE=0xab4f48852998 shared=0xffa1ecab0c18, arguments/returns/restoration PASS
+exec round 4: PIE=0xaacb9fce2998 shared=0xff86fff60c18, arguments/returns/restoration PASS
+exec round 5: PIE=0xaaedb6362998 shared=0xffe8eefa0c18, arguments/returns/restoration PASS
+exec round 6: PIE=0xab1dead02998 shared=0xff16e9360c18, arguments/returns/restoration PASS
+exec round 7: PIE=0xab020c432998 shared=0xffd64c2e0c18, arguments/returns/restoration PASS
+exec round 8: PIE=0xab747b7f2998 shared=0xff2c06a60c18, arguments/returns/restoration PASS
 independent exec / ASLR / PIE: PASS (8 fresh images, both mappings varied)
 active probe across leader exec, detach and reattach: PASS
 active probe across worker exec, detach and reattach: PASS
 
 exit_code: 0
 status: PASS
-elapsed_seconds: 0.045
+elapsed_seconds: 0.046

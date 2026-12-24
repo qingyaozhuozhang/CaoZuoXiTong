@@ -1,26 +1,26 @@
-started: 2026-12-22T15:05:26+08:00
-cwd: /home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmp5utjhiqs/Proj40
+started: 2026-12-24T15:48:35+08:00
+cwd: /home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmp0480ej2z/Proj40
 command: ./event_stream_demo --standalone
 
-READY pid=2784 cpu=0 calls=8
-ludp-getpid      2784/2784 [000] 352.635814149: ludp:getpid_entry: probe_id=1 call_id=1 arg0=0x0 arg1=0x80
-ludp-getpid      2784/2784 [000] 352.636081684: ludp:getpid_return: probe_id=1 call_id=1 retval=0xae0
-ludp-getpid      2784/2784 [000] 352.637143133: ludp:getpid_entry: probe_id=1 call_id=2 arg0=0x0 arg1=0x0
-ludp-getpid      2784/2784 [000] 352.637143428: ludp:getpid_return: probe_id=1 call_id=2 retval=0xae0
-ludp-getpid      2784/2784 [000] 352.638202548: ludp:getpid_entry: probe_id=1 call_id=3 arg0=0x0 arg1=0x0
-ludp-getpid      2784/2784 [000] 352.638202791: ludp:getpid_return: probe_id=1 call_id=3 retval=0xae0
-ludp-getpid      2784/2784 [000] 352.639260264: ludp:getpid_entry: probe_id=1 call_id=4 arg0=0x0 arg1=0x0
-ludp-getpid      2784/2784 [000] 352.639260529: ludp:getpid_return: probe_id=1 call_id=4 retval=0xae0
-ludp-getpid      2784/2784 [000] 352.640318901: ludp:getpid_entry: probe_id=1 call_id=5 arg0=0x0 arg1=0x0
-ludp-getpid      2784/2784 [000] 352.640319175: ludp:getpid_return: probe_id=1 call_id=5 retval=0xae0
-ludp-getpid      2784/2784 [000] 352.641377570: ludp:getpid_entry: probe_id=1 call_id=6 arg0=0x0 arg1=0x0
-ludp-getpid      2784/2784 [000] 352.641377818: ludp:getpid_return: probe_id=1 call_id=6 retval=0xae0
-ludp-getpid      2784/2784 [000] 352.642435392: ludp:getpid_entry: probe_id=1 call_id=7 arg0=0x0 arg1=0x0
-ludp-getpid      2784/2784 [000] 352.642435642: ludp:getpid_return: probe_id=1 call_id=7 retval=0xae0
-ludp-getpid      2784/2784 [000] 352.643493378: ludp:getpid_entry: probe_id=1 call_id=8 arg0=0x0 arg1=0x0
-ludp-getpid      2784/2784 [000] 352.643493625: ludp:getpid_return: probe_id=1 call_id=8 retval=0xae0
-SUMMARY {"pid":2784,"cpu":0,"calls":8,"events":16,"begin_ns":352635812678,"end_ns":352644590870,"overflow":0,"return_missed":0,"runtime_stops":0}
+READY pid=3228 cpu=0 calls=8
+ludp-getpid      3228/3228 [000] 64.475860757: ludp:getpid_entry: probe_id=1 call_id=1 arg0=0x0 arg1=0x80
+ludp-getpid      3228/3228 [000] 64.475974348: ludp:getpid_return: probe_id=1 call_id=1 retval=0xc9c
+ludp-getpid      3228/3228 [000] 64.477016199: ludp:getpid_entry: probe_id=1 call_id=2 arg0=0x0 arg1=0x0
+ludp-getpid      3228/3228 [000] 64.477016510: ludp:getpid_return: probe_id=1 call_id=2 retval=0xc9c
+ludp-getpid      3228/3228 [000] 64.478076054: ludp:getpid_entry: probe_id=1 call_id=3 arg0=0x0 arg1=0x0
+ludp-getpid      3228/3228 [000] 64.478076365: ludp:getpid_return: probe_id=1 call_id=3 retval=0xc9c
+ludp-getpid      3228/3228 [000] 64.479135749: ludp:getpid_entry: probe_id=1 call_id=4 arg0=0x0 arg1=0x0
+ludp-getpid      3228/3228 [000] 64.479136040: ludp:getpid_return: probe_id=1 call_id=4 retval=0xc9c
+ludp-getpid      3228/3228 [000] 64.480194743: ludp:getpid_entry: probe_id=1 call_id=5 arg0=0x0 arg1=0x0
+ludp-getpid      3228/3228 [000] 64.480195013: ludp:getpid_return: probe_id=1 call_id=5 retval=0xc9c
+ludp-getpid      3228/3228 [000] 64.481253235: ludp:getpid_entry: probe_id=1 call_id=6 arg0=0x0 arg1=0x0
+ludp-getpid      3228/3228 [000] 64.481253516: ludp:getpid_return: probe_id=1 call_id=6 retval=0xc9c
+ludp-getpid      3228/3228 [000] 64.482312268: ludp:getpid_entry: probe_id=1 call_id=7 arg0=0x0 arg1=0x0
+ludp-getpid      3228/3228 [000] 64.482312549: ludp:getpid_return: probe_id=1 call_id=7 retval=0xc9c
+ludp-getpid      3228/3228 [000] 64.483373877: ludp:getpid_entry: probe_id=1 call_id=8 arg0=0x0 arg1=0x0
+ludp-getpid      3228/3228 [000] 64.483374207: ludp:getpid_return: probe_id=1 call_id=8 retval=0xc9c
+SUMMARY {"pid":3228,"cpu":0,"calls":8,"events":16,"begin_ns":64475854291,"end_ns":64484566112,"overflow":0,"return_missed":0,"runtime_stops":0}
 
 exit_code: 0
 status: PASS
-elapsed_seconds: 0.018
+elapsed_seconds: 0.019

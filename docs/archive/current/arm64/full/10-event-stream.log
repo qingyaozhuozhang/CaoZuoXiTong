@@ -1,25 +1,25 @@
-started: 2026-12-22T15:05:14+08:00
-cwd: /home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpyxfyzdns/Proj40
+started: 2026-12-24T15:48:06+08:00
+cwd: /home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpm0z1n2lv/Proj40
 command: ./event_stream_demo --standalone
 
-READY pid=2941 cpu=0 calls=8
-ludp-getpid      2941/2941 [000] 211.825851043: ludp:getpid_entry: probe_id=1 call_id=1 arg0=0xffb148da6004 arg1=0x1
-ludp-getpid      2941/2941 [000] 211.825902795: ludp:getpid_return: probe_id=1 call_id=1 retval=0xb7d
-ludp-getpid      2941/2941 [000] 211.826962251: ludp:getpid_entry: probe_id=1 call_id=2 arg0=0x0 arg1=0xffb148db0b50
-ludp-getpid      2941/2941 [000] 211.826962723: ludp:getpid_return: probe_id=1 call_id=2 retval=0xb7d
-ludp-getpid      2941/2941 [000] 211.828018323: ludp:getpid_entry: probe_id=1 call_id=3 arg0=0x0 arg1=0xffb148db0b50
-ludp-getpid      2941/2941 [000] 211.828018667: ludp:getpid_return: probe_id=1 call_id=3 retval=0xb7d
-ludp-getpid      2941/2941 [000] 211.829074123: ludp:getpid_entry: probe_id=1 call_id=4 arg0=0x0 arg1=0xffb148db0b50
-ludp-getpid      2941/2941 [000] 211.829074563: ludp:getpid_return: probe_id=1 call_id=4 retval=0xb7d
-ludp-getpid      2941/2941 [000] 211.830129163: ludp:getpid_entry: probe_id=1 call_id=5 arg0=0x0 arg1=0xffb148db0b50
-ludp-getpid      2941/2941 [000] 211.830129531: ludp:getpid_return: probe_id=1 call_id=5 retval=0xb7d
-ludp-getpid      2941/2941 [000] 211.831184339: ludp:getpid_entry: probe_id=1 call_id=6 arg0=0x0 arg1=0xffb148db0b50
-ludp-getpid      2941/2941 [000] 211.831185659: ludp:getpid_return: probe_id=1 call_id=6 retval=0xb7d
-ludp-getpid      2941/2941 [000] 211.832240667: ludp:getpid_entry: probe_id=1 call_id=7 arg0=0x0 arg1=0xffb148db0b50
-ludp-getpid      2941/2941 [000] 211.832241011: ludp:getpid_return: probe_id=1 call_id=7 retval=0xb7d
-ludp-getpid      2941/2941 [000] 211.833295843: ludp:getpid_entry: probe_id=1 call_id=8 arg0=0x0 arg1=0xffb148db0b50
-ludp-getpid      2941/2941 [000] 211.833296179: ludp:getpid_return: probe_id=1 call_id=8 retval=0xb7d
-SUMMARY {"pid":2941,"cpu":0,"calls":8,"events":16,"begin_ns":211825850038,"end_ns":211834475052,"overflow":0,"return_missed":0,"runtime_stops":0}
+READY pid=3067 cpu=0 calls=8
+ludp-getpid      3067/3067 [000] 586.376198901: ludp:getpid_entry: probe_id=1 call_id=1 arg0=0xffc5cd126004 arg1=0x1
+ludp-getpid      3067/3067 [000] 586.376269869: ludp:getpid_return: probe_id=1 call_id=1 retval=0xbfb
+ludp-getpid      3067/3067 [000] 586.377333317: ludp:getpid_entry: probe_id=1 call_id=2 arg0=0x0 arg1=0xffc5cd130b50
+ludp-getpid      3067/3067 [000] 586.377333685: ludp:getpid_return: probe_id=1 call_id=2 retval=0xbfb
+ludp-getpid      3067/3067 [000] 586.378388997: ludp:getpid_entry: probe_id=1 call_id=3 arg0=0x0 arg1=0xffc5cd130b50
+ludp-getpid      3067/3067 [000] 586.378389341: ludp:getpid_return: probe_id=1 call_id=3 retval=0xbfb
+ludp-getpid      3067/3067 [000] 586.379445133: ludp:getpid_entry: probe_id=1 call_id=4 arg0=0x0 arg1=0xffc5cd130b50
+ludp-getpid      3067/3067 [000] 586.379445605: ludp:getpid_return: probe_id=1 call_id=4 retval=0xbfb
+ludp-getpid      3067/3067 [000] 586.380500765: ludp:getpid_entry: probe_id=1 call_id=5 arg0=0x0 arg1=0xffc5cd130b50
+ludp-getpid      3067/3067 [000] 586.380502181: ludp:getpid_return: probe_id=1 call_id=5 retval=0xbfb
+ludp-getpid      3067/3067 [000] 586.381557645: ludp:getpid_entry: probe_id=1 call_id=6 arg0=0x0 arg1=0xffc5cd130b50
+ludp-getpid      3067/3067 [000] 586.381557989: ludp:getpid_return: probe_id=1 call_id=6 retval=0xbfb
+ludp-getpid      3067/3067 [000] 586.382613053: ludp:getpid_entry: probe_id=1 call_id=7 arg0=0x0 arg1=0xffc5cd130b50
+ludp-getpid      3067/3067 [000] 586.382613389: ludp:getpid_return: probe_id=1 call_id=7 retval=0xbfb
+ludp-getpid      3067/3067 [000] 586.383672221: ludp:getpid_entry: probe_id=1 call_id=8 arg0=0x0 arg1=0xffc5cd130b50
+ludp-getpid      3067/3067 [000] 586.383672893: ludp:getpid_return: probe_id=1 call_id=8 retval=0xbfb
+SUMMARY {"pid":3067,"cpu":0,"calls":8,"events":16,"begin_ns":586376198095,"end_ns":586384868490,"overflow":0,"return_missed":0,"runtime_stops":0}
 
 exit_code: 0
 status: PASS

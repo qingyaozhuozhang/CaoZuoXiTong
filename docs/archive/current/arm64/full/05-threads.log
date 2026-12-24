@@ -1,5 +1,5 @@
-started: 2026-12-22T15:05:14+08:00
-cwd: /home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpyxfyzdns/Proj40
+started: 2026-12-24T15:48:06+08:00
+cwd: /home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpm0z1n2lv/Proj40
 command: ./thread_signal_validation
 
 multithread active leader: PASS
@@ -9,4 +9,4 @@ signal delivery across quiesce: PASS
 
 exit_code: 0
 status: PASS
-elapsed_seconds: 0.037
+elapsed_seconds: 0.038

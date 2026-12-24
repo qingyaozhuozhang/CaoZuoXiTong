@@ -1,5 +1,5 @@
-started: 2026-12-22T15:05:08+08:00
-cwd: /home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpum8m75gn/Proj40
+started: 2026-12-24T15:48:11+08:00
+cwd: /home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpf8wvzc_e/Proj40
 command: ./callback_validation
 
 A4 non-executable callback rejection: PASS (errno=13, configuration unchanged)
@@ -8,4 +8,4 @@ A4 in-process call suite: PASS
 
 exit_code: 0
 status: PASS
-elapsed_seconds: 0.009
+elapsed_seconds: 0.01

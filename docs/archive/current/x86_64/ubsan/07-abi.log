@@ -1,5 +1,5 @@
-started: 2026-12-22T15:05:25+08:00
-cwd: /home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmp5utjhiqs/Proj40
+started: 2026-12-24T15:48:35+08:00
+cwd: /home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmp0480ej2z/Proj40
 command: ./probe_abi_validation
 
 [probe] decode fail sym=tiny_target total=0
@@ -13,4 +13,4 @@ attach/detach churn PASS
 
 exit_code: 0
 status: PASS
-elapsed_seconds: 0.138
+elapsed_seconds: 0.141

@@ -8,7 +8,7 @@
 | --- | --- |
 | 赛题编号 | `proj40` |
 | 软件名称 | LUDP：轻量级用户态动态探针 |
-| 软件版本 | [1.1.3](VERSION) · [版本沿革](#5-比赛过程中的重要进展) |
+| 软件版本 | [1.1.4](VERSION) · [版本沿革](#5-比赛过程中的重要进展) |
 | 源代码许可 | [MIT License](LICENSE) |
 | 文档许可 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans) |
 | 学校 | 新疆大学 |
@@ -16,7 +16,7 @@
 | 队伍名称 | 在线求偶等她入队 |
 | 成员 | 刘志钰（队长）、迮泳瑞、张向前 |
 | 指导教师 | 李莉 |
-| 成果演示视频 | [成果演示视频.mp4（百度网盘）](https://pan.baidu.com/s/1GRlUxQwhiWnLLin_7jWwHw?pwd=pxqa) · 提取码 `pxqa` |
+| 成果演示视频 | [演示视频.mp4（百度网盘）](https://pan.baidu.com/s/1VB3elMNlIYWnB4JzQzlFaA?pwd=w2bv) · 提取码 `w2bv` |
 | 项目展示 | [项目演示 PPT](./proj40-轻量级用户态动态探针.pptx) |
 
 [演示指南](docs/demo.md) · [双架构复测与报告下载](docs/testing.md#双架构复测与报告下载) · [归档实测数据](docs/archive/current/report.md) · [AI使用说明](docs/AI使用说明.md) · [技术文档索引](docs/README.md)
@@ -112,8 +112,11 @@ x86_64 入口使用 5 字节 `JMP rel32`，ARM64 使用 4 字节 `B`；被覆盖
 | 2026-12-15 | `1.1.1` 合并验收报告，按模式校验必测项，自动同步最新归档。探针核心实现沿用 `1.1.0` | [赛题验收总报告](docs/archive/current/report.md) |
 | 2026-12-20 | `1.1.2` 修复 x86_64 旧版 Linux 头文件缺少 `HWCAP2_FSGSBASE` 时误判运行环境、导致 A3 事件线程 ID 为 0 的问题 | [能力检测](Proj40/ludp.c#L1890) · [虚拟机验证结果](#64-本地与云端测试结果) |
 | 2026-12-21 | `1.1.2` 在 GitHub Actions 的 x86_64 和 ARM64 原生环境中通过双架构验收 | [测试记录](https://github.com/qingyaozhuozhang/CaoZuoXiTong/actions/runs/50740876618) |
-| 2026-12-22 | `1.1.3` 完成双架构复测，汇总本地与云端功能验证结果，补充内核兼容性说明 | [功能验证结果](#64-本地与云端测试结果) · [双架构验收报告](docs/archive/current/report.md) |
-| 2026-12-22 | 整理项目成果演示视频与配套演示指南 | [成果演示视频.mp4（百度网盘）](https://pan.baidu.com/s/1GRlUxQwhiWnLLin_7jWwHw?pwd=pxqa) · 提取码 `pxqa` · [演示指南](docs/demo.md) |
+| 2026-12-22 | `1.1.3` 完成双架构复测，汇总本地与云端功能验证结果，补充内核兼容性说明 | [功能验证结果](#64-本地与云端测试结果) · [双架构验收记录](https://github.com/qingyaozhuozhang/CaoZuoXiTong/actions/runs/50996492662) |
+| 2026-12-22 | 完成首版成果演示视频与配套演示指南 | [演示指南](docs/demo.md) |
+| 2026-12-23 | 完善功能演示程序，支持按编号运行验证场景，新增两批百万次 `getpid` 基准汇总和 uftrace 同机对比图表 | [分项功能验证](docs/demo.md#15-分项功能验证) · [基准测试与同机对照](docs/testing.md#基准测试与同机对照) |
+| 2026-12-24 | `1.1.4` 更新成果演示视频，结合分项实测、探针开销与同机对比讲解系统设计和创新点，完善复现步骤 | [演示视频.mp4（百度网盘）](https://pan.baidu.com/s/1VB3elMNlIYWnB4JzQzlFaA?pwd=w2bv) · 提取码 `w2bv` · [演示指南](docs/demo.md) |
+| 2026-12-24 | `1.1.4` 通过全部 22 个本地验证场景，x86_64 与 ARM64 原生环境均通过严格验收（17/17）和 UBSan 检查（14/14） | [双架构验收报告](docs/archive/current/report.md) · [测试记录](https://github.com/qingyaozhuozhang/CaoZuoXiTong/actions/runs/51539190587) |
 
 [VERSION](VERSION) 标识功能和交付变更，测试报告另用源码内容摘要确认受测文件一致。更早的开发进展按日期记录。
 

@@ -1,5 +1,5 @@
-started: 2026-12-22T15:05:07+08:00
-cwd: /home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpum8m75gn/Proj40
+started: 2026-12-24T15:48:10+08:00
+cwd: /home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpf8wvzc_e/Proj40
 command: ./probe_lifecycle_validation
 
 PASS seccomp: madvise would kill target; attach, probes and complete mapping cleanup succeed
@@ -8,4 +8,4 @@ PASS F4/F5: four sessions, original bytes, mappings, switches, active return, st
 
 exit_code: 0
 status: PASS
-elapsed_seconds: 0.168
+elapsed_seconds: 0.28

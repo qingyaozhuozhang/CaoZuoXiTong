@@ -1,11 +1,11 @@
-started: 2026-12-22T15:05:07+08:00
-cwd: /home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpum8m75gn/Proj40
+started: 2026-12-24T15:48:10+08:00
+cwd: /home/runner/work/CaoZuoXiTong/CaoZuoXiTong/artifacts/ci-results/tmpf8wvzc_e/Proj40
 command: ./probe_demo
 
-F1：pid=2504 libprobe_targets.so!six 地址=0x7f066c6bf120 probe_id=1
-    原始入口=f3 0f 1e fa 90；探针入口=e9 db fe c3 dd（JMP rel32）
-F1：pid=2504 libprobe_targets.so!floating 地址=0x7f066c6bf190 probe_id=2
-    原始入口=f3 0f 1e fa 90；探针入口=e9 7b 04 c4 dd（JMP rel32）
+F1：pid=2946 libprobe_targets.so!six 地址=0x7f9b74e68120 probe_id=1
+    原始入口=f3 0f 1e fa 90；探针入口=e9 db 6e c9 dd（JMP rel32）
+F1：pid=2946 libprobe_targets.so!floating 地址=0x7f9b74e68190 probe_id=2
+    原始入口=f3 0f 1e fa 90；探针入口=e9 7b 74 c9 dd（JMP rel32）
 F2：six 六个整数参数 = [1, 2, 3, 4, 5, 6]，call_id=1
 F3：six 返回值（RAX）= 183，call_id=1
 入口：floating，call_id=2
@@ -18,4 +18,4 @@ F1–F3 演示：PASS
 
 exit_code: 0
 status: PASS
-elapsed_seconds: 0.009
+elapsed_seconds: 0.01

@@ -2,7 +2,7 @@
 
 
 > 2026 年全国大学生计算机系统能力大赛 · 操作系统设计赛 · 西北区域赛
-> 工程型赛题（难度 A），实现平台为 Linux x86_64 和 ARM64，分别采用 System V AMD64 ABI 和 AAPCS64。
+> 工程型赛题（难度 A）。
 
 | 项目 | 信息 |
 | --- | --- |
@@ -182,6 +182,20 @@ sudo python3 scripts/run_demo.py --full --require-kernel --require-merge
 
 以上命令只验证本机架构。独立复测 A1 时，在 x86_64 和 ARM64 主机上分别执行 `python3 scripts/reproduce.py run`。若账号缺少内核采集权限，可在已获授权的测试环境中改用 `sudo python3 scripts/reproduce.py run`，以管理员身份执行严格验收和 UBSan 检查。结果合并步骤见[双机复测指南](docs/testing.md#在两台原生-linux-主机上复测)，云端复测见[双架构复测与报告下载](docs/testing.md#双架构复测与报告下载)。
 
+**分项功能验证**
+
+在项目根目录打开 Bash，按场景编号运行验证程序。以下以 F2 函数参数采集为例。
+
+```bash
+source demo/env.sh
+ludp_case build
+ludp_case list
+ludp_case F2-1
+ludp_case F2-2
+```
+
+[分项功能验证](docs/demo.md#15-分项功能验证)列出 22 个本地场景及预期结果，并说明 A1 双架构验证和 A3 内核事件合流的执行条件。[基准测试与同机对照](docs/testing.md#基准测试与同机对照)提供两批 `getpid` 基准测量、指标汇总和 uftrace 对照步骤。
+
 ### 6.3 独立评测与统计方法
 
 ```bash
@@ -248,6 +262,7 @@ python3 Proj40/evaluate.py --rounds 5 --iterations 1000000 \
 │   ├── Makefile              # 构建、测试与演示目标
 │   ├── probe_demo.c          # 真实动态库函数探针演示
 │   └── README.md             # 源码文件职责
+├── demo/                     # 分项功能验证、性能指标汇总与 uftrace 同机对照
 ├── scripts/                  # 演示、A3 事件合流与源码摘要
 │   ├── run_demo.py           # 演示与验证执行程序
 │   ├── reproduce.py          # 双架构复测、报告汇总与离线复核

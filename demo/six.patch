@@ -1,0 +1,58 @@
+--- getpid_benchmark.c
++++ getpid_benchmark.c
+@@ -35,5 +35,5 @@
+     if(n!=1) { errno=ENODEV; return -1; }
+     kernel_probe_stage="resolve_getpid_mapping";
+-    uintptr_t addr=(uintptr_t)dlsym(RTLD_DEFAULT,"getpid");
++    uintptr_t addr=(uintptr_t)dlsym(RTLD_DEFAULT,"six");
+     f=fopen("/proc/self/maps","r");
+     if(!f) return -1;
+@@ -70,4 +70,5 @@
+ }
+
++extern uint64_t six(uint64_t,uint64_t,uint64_t,uint64_t,uint64_t,uint64_t);
+ static int run(const char *mode, long iters, int round)
+ {
+@@ -76,9 +77,9 @@
+     pid_t pid=fork();
+     if(pid==0) {
+-        for(int i=0;i<10000;i++) (void)getpid();
++        for(int i=0;i<10000;i++) (void)six(1,2,3,4,5,6);
+         atomic_store(&s->ready,1);
+         while(!atomic_load(&s->go)) validation_cpu_relax();
+         uint64_t sum=0,start=ns_now();
+-        for(long i=0;i<iters;i++) sum+=(unsigned)getpid();
++        for(long i=0;i<iters;i++) sum+=(unsigned)six(1,2,3,4,5,6);
+         s->ns=ns_now()-start; s->sum=sum;
+         atomic_store(&s->done,1);
+@@ -90,5 +91,5 @@
+     uint64_t attach_ns=0, add_ns=0, remove_ns=0, detach_ns=0, cleanup_start=0, cleanup_ns=0;
+     int failed=0, skipped=0, fd=-1, status=0, runtime_stops=0;
+-    uintptr_t gp=(uintptr_t)dlsym(RTLD_DEFAULT,"getpid");
++    uintptr_t gp=(uintptr_t)dlsym(RTLD_DEFAULT,"six");
+     unsigned char original[32], observed[32];
+     memcpy(original,(void *)gp,sizeof original);
+@@ -123,5 +124,5 @@
+             }
+             start=ns_now();
+-            if(ludp_probe_add_ex(ctx,object,"getpid",flags,&id)) {
++            if(ludp_probe_add_ex(ctx,object,"six",flags,&id)) {
+                 perror("install getpid probe"); failed=1; goto cleanup;
+             }
+@@ -136,5 +137,5 @@
+         usleep(100);
+     }
+-    if(!atomic_load(&s->done) || s->sum!=(uint64_t)pid*iters || !s->ns) { failed=1; goto cleanup; }
++    if(!atomic_load(&s->done) || s->sum!=(uint64_t)183*iters || !s->ns) { failed=1; goto cleanup; }
+     if(runtime_stops) failed=1;
+     if(fd>=0) {
+@@ -147,5 +148,8 @@
+             if(ludp_events_read(ctx,ev,4096,&n)) { failed=1; break; }
+             for(int i=0;i<n;i++) {
+-                if(ev[i].probe_id!=id || (ev[i].type==LUDP_EVENT_RETURN && ev[i].retval!=(u64)pid)) failed=1;
++                if(ev[i].type==LUDP_EVENT_ENTRY) {
++                    for (int k=0;k<6;++k) if (ev[i].args[k]!=(u64)k+1) failed=1;
++                }
++                if(ev[i].probe_id!=id || (ev[i].type==LUDP_EVENT_RETURN && ev[i].retval!=(u64)183)) failed=1;
+             }
+             events+=n;

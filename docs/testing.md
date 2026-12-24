@@ -276,6 +276,62 @@ sudo env -u LUDP_RING_CAP python3 Proj40/evaluate.py \
 
 严格模式要求取得每轮内核 uprobe 样本。`--require-kernel` 在内核样本缺失时返回失败。
 
+#### 基准测试与同机对照
+
+**两批独立基准**
+
+在原生 Linux 主机上，按[运行环境要求](demo.md#12-获取源码并检查环境)检查内核 uprobe 事件源，确认具备 perf 采集权限。在同一 Bash 终端中执行以下命令，每批结果写入独立目录。
+
+```bash
+source demo/env.sh
+make -C Proj40 -j2 all
+B=$(mktemp -d "$LAB/batch1-XXXXXX")
+sudo python3 Proj40/benchmark.py --rounds 5 --iterations 1000000 --require-kernel --output "$B" &&
+    echo "$B" > "$LAB/batch1.path"
+B2=$(mktemp -d "$LAB/batch2-XXXXXX")
+sudo python3 Proj40/benchmark.py --rounds 5 --iterations 1000000 --require-kernel --output "$B2" &&
+    echo "$B2" > "$LAB/batch2.path"
+```
+
+每批包含五种模式，每种模式测量五轮，共 25 个样本。两批均通过后，执行以下命令查看各模式的单次耗时、相对基线的增量以及插入和完整清理延迟。新开终端后，在项目根目录执行 `source demo/env.sh` 可恢复两批结果目录 `B` 和 `B2`。
+
+```bash
+for item in baseline inert entry return kernel insert; do
+    python3 demo/metrics.py "$B" "$item" || break
+    python3 demo/metrics.py "$B2" "$item" || break
+done
+python3 demo/metrics.py "$B" cleanup
+python3 demo/metrics.py "$B2" cleanup --summary "$B"
+```
+
+`cleanup --summary "$B"` 将第一批与第二批结果并列汇总。每批独立计算同轮增量中位数、用户态入口相对内核 uprobe 的开销降幅，以及插入和完整清理的最大延迟。需要单独查看附加、移除或分离耗时时，可将指标名换为 `attach`、`remove` 或 `detach`。
+
+**与 uftrace 同机对照**
+
+此项补充实验在 Linux x86_64 上比较 LUDP 与 uftrace 采集相同业务字段时的开销。Ubuntu 上安装支持参数及返回值采集的 uftrace 和提供 `taskset` 的 util-linux。测量使用普通用户权限，建议为 `/dev/shm` 预留至少 1 GiB。
+
+```bash
+sudo apt install -y uftrace util-linux patch
+```
+
+若使用已解压的 uftrace，可在当前终端设置 `LUDP_UFTRACE_PREFIX`，指向包含 `bin/uftrace` 和 `lib/x86_64-linux-gnu/uftrace/` 的目录。使用系统安装版时执行 `unset LUDP_UFTRACE_PREFIX`。在项目根目录依次执行以下命令，每步成功后再进行下一步。
+
+```bash
+bash demo/compare.sh check
+bash demo/compare.sh getpid
+bash demo/compare.sh six
+bash demo/compare.sh view
+```
+
+首次测量从当前源码编译两种负载的驱动。两组共用同一组可用 CPU 和同一版本的 uftrace。每次运行 `getpid` 都会新建实验组，随后在该组内运行 `six`。最后一条命令复算五轮数据并生成 `peers.html`，终端会显示本地地址。原始日志、各轮数据与图表保存在 `artifacts/scenarios/peers-*/`。
+
+| 负载 | 对照字段 | 结果核验 |
+| --- | --- | --- |
+| `getpid` | 返回值 | 核对目标进程 ID |
+| `six` | 六个整数参数及返回值 | 参数为 1 至 6，返回值为 183 |
+
+每组先试运行一轮，再轮换四种模式的执行顺序完成五轮。每轮预热 1 万次，计时 100 万次。uftrace 回放包含预热，需核对 101 万次调用。LUDP 在预热后安装探针，需核对 200 万条入口与返回事件。图表比较 LUDP 与采集相同业务字段的 `uftrace-ret`，仅记录时序的 `uftrace` 单独保留。先减去同轮基线，再取五轮增量中位数。该结果只反映本机调用循环，未计入工具启动、回放或报告生成时间。
+
 ### 5.3 UBSan 回归
 
 ```bash
@@ -304,14 +360,25 @@ env -u LUDP_RING_CAP python3 Proj40/auto_tune.py \
 
 ### 5.5 A3 事件合流验证
 
-真实采集要求已挂载 tracefs，且内核提供 `mono` 时钟和 `syscalls:sys_enter_getpid` 事件。先以普通用户身份构建采集程序。若当前账号已有创建和管理 tracefs 实例的权限，第二条命令可省略 `sudo`。
+[A3-1](demo.md#15-分项功能验证) 验证用户态事件导出。A3-2 在同一线程上核对用户态入口、内核系统调用和用户态返回事件。主机须挂载 tracefs，且内核提供 `mono` 时钟和 `syscalls:sys_enter_getpid` 事件。
+
+在项目根目录使用 Bash 构建采集程序，并为本次采集创建空目录。若账号已有创建和管理 tracefs 实例的权限，可省略 `sudo`。
 
 ```bash
+source demo/env.sh
 make -C Proj40 event_stream_demo
-sudo python3 scripts/event_merge_demo.py --require-kernel
+M=$(mktemp -d "$LAB/merge-XXXXXX")
+sudo python3 scripts/event_merge_demo.py --require-kernel --output "$M"
 ```
 
-该命令保存采集摘要 `summary.json`、两路原始事件、合流结果及内核缓冲统计。权限或设施缺失时返回非零退出码并记录原因。双架构流程将结论写入总报告的 A3 行。
+采集成功后，查看合流记录与校验结果。
+
+```bash
+head -n 7 "$M/merged.perf"
+grep -E '"status"|"calls_verified"|"ludp_events"|"kernel_events"' "$M/summary.json"
+```
+
+默认执行 100 次 `getpid` 调用。`status` 应为 `PASS`，`calls_verified`、`ludp_events` 和 `kernel_events` 应分别为 100、200 和 100。程序还检查线程、CPU、时间顺序及事件丢失情况。若采集失败，命令返回非零退出码，原因记录在 `summary.json` 中。
 
 ## 6. 双架构归档结果
 

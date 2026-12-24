@@ -1,0 +1,241 @@
+--- callback_validation.c
++++ callback_validation.c
+@@ -435,4 +435,15 @@
+     }
+
++    {
++        int saved_errno = errno;
++        fprintf(stderr, "[A4-1] 首个参数不低于 %llu  回调次数=%d  事件数=%d\n",
++                (unsigned long long)filter.value, atomic_load(&ctl->callbacks), n);
++        fprintf(stderr, "[A4-1] 末次回调  第一个参数=%llu  第六个参数=%llu  错误数=%d\n",
++                (unsigned long long)ctl->observed_args[0], (unsigned long long)ctl->observed_args[5],
++                atomic_load(&ctl->errors));
++        fprintf(stderr, "[A4-2] 移除前  回调累计=%d  本阶段事件数=%d\n",
++                atomic_load(&ctl->callbacks), n);
++        errno = saved_errno;
++    }
+     stage = "initial callback configuration";
+     ludp_probe_info info;
+@@ -478,4 +489,12 @@
+     }
+
++    {
++        int saved_errno = errno;
++        fprintf(stderr, "[A4-2] 移除后  回调累计=%d  新增事件数=%d  回调地址=%llu\n",
++                atomic_load(&ctl->callbacks), n, (unsigned long long)info.call.function);
++        fprintf(stderr, "[A4-2] 新事件首个参数=%llu  末个参数=%llu\n",
++                (unsigned long long)events[0].args[0], (unsigned long long)events[n-1].args[0]);
++        errno = saved_errno;
++    }
+     stage = "callback and filter hot update";
+     config.filter = (ludp_filter){
+--- multiprobe_validation.c
++++ multiprobe_validation.c
+@@ -126,4 +126,6 @@
+     for (int i = 0; i < NTARGETS + 1; ++i)
+         if (seen[i] != all) return -1;
++    fprintf(stderr, "[F6-1] %d 个地址  %d 个入口探针  每个地址调用 %d 轮  实收 %d 条事件\n",
++            NTARGETS, NTARGETS + 1, ROUNDS, total);
+     return ludp_overflow(ctx) ? -1 : 0;
+ }
+@@ -150,4 +152,10 @@
+     for (int i = 0; i < NTARGETS; ++i)
+         if (seen[i] != (i != 5)) return -1;
++    fprintf(stderr, "[F6-1] 移除同址的附加探针，停用 target_5  再逐个调用  实收 %d 条  target_5 命中 %d 次\n",
++            total, seen[5]);
++    fprintf(stderr, "[F5-2] 停用 target_5 后逐个调用 %d 个函数  实收 %d 条事件\n",
++            NTARGETS, total);
++    fprintf(stderr, "[F5-2] 各入口事件数   target_4 = %d   target_5 = %d   target_6 = %d\n",
++            seen[4], seen[5], seen[6]);
+     return 0;
+ }
+@@ -171,4 +179,8 @@
+         if (!seen[i])
+             return -1;
++    fprintf(stderr, "[F6-2] target_0  单次调用  参数一 %llu  同址探针 %d 个\n",
++            (unsigned long long)events[0].args[0], CHAIN_TARGET);
++    fprintf(stderr, "[F6-2] 实收 %d 条  逐个核对 %d 个编号，无重复或遗漏\n",
++            n, CHAIN_TARGET);
+     return 0;
+ }
+--- probe_abi_validation.c
++++ probe_abi_validation.c
+@@ -120,4 +120,19 @@
+                         entries[e->call_id].ret_addr!=e->ret_addr ||
+                         memcmp(entries[e->call_id].args,e->args,sizeof e->args)) failed=1;
++                if (!fallback && k == 0 && !ret && counts[k][0] == 1) {
++                    fprintf(stderr, "[F2-2] six  入口参数 1–5 = %llu, %llu, %llu, %llu, %llu\n",
++                            (unsigned long long)e->args[0], (unsigned long long)e->args[1],
++                            (unsigned long long)e->args[2], (unsigned long long)e->args[3],
++                            (unsigned long long)e->args[4]);
++                    fprintf(stderr, "[F2-2] 第六参数  期望 0x%016llx   实测 0x%016llx\n",
++                            0xfedcba9876543210ULL, (unsigned long long)e->args[5]);
++                }
++                if (!fallback && k == 6 && ret && (e->args[0] == 0 || e->args[0] == 4 || e->args[0] == 8)) {
++                    const ludp_event *observed_entry = &entries[e->call_id];
++                    fprintf(stderr, "[F3-2] recursive(%llu)  入口 ID=%llu  返回 ID=%llu  返回值=%llu\n",
++                            (unsigned long long)observed_entry->args[0],
++                            (unsigned long long)observed_entry->call_id,
++                            (unsigned long long)e->call_id, (unsigned long long)e->retval);
++                }
+             }
+             if(!ret) continue;
+@@ -142,4 +157,10 @@
+     }
+     if(ludp_overflow(ctx) || ludp_return_missed(ctx)) failed=1;
++    if (!fallback && (flags & LUDP_PROBE_RETURN)) {
++        fprintf(stderr, "[F2-2] six  入口数=%llu  返回数=%llu\n",
++                (unsigned long long)counts[0][0], (unsigned long long)counts[0][1]);
++        fprintf(stderr, "[F3-2] recursive  入口数=%llu  返回数=%llu\n",
++                (unsigned long long)counts[6][0], (unsigned long long)counts[6][1]);
++    }
+ detach:
+     ludp_detach(ctx);
+@@ -187,4 +208,6 @@
+     ludp_event ev[32]; int n=0;
+     if(ludp_events_read(ctx,ev,32,&n) || n!=16 || ludp_overflow(ctx)!=1984 || ludp_return_missed(ctx)) failed=1;
++    if (!failed) fprintf(stderr, "[Q01] 压力阶段  容量=%llu  读取事件数=%d\n",
++                         (unsigned long long)ctx->ring_cap, n);
+     for(int i=0;i<n;i++) {
+         if(ev[i].probe_id!=id || ev[i].args[0]!=(u64)i/2 || ev[i].args[5]!=6 ||
+@@ -196,4 +219,6 @@
+     if(atomic_load(&s->done)!=2 || ludp_events_read(ctx,ev,32,&n) || n!=2 ||
+        ev[1].retval!=1182 || ev[1].call_id!=1001 || atomic_load(&s->errors)) failed=1;
++    if (!failed) fprintf(stderr, "[Q01] 排空后再次调用  读取事件数=%d  调用 ID=%llu  返回值=%llu\n",
++                         n, (unsigned long long)ev[1].call_id, (unsigned long long)ev[1].retval);
+ cleanup:
+     if(ctx) ludp_detach(ctx);
+--- probe_extensions_validation.c
++++ probe_extensions_validation.c
+@@ -150,7 +150,20 @@
+         ludp_resume(ctx) != -1 || errno != EIO)
+         return -1;
++    {
++        int saved_errno = errno;
++        fprintf(stderr, "[A5-2] 双重故障触发=%d  更新返回=%d  更新 errno=%d  恢复执行 errno=%d\n",
++                (int)injected, rc, err, saved_errno);
++        errno = saved_errno;
++    }
+     if (ludp_probe_update(ctx, id, &original) || get_info(ctx, id, &info) ||
+         info.generation != 1 || info.filter.value != original.filter.value)
+         return -1;
++    {
++        int saved_errno = errno;
++        fprintf(stderr, "[A5-2] 原配置值=%llu  修复后读回=%llu  配置代次=%llu\n",
++                (unsigned long long)original.filter.value, (unsigned long long)info.filter.value,
++                (unsigned long long)info.generation);
++        errno = saved_errno;
++    }
+     puts("A5 failed rollback blocks resume and the original config repairs it: PASS");
+     return 0;
+@@ -242,4 +255,17 @@
+     }
+
++    {
++        int saved_errno = errno;
++        fprintf(stderr, "[A2-1] 等值条件=%llu  命中参数=%llu  事件数=%d\n",
++                (unsigned long long)filter.value, (unsigned long long)events[0].args[0], n);
++        fprintf(stderr, "[A2-1] 入口 call_id=%llu  返回 call_id=%llu  返回值=%llu\n",
++                (unsigned long long)events[0].call_id, (unsigned long long)events[1].call_id,
++                (unsigned long long)events[1].retval);
++        fprintf(stderr, "[A5-2] 修复后再次运行  命中参数=%llu  事件数=%d\n",
++                (unsigned long long)events[0].args[0], n);
++        fprintf(stderr, "[A5-1] 更新前  探针 ID=%llu  参数等于 %llu  入口和返回共 %d 条\n",
++                (unsigned long long)events[0].probe_id, (unsigned long long)filter.value, n);
++        errno = saved_errno;
++    }
+     ludp_probe_config unchanged;
+     if (ludp_probe_get_config(ctx, id, &unchanged) ||
+@@ -268,4 +294,12 @@
+             failed = 1;
+
++    {
++        int saved_errno = errno;
++        fprintf(stderr, "[A5-1] 更新后  探针 ID=%llu  参数不低于 %llu  入口共 %d 条\n",
++                (unsigned long long)events[0].probe_id, (unsigned long long)config.filter.value, n);
++        fprintf(stderr, "[A5-1] 首个参数=%llu  末个参数=%llu\n",
++                (unsigned long long)events[0].args[0], (unsigned long long)events[n-1].args[0]);
++        errno = saved_errno;
++    }
+     filter = (ludp_filter){
+         .op = LUDP_FILTER_MASK_EQ,
+@@ -288,4 +322,13 @@
+             failed = 1;
+
++    {
++        int saved_errno = errno;
++        fprintf(stderr, "[A2-2] 位掩码=0x%llx  比较值=%llu  事件数=%d\n",
++                (unsigned long long)filter.mask, (unsigned long long)filter.value, n);
++        fprintf(stderr, "[A2-2] 实际命中参数  %llu, %llu, %llu, %llu\n",
++                (unsigned long long)events[0].args[0], (unsigned long long)events[1].args[0],
++                (unsigned long long)events[2].args[0], (unsigned long long)events[3].args[0]);
++        errno = saved_errno;
++    }
+     /* Cover every A2 comparison opcode and the last SysV INTEGER argument.
+      * Each update happens while the child is outside the target function. */
+--- probe_lifecycle_validation.c
++++ probe_lifecycle_validation.c
+@@ -25,4 +25,7 @@
+ } control;
+ static control *ctl;
++static int shown_events[3];
++static unsigned long long shown_entry, shown_return;
++static unsigned shown_session;
+
+ __attribute__((noinline, noclone))
+@@ -72,4 +75,10 @@
+     if (wait_value(&ctl->done, step) || ctl->result != step * 3 + 2 ||
+         ludp_events_read(ctx, ev, 3, &n) || n != count) return -1;
++    if (step > 0 && (step - 1) % 4 < 3)
++        shown_events[(step - 1) % 4] = n;
++    if (n == 2) {
++        shown_entry = (unsigned long long)ev[0].call_id;
++        shown_return = (unsigned long long)ev[1].call_id;
++    }
+     if (!count) return 0;
+     return !(ev[0].probe_id == id && ev[0].type == LUDP_EVENT_ENTRY &&
+@@ -132,4 +141,5 @@
+     CHECK(!wait_value(&ctl->entered, 1));
+     CHECK(ludp_detach(ctx) == -1 && errno == EBUSY);
++    const int shown_busy = errno;
+     atomic_store(&ctl->hold, 0);
+     CHECK(!events(ctx, id, *step, 2));
+@@ -165,4 +175,11 @@
+     atomic_store(&ctl->step, ++*step);
+     CHECK(!wait_value(&ctl->done, *step) && ctl->result == *step * 3 + 2);
++    ++shown_session;
++    fprintf(stderr, "[F4-2] 会话 %u  入口 %zu 字节一致  已核查 %d 条映射记录，分离后无残留  再调用返回 %ld\n",
++            shown_session, sizeof actual, count, ctl->result);
++    fprintf(stderr, "[F5-1] 会话 %u  事件数   启用 %d  →  停用 %d  →  重新启用 %d\n",
++            shown_session, shown_events[0], shown_events[1], shown_events[2]);
++    fprintf(stderr, "[F5-2] 会话 %u  调用未结束，分离被拒绝  EBUSY (%d)  放行后入口和返回的 call_id 为 %llu / %llu\n",
++            shown_session, shown_busy, shown_entry, shown_return);
+     return 0;
+ fail:
+--- thread_signal_validation.c
++++ thread_signal_validation.c
+@@ -111,4 +111,8 @@
+         if (!failed && (count != 2 * NTHREADS * NCALLS || ludp_overflow(ctx) ||
+                         ludp_return_missed(ctx) || atomic_load(&state->errors))) failed = 1;
++        if (!failed)
++            fprintf(stderr, "[F7-1] 主线程%s  完成的工作线程 %d  每线程 %d 次调用  实收 %d 条事件  返回值错误 %d 次\n",
++                    leader_in_futex ? "阻塞等待" : "活动运行", atomic_load(&state->completed),
++                    NCALLS, count, atomic_load(&state->errors));
+     }
+     ludp_detach(ctx);
+@@ -147,4 +151,7 @@
+
+     if (stop_target && ludp_resume(ctx)) return -1;
++    if (rc >= 0 && reaped == sibling && WIFEXITED(status))
++        fprintf(stderr, "[F7-2] %s后  应用收取的无关子进程退出码 %d\n",
++                stop_target ? "暂停" : "轮询", WEXITSTATUS(status));
+     return rc < 0 || reaped != sibling || !WIFEXITED(status) ||
+            WEXITSTATUS(status) != 42 ? -1 : 0;
+@@ -194,4 +201,7 @@
+     }
+     if (ludp_detach(ctx)) failed = 1;
++    if (!failed)
++        fprintf(stderr, "[F7-2] SIGUSR2  发送 %d 次  信号处理函数实收 %d 次\n",
++                NSIGNALS, (int)state->signals);
+ cleanup:
+     if (failed) kill(pid, SIGKILL);
